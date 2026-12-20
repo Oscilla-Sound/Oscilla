@@ -263,8 +263,9 @@ console.log("\nmodel style");
   // every model × every articulation inside a score
   const bad = [];
   for (const name of names) {
-    const isDrum = name === "drum_kit";
-    const notes = ARTICULATIONS.map((a, i) => ({ pitch: isDrum ? ["C2", "D2", "F#2", "C#3"][i % 4] : "C4", start_beat: i * 0.5, duration_beats: 0.5, velocity: 0.4 + (i % 3) * 0.25, articulation: a }));
+    // drum_kit and janggu map strokes to pitches, so they play mapped pitches instead of C4
+    const strokes = { drum_kit: ["C2", "D2", "F#2", "C#3"], janggu: ["B1", "C2", "D2", "D#2", "E2", "C#2"] }[name];
+    const notes = ARTICULATIONS.map((a, i) => ({ pitch: strokes ? strokes[i % strokes.length] : "C4", start_beat: i * 0.5, duration_beats: 0.5, velocity: 0.4 + (i % 3) * 0.25, articulation: a }));
     try {
       const r = renderMusicToFile({ bpm: 120, style: "model", tracks: [{ instrument: name, transpose: name === "contrabass" ? -12 : name === "bell" ? 24 : 0, notes }] }, join(OUT, `model_${name}.wav`));
       if (r.stats.clipped_samples || r.stats.rms_dbfs < -45) bad.push(`${name}: clipped ${r.stats.clipped_samples}, rms ${r.stats.rms_dbfs}`);
