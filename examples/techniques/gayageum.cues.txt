@@ -1,0 +1,19 @@
+gayageum: technique tour (1:59.7)
+0:00.5  Open strings, low → high
+0:08.4  Phrase (normal)
+0:18.9  Nonghyeon (농현) default: upward vibrato on a long note
+0:25.4  Nonghyeon deep (korean.nonghyeon 0.8)
+0:31.9  No nonghyeon (vibrato "none")
+0:37.4  Chuseong (추성): rise after the stroke
+0:42.9  Toeseong (퇴성): pressed, then let go (falls)
+0:48.4  Jeonseong (전성): quick tremble
+0:53.9  Kkeongneun sori (꺾는 소리): flick up and back
+1:00.4  Slide between notes, no new stroke (glide + legato)
+1:08.4  Staccato (hand damping)
+1:12.9  Choke (damped at note-off)
+1:17.9  Accent
+1:24.4  Tremolo (repeated strokes)
+1:29.9  Velocity pp → ff (same string)
+1:38.3  Pressed notes beside the bridge (not open strings): C4, F#4, C5
+1:45.8  Fast run over the strings
+1:52.2  Range: open strings A2 → pressed F5

@@ -1,0 +1,590 @@
+{
+ "title": "geomungo: technique tour",
+ "bpm": 60,
+ "time_signature": "4/4",
+ "style": "model",
+ "reverb": 0.2,
+ "seating": "none",
+ "length_beats": 147,
+ "tracks": [
+  {
+   "name": "geomungo",
+   "instrument": "geomungo",
+   "pan": 0,
+   "notes": [
+    {
+     "pitch": "D#2",
+     "start_beat": 0.5,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "F2",
+     "start_beat": 0.9,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "G#2",
+     "start_beat": 1.3,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "A#2",
+     "start_beat": 1.7,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 2.1,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 2.5,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 2.9,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 3.3,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "A#3",
+     "start_beat": 3.7,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 4.1,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 4.5,
+     "duration_beats": 1,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 8,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 9,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A#3",
+     "start_beat": 9.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 10,
+     "duration_beats": 1.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A#3",
+     "start_beat": 11.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 12,
+     "duration_beats": 2,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 14,
+     "duration_beats": 2,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 18.5,
+     "duration_beats": 4,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 25,
+     "duration_beats": 4,
+     "velocity": 0.75,
+     "addons": {
+      "korean.nonghyeon": 0.8
+     }
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 31.5,
+     "duration_beats": 3,
+     "velocity": 0.75,
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 37,
+     "duration_beats": 3,
+     "velocity": 0.75,
+     "pitch_bend": [
+      {
+       "t": 0,
+       "cents": 0
+      },
+      {
+       "t": 0.35,
+       "cents": 0
+      },
+      {
+       "t": 0.6,
+       "cents": 200
+      },
+      {
+       "t": 1,
+       "cents": 200
+      }
+     ],
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 42.5,
+     "duration_beats": 3,
+     "velocity": 0.75,
+     "pitch_bend": [
+      {
+       "t": 0,
+       "cents": 200
+      },
+      {
+       "t": 0.3,
+       "cents": 200
+      },
+      {
+       "t": 0.55,
+       "cents": 0
+      }
+     ],
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 48,
+     "duration_beats": 3,
+     "velocity": 0.75,
+     "vibrato": {
+      "depth_cents": 30,
+      "rate_hz": 7,
+      "delay_sec": 0.1
+     }
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 53.5,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "pitch_bend": [
+      {
+       "t": 0,
+       "cents": 0
+      },
+      {
+       "t": 0.12,
+       "cents": 100
+      },
+      {
+       "t": 0.3,
+       "cents": 0
+      }
+     ],
+     "vibrato": "none"
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 55.5,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "pitch_bend": [
+      {
+       "t": 0,
+       "cents": 0
+      },
+      {
+       "t": 0.12,
+       "cents": 100
+      },
+      {
+       "t": 0.3,
+       "cents": 0
+      }
+     ],
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 60,
+     "duration_beats": 1.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 61.5,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "glide_beats": 0.5,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 63.5,
+     "duration_beats": 2,
+     "velocity": 0.7,
+     "glide_beats": 0.5,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 68,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 68.5,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 69,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "A#3",
+     "start_beat": 69.5,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 72.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "choke"
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 73.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "choke"
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 74.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "choke"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 77.5,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 78.5,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 79.5,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "A#3",
+     "start_beat": 80.5,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 84,
+     "duration_beats": 3,
+     "velocity": 0.7,
+     "articulation": "tremolo"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 89.5,
+     "duration_beats": 0.9,
+     "velocity": 0.2,
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 90.5,
+     "duration_beats": 0.9,
+     "velocity": 0.35,
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 91.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5,
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 92.5,
+     "duration_beats": 0.9,
+     "velocity": 0.65,
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 93.5,
+     "duration_beats": 0.9,
+     "velocity": 0.8,
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 94.5,
+     "duration_beats": 0.9,
+     "velocity": 0.95,
+     "vibrato": "none"
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 97.9,
+     "duration_beats": 0.9,
+     "velocity": 0.3
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 98.9,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 99.9,
+     "duration_beats": 0.9,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 100.9,
+     "duration_beats": 0.9,
+     "velocity": 0.9
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 104.3,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "geomungo.stroke": 1
+     }
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 105.3,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "geomungo.stroke": 1
+     }
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 106.3,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "geomungo.stroke": 1
+     }
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 109.8,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "geomungo.stroke": 0.5
+     }
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 110.8,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "geomungo.stroke": 0.5
+     }
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 111.8,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "geomungo.stroke": 0.5
+     }
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 115.3,
+     "duration_beats": 1,
+     "velocity": 0.7,
+     "addons": {
+      "geomungo.jachul": 0.5
+     }
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 116.3,
+     "duration_beats": 1,
+     "velocity": 0.7,
+     "addons": {
+      "geomungo.jachul": 0.5
+     }
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 117.3,
+     "duration_beats": 1,
+     "velocity": 0.7,
+     "addons": {
+      "geomungo.jachul": 0.5
+     }
+    },
+    {
+     "pitch": "D#2",
+     "start_beat": 120.8,
+     "duration_beats": 2,
+     "velocity": 0.95,
+     "articulation": "marcato"
+    },
+    {
+     "pitch": "A#2",
+     "start_beat": 122.8,
+     "duration_beats": 2,
+     "velocity": 0.95,
+     "articulation": "marcato"
+    },
+    {
+     "pitch": [
+      "D#2",
+      "A#2",
+      "D#3"
+     ],
+     "start_beat": 127.3,
+     "duration_beats": 2,
+     "velocity": 0.85,
+     "addons": {
+      "geomungo.sweep": 0.8
+     }
+    },
+    {
+     "pitch": [
+      "D#2",
+      "A#2",
+      "D#3"
+     ],
+     "start_beat": 129.8,
+     "duration_beats": 2,
+     "velocity": 0.8,
+     "addons": {
+      "geomungo.sweep": 0.1
+     }
+    },
+    {
+     "pitch": [
+      "D#2",
+      "A#2",
+      "D#3"
+     ],
+     "start_beat": 134.3,
+     "duration_beats": 2.5,
+     "velocity": 0.8,
+     "addons": {
+      "geomungo.sweep": 0.6,
+      "geomungo.stroke": 1
+     }
+    },
+    {
+     "pitch": "D#2",
+     "start_beat": 139.3,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "G#2",
+     "start_beat": 139.8,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 140.3,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 140.8,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 141.3,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "G#4",
+     "start_beat": 141.8,
+     "duration_beats": 2,
+     "velocity": 0.75
+    }
+   ]
+  }
+ ]
+}

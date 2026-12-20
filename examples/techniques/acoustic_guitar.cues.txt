@@ -1,0 +1,20 @@
+acoustic_guitar: technique tour (2:26.4)
+0:00.5  Down strums: G C D G
+0:08.0  Strum pattern (down/up): Em C G D
+0:18.8  Chord as one note (all strings at once)
+0:25.3  Fingerpicking (guitar.pick 0: fingertip)
+0:36.0  Same pattern with a hard pick (guitar.pick 1)
+0:46.8  Melody (single notes)
+0:57.3  Hammer-on / pull-off (legato: no new pick stroke)
+1:03.3  Slide: one fret, then a long fret slide
+1:09.8  String bend up 100 cents and back
+1:15.3  Vibrato "expressive" (finger vibrato)
+1:20.8  Staccato (fretting hand damps)
+1:26.8  Choke (damped at note-off)
+1:31.8  Tremolo picking
+1:37.3  Palm mute: off → half → full
+1:46.7  Velocity pp → ff (same note)
+1:55.1  Accent
+2:01.6  Natural harmonics at the 12th fret
+2:09.9  Fret buzz: high action (0) vs low action (1), played hard
+2:16.9  Range: lowest → highest (G2–B5)

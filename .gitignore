@@ -1,0 +1,22 @@
+node_modules/
+dist/
+out/
+*.wav
+.DS_Store
+recordings/
+backups/
+# personal working pieces (the template and settings guide stay)
+songs/*
+!songs/_template.json
+!songs/SETTINGS.md
+scripts/compose_*.py
+scripts/master_ori_hall_stereo.py
+# video / visualizer production for the personal pieces above (they read songs/ directly)
+showcase/
+scripts/render_html_video.mjs
+scripts/build_wind_visualizer.mjs
+scripts/build_piano_visualizer.mjs
+# web pages (audition, score, tuner): left out until they are rebuilt properly
+site/
+scripts/build-site.mjs
+scripts/build-tuner.mjs

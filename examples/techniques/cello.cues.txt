@@ -1,0 +1,24 @@
+cello: technique tour (2:20.2)
+0:00.5  Phrase (normal)
+0:10.0  Legato (legato)
+0:19.5  Staccato
+0:25.5  Accent
+0:31.0  Marcato
+0:36.5  Velocity pp → ff (same note)
+0:43.9  Crescendo pp → ff on one note (dynamics)
+0:49.4  Messa di voce pp → ff → pp
+0:56.9  Vibrato "none" (straight tone)
+1:01.4  Vibrato: the instrument's own
+1:05.9  Vibrato "expressive"
+1:10.4  Tremolo
+1:14.9  Trill (whole tone above)
+1:19.4  Fast run (sixteenths at 120 bpm)
+1:24.7  Glide (portamento between notes)
+1:32.7  Pitch bend: scoop up into the note, then fall off
+1:38.7  Pizzicato (plucked)
+1:43.7  Col legno (struck with the bow stick)
+1:48.7  Sul ponticello (near the bridge, glassy)
+1:53.2  Sul ponticello tremolo
+1:57.7  Harmonics (flageolet)
+2:02.7  Con sordino (mute.string)
+2:12.2  Range: lowest → highest (D2–D5)

@@ -1,0 +1,94 @@
+{
+  "title": "Model style: techniques and add-ons",
+  "bpm": 96,
+  "time_signature": "4/4",
+  "key": "D minor",
+  "style": "model",
+  "reverb": 0.25,
+  "tracks": [
+    {
+      "name": "Trumpet (open, then straight mute, then harmon)",
+      "instrument": "trumpet",
+      "pan": 0.25,
+      "notes": [
+        { "pitch": "D4", "start_beat": 0, "duration_beats": 1, "velocity": 0.75, "articulation": "accent" },
+        { "pitch": "F4", "start_beat": 1, "duration_beats": 1, "velocity": 0.7 },
+        { "pitch": "A4", "start_beat": 2, "duration_beats": 2, "velocity": 0.85 },
+        { "pitch": "A4", "start_beat": 4, "duration_beats": 1, "velocity": 0.7, "addons": { "mute.straight": 1 } },
+        { "pitch": "G4", "start_beat": 5, "duration_beats": 1, "velocity": 0.7, "addons": { "mute.straight": 1 } },
+        { "pitch": "F4", "start_beat": 6, "duration_beats": 2, "velocity": 0.7, "addons": { "mute.straight": 1 } },
+        { "pitch": "E4", "start_beat": 8, "duration_beats": 2, "velocity": 0.6, "addons": { "mute.harmon": 1 } },
+        { "pitch": "D4", "start_beat": 10, "duration_beats": 2, "velocity": 0.6, "addons": { "mute.harmon": 1 }, "articulation": "flutter" }
+      ]
+    },
+    {
+      "name": "Violin",
+      "instrument": "violin",
+      "pan": -0.3,
+      "notes": [
+        { "pitch": "A5", "start_beat": 12, "duration_beats": 2, "velocity": 0.7 },
+        { "pitch": "F5", "start_beat": 14, "duration_beats": 1, "velocity": 0.6, "articulation": "legato" },
+        { "pitch": "E5", "start_beat": 15, "duration_beats": 1, "velocity": 0.6, "articulation": "legato" },
+        { "pitch": "D5", "start_beat": 16, "duration_beats": 2, "velocity": 0.6, "articulation": "trill" },
+        { "pitch": "A4", "start_beat": 18, "duration_beats": 0.5, "velocity": 0.7, "articulation": "pizzicato" },
+        { "pitch": "D5", "start_beat": 18.5, "duration_beats": 0.5, "velocity": 0.7, "articulation": "pizzicato" },
+        { "pitch": "F5", "start_beat": 19, "duration_beats": 0.5, "velocity": 0.7, "articulation": "pizzicato" },
+        { "pitch": "A5", "start_beat": 19.5, "duration_beats": 0.5, "velocity": 0.7, "articulation": "pizzicato" },
+        { "pitch": "D5", "start_beat": 20, "duration_beats": 2, "velocity": 0.5, "articulation": "sul_ponticello" },
+        { "pitch": "D6", "start_beat": 22, "duration_beats": 2, "velocity": 0.5, "articulation": "harmonics" }
+      ]
+    },
+    {
+      "name": "Cello (con sordino)",
+      "instrument": "cello",
+      "pan": 0.1,
+      "addons": { "mute.string": 1 },
+      "notes": [
+        { "pitch": "D3", "start_beat": 12, "duration_beats": 4, "velocity": 0.55 },
+        { "pitch": "Bb2", "start_beat": 16, "duration_beats": 4, "velocity": 0.55 },
+        { "pitch": "A2", "start_beat": 20, "duration_beats": 4, "velocity": 0.5, "articulation": "tremolo" }
+      ]
+    },
+    {
+      "name": "Flute",
+      "instrument": "flute",
+      "pan": -0.15,
+      "notes": [
+        { "pitch": "D6", "start_beat": 24, "duration_beats": 2, "velocity": 0.6, "articulation": "flutter" },
+        { "pitch": "C6", "start_beat": 26, "duration_beats": 2, "velocity": 0.55, "articulation": "trill" }
+      ]
+    },
+    {
+      "name": "Harp",
+      "instrument": "harp",
+      "pan": -0.4,
+      "notes": [
+        { "pitch": ["D3", "A3", "D4", "F4"], "start_beat": 24, "duration_beats": 2, "velocity": 0.6 },
+        { "pitch": ["A2", "E3", "A3", "C#4"], "start_beat": 26, "duration_beats": 1.5, "velocity": 0.6, "articulation": "choke" }
+      ]
+    },
+    {
+      "name": "Drums",
+      "instrument": "drum_kit",
+      "volume": 0.6,
+      "notes": [
+        { "pitch": "C2", "start_beat": 0, "duration_beats": 0.5, "velocity": 0.8 },
+        { "pitch": "D2", "start_beat": 2, "duration_beats": 0.5, "velocity": 0.7 },
+        { "pitch": "C2", "start_beat": 4, "duration_beats": 0.5, "velocity": 0.8 },
+        { "pitch": "D2", "start_beat": 6, "duration_beats": 0.5, "velocity": 0.7 },
+        { "pitch": "C2", "start_beat": 8, "duration_beats": 0.5, "velocity": 0.8 },
+        { "pitch": "G2", "start_beat": 10, "duration_beats": 0.5, "velocity": 0.7 },
+        { "pitch": "A2", "start_beat": 10.5, "duration_beats": 0.5, "velocity": 0.7 },
+        { "pitch": "B2", "start_beat": 11, "duration_beats": 0.5, "velocity": 0.75 },
+        { "pitch": "C#3", "start_beat": 12, "duration_beats": 1, "velocity": 0.8, "articulation": "choke" },
+        { "pitch": "C#3", "start_beat": 28, "duration_beats": 4, "velocity": 0.75 }
+      ]
+    },
+    {
+      "name": "Timpani",
+      "instrument": "timpani",
+      "dynamics": [{ "beat": 28, "level": "pp" }, { "beat": 31.5, "level": "ff" }],
+      "notes": [{ "pitch": "D3", "start_beat": 28, "duration_beats": 4, "velocity": 0.7, "articulation": "tremolo" }]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+drum_kit: technique tour (1:45.5)
+0:00.5  Kick: soft → hard
+0:04.2  Kick muted with a pillow (kick.mute 1)
+0:07.9  Snare: soft → hard
+0:11.6  Snare wires off (snare.off 1)
+0:15.3  Rimshot / side stick (C#2)
+0:19.0  Clap (D#2)
+0:22.1  Press stroke (snare.buzz)
+0:25.6  Buzz roll (tremolo + snare.buzz), crescendo
+0:30.1  Single-stroke roll (tremolo), crescendo
+0:34.6  Flam (drum.flam)
+0:38.1  Drag (drum.drag)
+0:41.6  Hi-hat closed (F#2), eighths with accents
+0:47.0  Pedal hi-hat (G#2)
+0:50.4  Open hi-hat (A#2)
+0:53.5  Hi-hat openness 0 → 0.25 → 0.5 → 0.75 → 1 (hat.open)
+0:58.8  Toms low → high (F2 G2 A2 B2 C3 D3)
+1:03.3  Tom fill high → low
+1:08.8  Tom flams
+1:11.9  Crash (C#3)
+1:16.4  Crash choke (choke)
+1:19.2  Ride (D#3)
+1:24.6  Rock groove
+1:36.1  Groove with ghost notes and an open hat

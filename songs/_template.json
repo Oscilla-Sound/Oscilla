@@ -1,0 +1,68 @@
+{
+  "title": "New song (template)",
+  "bpm": 96,
+  "time_signature": "4/4",
+  "style": "model",
+  "reverb_type": "hall",
+  "reverb": 0.25,
+  "humanize": 0.3,
+  "master_volume": 0.6,
+  "normalize": true,
+  "seed": 1,
+  "length_beats": 32,
+  "tracks": [
+    {
+      "name": "melody",
+      "instrument": "violin",
+      "volume": 0.75,
+      "pan": -0.2,
+      "vibrato": "normal",
+      "dynamics": [{ "beat": 0, "level": "mp" }, { "beat": 16, "level": "f" }, { "beat": 30, "level": "p" }],
+      "notes": [
+        { "pitch": "A4", "start_beat": 0, "duration_beats": 2, "articulation": "legato" },
+        { "pitch": "F4", "start_beat": 2, "duration_beats": 1, "articulation": "legato" },
+        { "pitch": "G4", "start_beat": 3, "duration_beats": 1, "articulation": "legato" },
+        { "pitch": "A4", "start_beat": 4, "duration_beats": 3, "articulation": "legato" },
+        { "pitch": "D5", "start_beat": 8, "duration_beats": 2, "articulation": "legato" },
+        { "pitch": "C5", "start_beat": 10, "duration_beats": 1, "articulation": "legato" },
+        { "pitch": "A#4", "start_beat": 11, "duration_beats": 1, "articulation": "legato" },
+        { "pitch": "A4", "start_beat": 12, "duration_beats": 3, "articulation": "legato" },
+        { "pitch": "F5", "start_beat": 16, "duration_beats": 2, "articulation": "accent" },
+        { "pitch": "E5", "start_beat": 18, "duration_beats": 1 },
+        { "pitch": "D5", "start_beat": 19, "duration_beats": 1 },
+        { "pitch": "C#5", "start_beat": 20, "duration_beats": 3, "articulation": "legato" },
+        { "pitch": "D5", "start_beat": 24, "duration_beats": 6, "articulation": "legato" }
+      ]
+    },
+    {
+      "name": "chords",
+      "instrument": "piano",
+      "volume": 0.55,
+      "pan": 0.15,
+      "notes": [
+        { "pitch": ["D3", "F3", "A3"], "start_beat": 0, "duration_beats": 4, "velocity": 0.6 },
+        { "pitch": ["A#2", "D3", "F3"], "start_beat": 4, "duration_beats": 4, "velocity": 0.6 },
+        { "pitch": ["G2", "A#2", "D3"], "start_beat": 8, "duration_beats": 4, "velocity": 0.6 },
+        { "pitch": ["A2", "C#3", "E3"], "start_beat": 12, "duration_beats": 4, "velocity": 0.6 },
+        { "pitch": ["D3", "F3", "A3"], "start_beat": 16, "duration_beats": 4, "velocity": 0.7 },
+        { "pitch": ["A2", "C#3", "E3", "G3"], "start_beat": 20, "duration_beats": 4, "velocity": 0.7 },
+        { "pitch": ["D3", "F3", "A3"], "start_beat": 24, "duration_beats": 8, "velocity": 0.55 }
+      ]
+    },
+    {
+      "name": "bass",
+      "instrument": "cello",
+      "volume": 0.6,
+      "pan": 0.3,
+      "notes": [
+        { "pitch": "D2", "start_beat": 0, "duration_beats": 4, "articulation": "legato" },
+        { "pitch": "A#2", "start_beat": 4, "duration_beats": 4, "articulation": "legato" },
+        { "pitch": "G2", "start_beat": 8, "duration_beats": 4, "articulation": "legato" },
+        { "pitch": "A2", "start_beat": 12, "duration_beats": 4, "articulation": "legato" },
+        { "pitch": "D2", "start_beat": 16, "duration_beats": 4, "articulation": "legato" },
+        { "pitch": "A2", "start_beat": 20, "duration_beats": 4, "articulation": "legato" },
+        { "pitch": "D2", "start_beat": 24, "duration_beats": 8, "articulation": "legato" }
+      ]
+    }
+  ]
+}

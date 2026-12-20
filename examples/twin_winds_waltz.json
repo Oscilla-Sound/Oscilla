@@ -1,0 +1,5217 @@
+{
+  "title": "Waltz of the Twin Winds",
+  "bpm": 132,
+  "time_signature": "3/4",
+  "style": "model",
+  "reverb_type": "hall",
+  "reverb": 0.34,
+  "delay": {
+    "mix": 0.12,
+    "time_beats": 0.75,
+    "feedback": 0.22
+  },
+  "humanize": 0.24,
+  "loop": false,
+  "length_beats": 192,
+  "tempo_changes": [
+    {
+      "beat": 96,
+      "bpm": 132
+    },
+    {
+      "beat": 99,
+      "bpm": 116,
+      "ramp": true
+    },
+    {
+      "beat": 117,
+      "bpm": 116
+    },
+    {
+      "beat": 120,
+      "bpm": 138,
+      "ramp": true
+    },
+    {
+      "beat": 180,
+      "bpm": 138
+    },
+    {
+      "beat": 192,
+      "bpm": 86,
+      "ramp": true
+    }
+  ],
+  "master_volume": 0.85,
+  "normalize": true,
+  "stereo": true,
+  "seed": 23,
+  "tracks": [
+    {
+      "name": "solo flute",
+      "instrument": "flute",
+      "style": "model",
+      "volume": 0.86,
+      "pan": -0.22,
+      "notes": [
+        {
+          "pitch": "C5",
+          "start_beat": 0.0,
+          "duration_beats": 3.0,
+          "velocity": 0.68,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 3.0,
+          "duration_beats": 3.0,
+          "velocity": 0.72,
+          "articulation": "legato",
+          "vibrato": "subtle",
+          "glide_beats": 0.45
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 6.0,
+          "duration_beats": 1.5,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "subtle",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 7.5,
+          "duration_beats": 1.5,
+          "velocity": 0.76,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 9.0,
+          "duration_beats": 2.25,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 11.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.705,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 11.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 11.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.774,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 12.0,
+          "duration_beats": 0.5,
+          "velocity": 0.808,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 12.5,
+          "duration_beats": 0.25,
+          "velocity": 0.791,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 13.0,
+          "duration_beats": 1.25,
+          "velocity": 0.86,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 14.5,
+          "duration_beats": 0.5,
+          "velocity": 0.757,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 15.0,
+          "duration_beats": 0.5,
+          "velocity": 0.817,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 15.5,
+          "duration_beats": 0.25,
+          "velocity": 0.731,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 16.0,
+          "duration_beats": 1.25,
+          "velocity": 0.86,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 17.5,
+          "duration_beats": 0.5,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 18.0,
+          "duration_beats": 0.5,
+          "velocity": 0.791,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 18.5,
+          "duration_beats": 0.5,
+          "velocity": 0.817,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 19.0,
+          "duration_beats": 0.5,
+          "velocity": 0.808,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 19.5,
+          "duration_beats": 0.5,
+          "velocity": 0.86,
+          "articulation": "accent",
+          "vibrato": "subtle",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 20.0,
+          "duration_beats": 0.1667,
+          "velocity": 0.791,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 20.1667,
+          "duration_beats": 0.1667,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 20.3333,
+          "duration_beats": 0.1667,
+          "velocity": 0.791,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 20.5,
+          "duration_beats": 0.5,
+          "velocity": 0.774,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 21.0,
+          "duration_beats": 0.75,
+          "velocity": 0.826,
+          "articulation": "accent",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 21.75,
+          "duration_beats": 0.25,
+          "velocity": 0.757,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 22.0,
+          "duration_beats": 1.0,
+          "velocity": 0.843,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 23.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.722,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 23.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.757,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 23.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.791,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 24.0,
+          "duration_beats": 0.5,
+          "velocity": 0.826,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 24.5,
+          "duration_beats": 0.25,
+          "velocity": 0.791,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 25.0,
+          "duration_beats": 1.25,
+          "velocity": 0.86,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 26.5,
+          "duration_beats": 0.5,
+          "velocity": 0.774,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 27.0,
+          "duration_beats": 0.75,
+          "velocity": 0.826,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 27.75,
+          "duration_beats": 0.25,
+          "velocity": 0.74,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 28.0,
+          "duration_beats": 0.75,
+          "velocity": 0.86,
+          "articulation": "accent",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 29.0,
+          "duration_beats": 0.5,
+          "velocity": 0.774,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 29.5,
+          "duration_beats": 0.5,
+          "velocity": 0.808,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 30.0,
+          "duration_beats": 0.5,
+          "velocity": 0.843,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 30.5,
+          "duration_beats": 0.25,
+          "velocity": 0.817,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 31.0,
+          "duration_beats": 0.5,
+          "velocity": 0.826,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 31.5,
+          "duration_beats": 0.5,
+          "velocity": 0.791,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 32.0,
+          "duration_beats": 0.5,
+          "velocity": 0.774,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 32.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.843,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 32.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.757,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 32.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.757,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 33.0,
+          "duration_beats": 1.75,
+          "velocity": 0.826,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 35.0,
+          "duration_beats": 0.25,
+          "velocity": 0.722,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 36.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 36.5,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 36.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 37.0,
+          "duration_beats": 1.0,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 38.0,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 38.25,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 38.5,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 38.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 39.0,
+          "duration_beats": 0.75,
+          "velocity": 0.78,
+          "articulation": "accent",
+          "vibrato": "normal",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 39.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 40.0,
+          "duration_beats": 1.0,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 41.0,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 41.25,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 41.5,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 41.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "accent"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 42.0,
+          "duration_beats": 0.75,
+          "velocity": 0.78,
+          "articulation": "accent",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 42.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 43.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 43.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "legato"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 44.0,
+          "duration_beats": 1.0,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 45.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "accent",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -180
+            },
+            {
+              "t": 0.14,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 45.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 46.0,
+          "duration_beats": 0.75,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 46.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 47.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "legato"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 47.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 48.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 48.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 49.0,
+          "duration_beats": 1.0,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 50.0,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 50.25,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 50.5,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 50.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "accent"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 51.0,
+          "duration_beats": 0.75,
+          "velocity": 0.78,
+          "articulation": "accent",
+          "vibrato": "normal",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 51.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 52.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 52.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 53.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "accent"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 53.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "accent"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 54.0,
+          "duration_beats": 0.75,
+          "velocity": 0.78,
+          "articulation": "accent",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 54.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 55.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "legato"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 55.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 56.0,
+          "duration_beats": 1.0,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 57.0,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "accent",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -180
+            },
+            {
+              "t": 0.14,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 57.5,
+          "duration_beats": 0.5,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 58.0,
+          "duration_beats": 1.25,
+          "velocity": 0.78,
+          "articulation": "accent",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 59.25,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 59.5,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 59.75,
+          "duration_beats": 0.25,
+          "velocity": 0.78,
+          "articulation": "staccato"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 60.0,
+          "duration_beats": 0.23,
+          "velocity": 0.84,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 60.25,
+          "duration_beats": 0.23,
+          "velocity": 0.855,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 60.5,
+          "duration_beats": 0.23,
+          "velocity": 0.87,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 60.75,
+          "duration_beats": 0.23,
+          "velocity": 0.885,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 61.0,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 61.25,
+          "duration_beats": 0.23,
+          "velocity": 0.915,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 61.5,
+          "duration_beats": 0.23,
+          "velocity": 0.93,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 61.75,
+          "duration_beats": 0.23,
+          "velocity": 0.945,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 62.0,
+          "duration_beats": 1.0,
+          "velocity": 0.9,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.18,
+              "cents": 200
+            },
+            {
+              "t": 0.36,
+              "cents": 0
+            },
+            {
+              "t": 0.54,
+              "cents": 200
+            },
+            {
+              "t": 0.72,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 63.0,
+          "duration_beats": 1.5,
+          "velocity": 0.76,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 64.5,
+          "duration_beats": 1.4,
+          "velocity": 0.8,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "G6",
+          "start_beat": 66.0,
+          "duration_beats": 0.75,
+          "velocity": 0.92,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -140
+            },
+            {
+              "t": 0.12,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 66.75,
+          "duration_beats": 0.23,
+          "velocity": 0.88,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 67.0,
+          "duration_beats": 0.23,
+          "velocity": 0.87,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 67.25,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 67.5,
+          "duration_beats": 0.23,
+          "velocity": 0.85,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 67.75,
+          "duration_beats": 0.23,
+          "velocity": 0.84,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 68.0,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 68.25,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 68.5,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 68.75,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 69.0,
+          "duration_beats": 1.5,
+          "velocity": 0.8,
+          "articulation": "accent",
+          "vibrato": "normal",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 70.5,
+          "duration_beats": 1.4,
+          "velocity": 0.86,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.3
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 72.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -180
+            },
+            {
+              "t": 0.14,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 73.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 74.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 75.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 76.0,
+          "duration_beats": 0.5,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 76.5,
+          "duration_beats": 0.5,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 77.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 78.0,
+          "duration_beats": 0.75,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -180
+            },
+            {
+              "t": 0.14,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 78.75,
+          "duration_beats": 0.25,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 79.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.3
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 80.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -140
+            },
+            {
+              "t": 0.12,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "E6",
+          "start_beat": 81.0,
+          "duration_beats": 1.5,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 82.5,
+          "duration_beats": 0.5,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 83.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 84.0,
+          "duration_beats": 0.23,
+          "velocity": 0.78,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 84.25,
+          "duration_beats": 0.23,
+          "velocity": 0.788,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 84.5,
+          "duration_beats": 0.23,
+          "velocity": 0.796,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 84.75,
+          "duration_beats": 0.23,
+          "velocity": 0.804,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 85.0,
+          "duration_beats": 0.23,
+          "velocity": 0.812,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 85.25,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 85.5,
+          "duration_beats": 0.23,
+          "velocity": 0.828,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 85.75,
+          "duration_beats": 0.23,
+          "velocity": 0.836,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 86.0,
+          "duration_beats": 0.23,
+          "velocity": 0.844,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 86.25,
+          "duration_beats": 0.23,
+          "velocity": 0.852,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 86.5,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 86.75,
+          "duration_beats": 0.23,
+          "velocity": 0.868,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 87.0,
+          "duration_beats": 0.23,
+          "velocity": 0.876,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 87.25,
+          "duration_beats": 0.23,
+          "velocity": 0.884,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 87.5,
+          "duration_beats": 0.23,
+          "velocity": 0.892,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 87.75,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 88.0,
+          "duration_beats": 0.23,
+          "velocity": 0.908,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 88.25,
+          "duration_beats": 0.23,
+          "velocity": 0.916,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G6",
+          "start_beat": 88.5,
+          "duration_beats": 0.23,
+          "velocity": 0.924,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 88.75,
+          "duration_beats": 0.23,
+          "velocity": 0.932,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 89.0,
+          "duration_beats": 0.23,
+          "velocity": 0.94,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 89.25,
+          "duration_beats": 0.23,
+          "velocity": 0.948,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 89.5,
+          "duration_beats": 0.23,
+          "velocity": 0.956,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 89.75,
+          "duration_beats": 0.23,
+          "velocity": 0.964,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G6",
+          "start_beat": 90.0,
+          "duration_beats": 2.5,
+          "velocity": 0.96,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -140
+            },
+            {
+              "t": 0.12,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 92.5,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 93.0,
+          "duration_beats": 2.8,
+          "velocity": 0.92,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.35,
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.72,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": -200
+            }
+          ]
+        },
+        {
+          "pitch": "Db5",
+          "start_beat": 96.0,
+          "duration_beats": 3.0,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 99.0,
+          "duration_beats": 3.0,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.45
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 102.0,
+          "duration_beats": 3.0,
+          "velocity": 0.7,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 105.0,
+          "duration_beats": 1.5,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": {
+            "depth_cents": 26,
+            "rate_hz": 6.0,
+            "delay_sec": 0.12,
+            "amp_depth": 0.09
+          },
+          "glide_beats": 0.45
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 106.5,
+          "duration_beats": 1.5,
+          "velocity": 0.72,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 108.0,
+          "duration_beats": 2.0,
+          "velocity": 0.76,
+          "articulation": "legato",
+          "vibrato": {
+            "depth_cents": 26,
+            "rate_hz": 6.0,
+            "delay_sec": 0.12,
+            "amp_depth": 0.09
+          },
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "Db6",
+          "start_beat": 110.0,
+          "duration_beats": 2.0,
+          "velocity": 0.82,
+          "articulation": "legato",
+          "vibrato": {
+            "depth_cents": 26,
+            "rate_hz": 6.0,
+            "delay_sec": 0.12,
+            "amp_depth": 0.09
+          },
+          "glide_beats": 0.5
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 112.0,
+          "duration_beats": 2.0,
+          "velocity": 0.8,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 114.0,
+          "duration_beats": 3.0,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.45
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 117.0,
+          "duration_beats": 0.23,
+          "velocity": 0.74,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 117.25,
+          "duration_beats": 0.23,
+          "velocity": 0.76,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 117.5,
+          "duration_beats": 0.23,
+          "velocity": 0.78,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 117.75,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 118.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 118.25,
+          "duration_beats": 0.23,
+          "velocity": 0.84,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 118.5,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 118.75,
+          "duration_beats": 0.23,
+          "velocity": 0.88,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 119.0,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E6",
+          "start_beat": 119.25,
+          "duration_beats": 0.23,
+          "velocity": 0.92,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 119.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.771,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 119.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.808,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 119.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.846,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 120.0,
+          "duration_beats": 0.5,
+          "velocity": 0.884,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -180
+            },
+            {
+              "t": 0.14,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 120.5,
+          "duration_beats": 0.25,
+          "velocity": 0.865,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 121.0,
+          "duration_beats": 1.25,
+          "velocity": 0.94,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 122.5,
+          "duration_beats": 0.5,
+          "velocity": 0.827,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 123.0,
+          "duration_beats": 0.5,
+          "velocity": 0.893,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 123.5,
+          "duration_beats": 0.25,
+          "velocity": 0.799,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 124.0,
+          "duration_beats": 1.25,
+          "velocity": 0.94,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 125.5,
+          "duration_beats": 0.5,
+          "velocity": 0.808,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 126.0,
+          "duration_beats": 0.5,
+          "velocity": 0.865,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 126.5,
+          "duration_beats": 0.5,
+          "velocity": 0.893,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 127.0,
+          "duration_beats": 0.5,
+          "velocity": 0.884,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 127.5,
+          "duration_beats": 0.5,
+          "velocity": 0.94,
+          "articulation": "accent",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 128.0,
+          "duration_beats": 0.1667,
+          "velocity": 0.865,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 128.1667,
+          "duration_beats": 0.1667,
+          "velocity": 0.94,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 128.3333,
+          "duration_beats": 0.1667,
+          "velocity": 0.865,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 128.5,
+          "duration_beats": 0.5,
+          "velocity": 0.846,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 129.0,
+          "duration_beats": 0.75,
+          "velocity": 0.902,
+          "articulation": "accent",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 129.75,
+          "duration_beats": 0.25,
+          "velocity": 0.827,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 130.0,
+          "duration_beats": 1.0,
+          "velocity": 0.921,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 131.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.79,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 131.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.827,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 131.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.865,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 132.0,
+          "duration_beats": 0.5,
+          "velocity": 0.902,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -180
+            },
+            {
+              "t": 0.14,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 132.5,
+          "duration_beats": 0.25,
+          "velocity": 0.865,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 133.0,
+          "duration_beats": 1.25,
+          "velocity": 0.94,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 134.5,
+          "duration_beats": 0.5,
+          "velocity": 0.846,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 135.0,
+          "duration_beats": 0.75,
+          "velocity": 0.902,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 135.75,
+          "duration_beats": 0.25,
+          "velocity": 0.808,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 136.0,
+          "duration_beats": 0.75,
+          "velocity": 0.94,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 137.0,
+          "duration_beats": 0.5,
+          "velocity": 0.846,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 137.5,
+          "duration_beats": 0.5,
+          "velocity": 0.884,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 138.0,
+          "duration_beats": 0.5,
+          "velocity": 0.921,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 138.5,
+          "duration_beats": 0.25,
+          "velocity": 0.893,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 139.0,
+          "duration_beats": 0.5,
+          "velocity": 0.902,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 139.5,
+          "duration_beats": 0.5,
+          "velocity": 0.865,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 140.0,
+          "duration_beats": 0.5,
+          "velocity": 0.846,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 140.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.921,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 140.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.827,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 140.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.827,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 141.0,
+          "duration_beats": 1.75,
+          "velocity": 0.902,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 143.0,
+          "duration_beats": 0.25,
+          "velocity": 0.79,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 144.0,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 144.25,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 144.5,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 144.75,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 145.0,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 145.25,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 145.5,
+          "duration_beats": 1.5,
+          "velocity": 0.96,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -140
+            },
+            {
+              "t": 0.12,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 147.0,
+          "duration_beats": 1.0,
+          "velocity": 0.94,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.18,
+              "cents": 200
+            },
+            {
+              "t": 0.36,
+              "cents": 0
+            },
+            {
+              "t": 0.54,
+              "cents": 200
+            },
+            {
+              "t": 0.72,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 148.0,
+          "duration_beats": 1.0,
+          "velocity": 0.92,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 149.0,
+          "duration_beats": 1.0,
+          "velocity": 0.94,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.72,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": -200
+            }
+          ]
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 150.0,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 150.25,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 150.5,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 150.75,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 151.0,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 151.25,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 151.5,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 151.75,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 152.0,
+          "duration_beats": 1.0,
+          "velocity": 0.92,
+          "articulation": "accent",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 153.0,
+          "duration_beats": 1.0,
+          "velocity": 0.94,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -180
+            },
+            {
+              "t": 0.14,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "E6",
+          "start_beat": 154.0,
+          "duration_beats": 1.0,
+          "velocity": 0.96,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.2,
+              "cents": 100
+            },
+            {
+              "t": 0.4,
+              "cents": 0
+            },
+            {
+              "t": 0.6,
+              "cents": 100
+            },
+            {
+              "t": 0.8,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "G6",
+          "start_beat": 155.0,
+          "duration_beats": 1.0,
+          "velocity": 0.96,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.72,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": -200
+            }
+          ]
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 156.0,
+          "duration_beats": 1.5,
+          "velocity": 0.96,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -140
+            },
+            {
+              "t": 0.12,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 157.5,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Db6",
+          "start_beat": 158.0,
+          "duration_beats": 1.0,
+          "velocity": 0.92,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 159.0,
+          "duration_beats": 1.5,
+          "velocity": 0.94,
+          "articulation": "accent",
+          "vibrato": {
+            "depth_cents": 26,
+            "rate_hz": 6.0,
+            "delay_sec": 0.12,
+            "amp_depth": 0.09
+          }
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 160.5,
+          "duration_beats": 0.5,
+          "velocity": 0.88,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 161.0,
+          "duration_beats": 1.0,
+          "velocity": 0.9,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 162.0,
+          "duration_beats": 0.23,
+          "velocity": 0.92,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 162.25,
+          "duration_beats": 0.23,
+          "velocity": 0.92,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 162.5,
+          "duration_beats": 0.23,
+          "velocity": 0.92,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 162.75,
+          "duration_beats": 0.23,
+          "velocity": 0.92,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F6",
+          "start_beat": 163.0,
+          "duration_beats": 2.0,
+          "velocity": 0.96,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.72,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": -200
+            }
+          ]
+        },
+        {
+          "pitch": "E6",
+          "start_beat": 165.0,
+          "duration_beats": 2.0,
+          "velocity": 0.92,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.3
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 167.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.82,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 167.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.82,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 167.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.82,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 168.0,
+          "duration_beats": 0.5,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 168.5,
+          "duration_beats": 2.0,
+          "velocity": 0.86,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 170.5,
+          "duration_beats": 1.5,
+          "velocity": 0.82,
+          "articulation": "legato",
+          "vibrato": "subtle",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 172.0,
+          "duration_beats": 1.5,
+          "velocity": 0.8,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 173.5,
+          "duration_beats": 1.5,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "subtle",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 175.0,
+          "duration_beats": 2.0,
+          "velocity": 0.76,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 177.0,
+          "duration_beats": 3.0,
+          "velocity": 0.72,
+          "articulation": "legato",
+          "vibrato": "subtle",
+          "glide_beats": 0.4
+        },
+        {
+          "pitch": "Db5",
+          "start_beat": 180.0,
+          "duration_beats": 3.0,
+          "velocity": 0.72,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 183.0,
+          "duration_beats": 3.0,
+          "velocity": 0.7,
+          "articulation": "legato",
+          "vibrato": "subtle",
+          "glide_beats": 0.45
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 186.0,
+          "duration_beats": 1.5,
+          "velocity": 0.68,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 187.5,
+          "duration_beats": 4.4,
+          "velocity": 0.7,
+          "articulation": "legato",
+          "vibrato": "none",
+          "glide_beats": 0.5
+        }
+      ],
+      "delay_send": 0.35,
+      "reverb_send": 0.9,
+      "dynamics": [
+        {
+          "beat": 0,
+          "level": "pp"
+        },
+        {
+          "beat": 1.5,
+          "level": "mf"
+        },
+        {
+          "beat": 3,
+          "level": "pp"
+        },
+        {
+          "beat": 6,
+          "level": "mp"
+        },
+        {
+          "beat": 11.5,
+          "level": "f"
+        },
+        {
+          "beat": 12,
+          "level": "f"
+        },
+        {
+          "beat": 36,
+          "level": "mf"
+        },
+        {
+          "beat": 60,
+          "level": "f"
+        },
+        {
+          "beat": 84,
+          "level": "mf"
+        },
+        {
+          "beat": 90,
+          "level": "ff"
+        },
+        {
+          "beat": 96,
+          "level": "ff"
+        },
+        {
+          "beat": 96,
+          "level": "pp"
+        },
+        {
+          "beat": 97.5,
+          "level": "f"
+        },
+        {
+          "beat": 99,
+          "level": "pp"
+        },
+        {
+          "beat": 100.5,
+          "level": "f"
+        },
+        {
+          "beat": 102,
+          "level": "mp"
+        },
+        {
+          "beat": 108,
+          "level": "mp"
+        },
+        {
+          "beat": 117,
+          "level": "mf"
+        },
+        {
+          "beat": 120,
+          "level": "ff"
+        },
+        {
+          "beat": 168,
+          "level": "f"
+        },
+        {
+          "beat": 180,
+          "level": "mp"
+        },
+        {
+          "beat": 189,
+          "level": "mf"
+        },
+        {
+          "beat": 191.9,
+          "level": "pp"
+        }
+      ]
+    },
+    {
+      "name": "solo violin",
+      "instrument": "violin",
+      "style": "model",
+      "volume": 0.82,
+      "pan": 0.22,
+      "notes": [
+        {
+          "pitch": "G3",
+          "start_beat": 0,
+          "duration_beats": 0.85,
+          "velocity": 0.538,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 1.0,
+          "duration_beats": 0.55,
+          "velocity": 0.437,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 2.0,
+          "duration_beats": 0.55,
+          "velocity": 0.414,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb3",
+          "start_beat": 3,
+          "duration_beats": 0.85,
+          "velocity": 0.576,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "D4",
+            "F4"
+          ],
+          "start_beat": 4.0,
+          "duration_beats": 0.55,
+          "velocity": 0.468,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "D4",
+            "F4"
+          ],
+          "start_beat": 5.0,
+          "duration_beats": 0.55,
+          "velocity": 0.444,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G3",
+          "start_beat": 6,
+          "duration_beats": 0.85,
+          "velocity": 0.595,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "Eb4"
+          ],
+          "start_beat": 7.0,
+          "duration_beats": 0.55,
+          "velocity": 0.484,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "Eb4"
+          ],
+          "start_beat": 8.0,
+          "duration_beats": 0.55,
+          "velocity": 0.459,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G3",
+          "start_beat": 9,
+          "duration_beats": 0.85,
+          "velocity": 0.624,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "E4"
+          ],
+          "start_beat": 10.0,
+          "duration_beats": 0.55,
+          "velocity": 0.507,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "E4"
+          ],
+          "start_beat": 11.0,
+          "duration_beats": 0.55,
+          "velocity": 0.481,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab3",
+          "start_beat": 12,
+          "duration_beats": 0.85,
+          "velocity": 0.653,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "F4"
+          ],
+          "start_beat": 13.0,
+          "duration_beats": 0.55,
+          "velocity": 0.53,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "F4"
+          ],
+          "start_beat": 14.0,
+          "duration_beats": 0.55,
+          "velocity": 0.503,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb3",
+          "start_beat": 15,
+          "duration_beats": 0.85,
+          "velocity": 0.672,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "D4",
+            "F4"
+          ],
+          "start_beat": 16.0,
+          "duration_beats": 0.55,
+          "velocity": 0.546,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 17.0,
+          "duration_beats": 0.5,
+          "velocity": 0.602,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 17.5,
+          "duration_beats": 0.5,
+          "velocity": 0.602,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G3",
+          "start_beat": 18,
+          "duration_beats": 0.85,
+          "velocity": 0.691,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "Eb4"
+          ],
+          "start_beat": 19.0,
+          "duration_beats": 0.55,
+          "velocity": 0.562,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "Eb4"
+          ],
+          "start_beat": 20.0,
+          "duration_beats": 0.55,
+          "velocity": 0.533,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G3",
+          "start_beat": 21,
+          "duration_beats": 0.85,
+          "velocity": 0.71,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "E4"
+          ],
+          "start_beat": 22.0,
+          "duration_beats": 0.55,
+          "velocity": 0.577,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E4",
+          "start_beat": 23.0,
+          "duration_beats": 0.5,
+          "velocity": 0.636,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 23.5,
+          "duration_beats": 0.5,
+          "velocity": 0.636,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab3",
+          "start_beat": 24,
+          "duration_beats": 0.85,
+          "velocity": 0.691,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "F4"
+          ],
+          "start_beat": 25.0,
+          "duration_beats": 0.55,
+          "velocity": 0.562,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "F4"
+          ],
+          "start_beat": 26.0,
+          "duration_beats": 0.55,
+          "velocity": 0.533,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb3",
+          "start_beat": 27,
+          "duration_beats": 0.85,
+          "velocity": 0.71,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "D4",
+            "F4"
+          ],
+          "start_beat": 28.0,
+          "duration_beats": 0.55,
+          "velocity": 0.577,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 29.0,
+          "duration_beats": 0.5,
+          "velocity": 0.636,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D4",
+          "start_beat": 29.5,
+          "duration_beats": 0.5,
+          "velocity": 0.636,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab3",
+          "start_beat": 30,
+          "duration_beats": 0.85,
+          "velocity": 0.71,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "Eb4"
+          ],
+          "start_beat": 31.0,
+          "duration_beats": 0.55,
+          "velocity": 0.577,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "Eb4"
+          ],
+          "start_beat": 32.0,
+          "duration_beats": 0.55,
+          "velocity": 0.548,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G3",
+          "start_beat": 33,
+          "duration_beats": 0.85,
+          "velocity": 0.73,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "F4"
+          ],
+          "start_beat": 34.0,
+          "duration_beats": 0.55,
+          "velocity": 0.593,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C4",
+          "start_beat": 35.0,
+          "duration_beats": 0.5,
+          "velocity": 0.654,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "A3",
+          "start_beat": 35.5,
+          "duration_beats": 0.5,
+          "velocity": 0.654,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 35.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.722,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 35.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.757,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 35.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.792,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 36.0,
+          "duration_beats": 0.5,
+          "velocity": 0.827,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 36.5,
+          "duration_beats": 0.25,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 37.0,
+          "duration_beats": 1.25,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 38.5,
+          "duration_beats": 0.5,
+          "velocity": 0.774,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 39.0,
+          "duration_beats": 0.5,
+          "velocity": 0.836,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 39.5,
+          "duration_beats": 0.25,
+          "velocity": 0.748,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 40.0,
+          "duration_beats": 1.25,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 41.5,
+          "duration_beats": 0.5,
+          "velocity": 0.757,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 42.0,
+          "duration_beats": 0.5,
+          "velocity": 0.81,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 42.5,
+          "duration_beats": 0.5,
+          "velocity": 0.836,
+          "articulation": "legato",
+          "vibrato": "none",
+          "glide_beats": 0.2
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 43.0,
+          "duration_beats": 0.5,
+          "velocity": 0.827,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 43.5,
+          "duration_beats": 0.5,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "normal",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 44.0,
+          "duration_beats": 0.1667,
+          "velocity": 0.81,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb6",
+          "start_beat": 44.1667,
+          "duration_beats": 0.1667,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 44.3333,
+          "duration_beats": 0.1667,
+          "velocity": 0.81,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 44.5,
+          "duration_beats": 0.5,
+          "velocity": 0.792,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 45.0,
+          "duration_beats": 0.75,
+          "velocity": 0.845,
+          "articulation": "accent",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 45.75,
+          "duration_beats": 0.25,
+          "velocity": 0.774,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 46.0,
+          "duration_beats": 1.0,
+          "velocity": 0.862,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 47.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.739,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 47.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.774,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 47.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.81,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 48.0,
+          "duration_beats": 0.5,
+          "velocity": 0.845,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 48.5,
+          "duration_beats": 0.25,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 49.0,
+          "duration_beats": 1.25,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 50.5,
+          "duration_beats": 0.5,
+          "velocity": 0.792,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 51.0,
+          "duration_beats": 0.75,
+          "velocity": 0.845,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 51.75,
+          "duration_beats": 0.25,
+          "velocity": 0.757,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 52.0,
+          "duration_beats": 0.75,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 53.0,
+          "duration_beats": 0.5,
+          "velocity": 0.792,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 53.5,
+          "duration_beats": 0.5,
+          "velocity": 0.827,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 54.0,
+          "duration_beats": 0.5,
+          "velocity": 0.862,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": -120
+            },
+            {
+              "t": 0.18,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 54.5,
+          "duration_beats": 0.25,
+          "velocity": 0.836,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 55.0,
+          "duration_beats": 0.5,
+          "velocity": 0.845,
+          "articulation": "legato",
+          "vibrato": "none",
+          "glide_beats": 0.2
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 55.5,
+          "duration_beats": 0.5,
+          "velocity": 0.81,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 56.0,
+          "duration_beats": 0.5,
+          "velocity": 0.792,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 56.5,
+          "duration_beats": 0.1667,
+          "velocity": 0.862,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 56.6667,
+          "duration_beats": 0.1667,
+          "velocity": 0.774,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 56.8333,
+          "duration_beats": 0.1667,
+          "velocity": 0.774,
+          "articulation": "accent",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 57.0,
+          "duration_beats": 1.75,
+          "velocity": 0.845,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 59.0,
+          "duration_beats": 0.25,
+          "velocity": 0.739,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "G3",
+            "F4"
+          ],
+          "start_beat": 60.0,
+          "duration_beats": 1.5,
+          "velocity": 0.78,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "Eb4"
+          ],
+          "start_beat": 61.5,
+          "duration_beats": 1.4,
+          "velocity": 0.76,
+          "articulation": "accent",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 63.0,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 63.25,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 63.5,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 63.75,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 64.0,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 64.25,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 64.5,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 64.75,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D6",
+          "start_beat": 65.0,
+          "duration_beats": 1.0,
+          "velocity": 0.92,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": [
+            "G3",
+            "Eb4"
+          ],
+          "start_beat": 66.0,
+          "duration_beats": 1.5,
+          "velocity": 0.82,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 67.5,
+          "duration_beats": 1.4,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.3
+        },
+        {
+          "pitch": "G3",
+          "start_beat": 69.0,
+          "duration_beats": 0.23,
+          "velocity": 0.84,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C4",
+          "start_beat": 69.25,
+          "duration_beats": 0.23,
+          "velocity": 0.855,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E4",
+          "start_beat": 69.5,
+          "duration_beats": 0.23,
+          "velocity": 0.87,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 69.75,
+          "duration_beats": 0.23,
+          "velocity": 0.885,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 70.0,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 70.25,
+          "duration_beats": 0.23,
+          "velocity": 0.915,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 70.5,
+          "duration_beats": 0.23,
+          "velocity": 0.93,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 70.75,
+          "duration_beats": 0.23,
+          "velocity": 0.945,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 71.0,
+          "duration_beats": 1.0,
+          "velocity": 0.92,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.2,
+              "cents": 100
+            },
+            {
+              "t": 0.4,
+              "cents": 0
+            },
+            {
+              "t": 0.6,
+              "cents": 100
+            },
+            {
+              "t": 0.8,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 72.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Db5",
+          "start_beat": 73.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 74.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 75.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 76.0,
+          "duration_beats": 0.5,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 76.5,
+          "duration_beats": 0.5,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 77.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 78.0,
+          "duration_beats": 0.75,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 78.75,
+          "duration_beats": 0.25,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 79.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.3
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 80.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 81.0,
+          "duration_beats": 1.5,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 82.5,
+          "duration_beats": 0.5,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 83.0,
+          "duration_beats": 1.0,
+          "velocity": 0.84,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "F4"
+          ],
+          "start_beat": 84,
+          "duration_beats": 2.95,
+          "velocity": 0.82,
+          "articulation": "tremolo",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 87,
+          "duration_beats": 2.95,
+          "velocity": 0.86,
+          "articulation": "tremolo",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "G3",
+            "D4"
+          ],
+          "start_beat": 90,
+          "duration_beats": 2.95,
+          "velocity": 0.9,
+          "articulation": "tremolo",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "G3",
+            "E4"
+          ],
+          "start_beat": 93,
+          "duration_beats": 2.95,
+          "velocity": 0.94,
+          "articulation": "tremolo",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 96.0,
+          "duration_beats": 3.0,
+          "velocity": 0.62,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "G3",
+            "Eb4"
+          ],
+          "start_beat": 99.0,
+          "duration_beats": 3.0,
+          "velocity": 0.64,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 102.0,
+          "duration_beats": 1.5,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.5
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 103.5,
+          "duration_beats": 1.5,
+          "velocity": 0.78,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.5
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 105.0,
+          "duration_beats": 3.0,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "Db4"
+          ],
+          "start_beat": 108.0,
+          "duration_beats": 3.0,
+          "velocity": 0.68,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 111.0,
+          "duration_beats": 3.0,
+          "velocity": 0.76,
+          "articulation": "legato",
+          "vibrato": "expressive",
+          "glide_beats": 0.5
+        },
+        {
+          "pitch": [
+            "G3",
+            "E4"
+          ],
+          "start_beat": 114.0,
+          "duration_beats": 3.0,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 117.0,
+          "duration_beats": 0.23,
+          "velocity": 0.72,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 117.25,
+          "duration_beats": 0.23,
+          "velocity": 0.74,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 117.5,
+          "duration_beats": 0.23,
+          "velocity": 0.76,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 117.75,
+          "duration_beats": 0.23,
+          "velocity": 0.78,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 118.0,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 118.25,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 118.5,
+          "duration_beats": 0.23,
+          "velocity": 0.84,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 118.75,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb5",
+          "start_beat": 119.0,
+          "duration_beats": 0.23,
+          "velocity": 0.88,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C6",
+          "start_beat": 119.25,
+          "duration_beats": 0.23,
+          "velocity": 0.9,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 120,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 120.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 120.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 121.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 121.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 121.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 121.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 122.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 122.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 122.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 122.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "F4"
+          ],
+          "start_beat": 123,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 123.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 123.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 124.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 124.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 124.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 124.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 125.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 125.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 125.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 125.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "G3",
+            "Eb4"
+          ],
+          "start_beat": 126,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb4",
+          "start_beat": 126.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 126.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 127.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 127.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 127.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 127.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 128.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 128.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 128.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 128.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "G3",
+            "E4"
+          ],
+          "start_beat": 129,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E4",
+          "start_beat": 129.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 129.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 130.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 130.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 130.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 130.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 131.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 131.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 131.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 131.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 132,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 132.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 132.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 133.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 133.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 133.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 133.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 134.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 134.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 134.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 134.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "F4"
+          ],
+          "start_beat": 135,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 135.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 135.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 136.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 136.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 136.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 136.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 137.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 137.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 137.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 137.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "Eb4"
+          ],
+          "start_beat": 138,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb4",
+          "start_beat": 138.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 138.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 139.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 139.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 139.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 139.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 140.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 140.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 140.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 140.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "G3",
+            "F4"
+          ],
+          "start_beat": 141,
+          "duration_beats": 0.5,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F4",
+          "start_beat": 141.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 141.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 142.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 142.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 142.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 142.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 143.0,
+          "duration_beats": 0.23,
+          "velocity": 0.82,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 143.25,
+          "duration_beats": 0.23,
+          "velocity": 0.83,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 143.5,
+          "duration_beats": 0.23,
+          "velocity": 0.8,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 143.75,
+          "duration_beats": 0.23,
+          "velocity": 0.81,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 144.0,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 144.25,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 144.5,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 144.75,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 145.0,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 145.25,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 145.5,
+          "duration_beats": 1.5,
+          "velocity": 0.9,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "F4"
+          ],
+          "start_beat": 147.0,
+          "duration_beats": 2.95,
+          "velocity": 0.9,
+          "articulation": "tremolo",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 150.0,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 150.25,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 150.5,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 150.75,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 151.0,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 151.25,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Ab4",
+          "start_beat": 151.5,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G4",
+          "start_beat": 151.75,
+          "duration_beats": 0.23,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 152.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": [
+            "G3",
+            "E4"
+          ],
+          "start_beat": 153.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "C5",
+          "start_beat": 154.0,
+          "duration_beats": 1.0,
+          "velocity": 0.9,
+          "articulation": "accent",
+          "vibrato": "none",
+          "pitch_bend": [
+            {
+              "t": 0.0,
+              "cents": 0
+            },
+            {
+              "t": 0.2,
+              "cents": 100
+            },
+            {
+              "t": 0.4,
+              "cents": 0
+            },
+            {
+              "t": 0.6,
+              "cents": 100
+            },
+            {
+              "t": 0.8,
+              "cents": 0
+            },
+            {
+              "t": 1.0,
+              "cents": 0
+            }
+          ]
+        },
+        {
+          "pitch": "E5",
+          "start_beat": 155.0,
+          "duration_beats": 1.0,
+          "velocity": 0.92,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.25
+        },
+        {
+          "pitch": "Ab5",
+          "start_beat": 156.0,
+          "duration_beats": 1.5,
+          "velocity": 0.9,
+          "articulation": "accent",
+          "vibrato": "expressive",
+          "glide_beats": 0.3
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 157.5,
+          "duration_beats": 0.5,
+          "velocity": 0.86,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "F5",
+          "start_beat": 158.0,
+          "duration_beats": 1.0,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "G5",
+          "start_beat": 159.0,
+          "duration_beats": 1.5,
+          "velocity": 0.88,
+          "articulation": "accent",
+          "vibrato": "expressive"
+        },
+        {
+          "pitch": "Eb5",
+          "start_beat": 160.5,
+          "duration_beats": 0.5,
+          "velocity": 0.84,
+          "articulation": "staccato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 161.0,
+          "duration_beats": 1.0,
+          "velocity": 0.86,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 162.0,
+          "duration_beats": 1.0,
+          "velocity": 0.9,
+          "articulation": "marcato",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "C4",
+            "Ab4"
+          ],
+          "start_beat": 163.0,
+          "duration_beats": 2.0,
+          "velocity": 0.92,
+          "articulation": "tremolo",
+          "vibrato": "none"
+        },
+        {
+          "pitch": [
+            "G3",
+            "E4"
+          ],
+          "start_beat": 165.0,
+          "duration_beats": 2.5,
+          "velocity": 0.88,
+          "articulation": "legato",
+          "vibrato": "normal"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 168.0,
+          "duration_beats": 3.0,
+          "velocity": 0.76,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": "D5",
+          "start_beat": 171.0,
+          "duration_beats": 1.5,
+          "velocity": 0.76,
+          "articulation": "legato",
+          "vibrato": "normal",
+          "glide_beats": 0.35
+        },
+        {
+          "pitch": "Bb4",
+          "start_beat": 172.5,
+          "duration_beats": 1.5,
+          "velocity": 0.74,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "G3",
+            "Eb4"
+          ],
+          "start_beat": 174.0,
+          "duration_beats": 3.0,
+          "velocity": 0.72,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "G3",
+            "C4"
+          ],
+          "start_beat": 177.0,
+          "duration_beats": 3.0,
+          "velocity": 0.7,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "Ab3",
+            "F4"
+          ],
+          "start_beat": 180.0,
+          "duration_beats": 3.0,
+          "velocity": 0.68,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "Bb3",
+            "G4"
+          ],
+          "start_beat": 183.0,
+          "duration_beats": 3.0,
+          "velocity": 0.66,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "C4",
+            "Ab4"
+          ],
+          "start_beat": 186.0,
+          "duration_beats": 2.5,
+          "velocity": 0.62,
+          "articulation": "legato",
+          "vibrato": "subtle"
+        },
+        {
+          "pitch": [
+            "C4",
+            "F4"
+          ],
+          "start_beat": 188.5,
+          "duration_beats": 3.4,
+          "velocity": 0.58,
+          "articulation": "legato",
+          "vibrato": "none"
+        }
+      ],
+      "delay_send": 0.25,
+      "reverb_send": 0.95,
+      "dynamics": [
+        {
+          "beat": 0,
+          "level": "pp"
+        },
+        {
+          "beat": 11.5,
+          "level": "mp"
+        },
+        {
+          "beat": 12,
+          "level": "mf"
+        },
+        {
+          "beat": 35.5,
+          "level": "mf"
+        },
+        {
+          "beat": 36,
+          "level": "f"
+        },
+        {
+          "beat": 60,
+          "level": "f"
+        },
+        {
+          "beat": 84,
+          "level": "mp"
+        },
+        {
+          "beat": 96,
+          "level": "ff"
+        },
+        {
+          "beat": 96,
+          "level": "pp"
+        },
+        {
+          "beat": 102,
+          "level": "mf"
+        },
+        {
+          "beat": 108,
+          "level": "mp"
+        },
+        {
+          "beat": 117,
+          "level": "mf"
+        },
+        {
+          "beat": 120,
+          "level": "ff"
+        },
+        {
+          "beat": 168,
+          "level": "mf"
+        },
+        {
+          "beat": 180,
+          "level": "mp"
+        },
+        {
+          "beat": 191.9,
+          "level": "pp"
+        }
+      ]
+    }
+  ]
+}

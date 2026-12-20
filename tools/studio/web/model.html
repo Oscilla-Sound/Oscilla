@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Oscilla studio · model</title>
+<style>
+  :root { --bg:#16181d; --panel:#1f2229; --line:#2d313b; --fg:#e6e6e6; --dim:#8a90a0; --acc:#5b9cff; --bad:#e0525a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.4 -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; background:var(--bg); color:var(--fg); display:grid; grid-template-columns:260px 1fr; height:100vh; }
+  aside { border-right:1px solid var(--line); padding:10px; overflow:auto; }
+  main { padding:12px 16px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+  h1 { font-size:14px; margin:0 0 8px; } h2 { font-size:12px; color:var(--dim); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.05em; }
+  select, input, button, textarea { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
+  button { cursor:pointer; } button:hover { border-color:var(--acc); } button.primary { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .p { display:grid; grid-template-columns:120px 1fr 64px; gap:6px; align-items:center; margin:3px 0; }
+  .p .eff { grid-column:2 / 4; color:var(--dim); font-size:11px; margin-top:-4px; }
+  .layer { display:inline-flex; gap:4px; align-items:center; padding:3px 8px; border:1px solid var(--line); border-radius:12px; }
+  .msg { color:var(--dim); min-height:1.4em; } .bad { color:var(--bad); }
+  canvas { width:100%; height:140px; background:#0e1014; border-radius:6px; }
+  textarea { width:100%; height:140px; font-family:ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>model studio</h1>
+  <select id="inst" style="width:100%"></select>
+  <div class="msg" id="fam"></div>
+  <h2>Note</h2>
+  <label class="row">Pitch <input id="midi" type="number" value="60" min="21" max="108" style="width:70px"> <span id="nn" class="msg"></span></label>
+  <label class="row">Velocity <input id="vel" type="range" min="0.1" max="1" step="0.05" value="0.7"> <span id="velv"></span></label>
+  <label class="row">Length (s) <input id="dur" type="number" value="1.5" step="0.1" min="0.05" max="8" style="width:70px"></label>
+  <label class="row">Technique <select id="art"></select></label>
+  <label class="row">add-on <input id="addons" placeholder='{"mute.cup":1}' style="width:100%"></label>
+  <h2>Save</h2>
+  <button id="save">Save parameters</button>
+  <div class="msg">Saves to out/studio/model/&lt;name&gt;.params.json and shows a TS snippet to paste into the instrument file.</div>
+</aside>
+<main>
+  <div class="row">
+    <button class="primary" id="play">▶ Play (Space)</button>
+    <label class="row"><input type="checkbox" id="base"> Base tone only</label>
+    <label class="row"><input type="checkbox" id="auto" checked> Auto-play on change</label>
+    <span class="msg" id="msg"></span>
+  </div>
+  <div><h2>Layers (untick to hear without that add-on)</h2><div class="row" id="layers"></div></div>
+  <canvas id="wave" width="1200" height="140"></canvas>
+  <div><h2>Parameters (design values)</h2><div id="params"></div></div>
+  <textarea id="out" readonly placeholder="The TS snippet appears here after saving"></textarea>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const ARTS = ["normal","staccato","legato","accent","marcato","tremolo","pizzicato","choke","trill","flutter","sul_ponticello","col_legno","harmonics"];
+const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+let models = [], cur = null, params = {}, skip = new Set(), ac = null, src = null;
+ARTS.forEach((a) => $("art").add(new Option(a, a)));
+const noteName = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
+
+async function api(path, data) {
+  const r = await fetch(path, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : undefined);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function pick(name) {
+  cur = models.find((m) => m.name === name);
+  params = { ...cur.params };
+  skip = new Set();
+  $("fam").textContent = cur.family;
+  const box = $("params");
+  box.innerHTML = "";
+  for (const [k, meta] of Object.entries(cur.meta)) {
+    const div = document.createElement("div");
+    div.className = "p";
+    div.innerHTML = `<span>${k}</span><input type="range" min="${meta.min}" max="${meta.max}" step="${meta.step ?? (meta.max - meta.min) / 100}" value="${params[k]}"><input type="number" step="${meta.step ?? "any"}" value="${params[k]}"><span class="eff">${meta.effect}</span>`;
+    const [r, n] = div.querySelectorAll("input");
+    const set = (v) => { params[k] = +v; r.value = v; n.value = v; changed(); };
+    r.oninput = () => set(r.value);
+    n.onchange = () => set(n.value);
+    box.append(div);
+  }
+  changed();
+}
+let timer = 0;
+function changed() { clearTimeout(timer); timer = setTimeout(() => { if ($("auto").checked) play(); }, 250); }
+function addons() { const s = $("addons").value.trim(); return s ? JSON.parse(s) : undefined; }
+async function play() {
+  try {
+    $("msg").textContent = "Rendering…"; $("msg").className = "msg";
+    const midi = +$("midi").value;
+    $("nn").textContent = noteName(midi);
+    const r = await api("/api/model/render", { name: cur.name, params, midi, vel: +$("vel").value, dur: +$("dur").value, art: $("art").value, skip: [...skip], baseOnly: $("base").checked, addons: addons() });
+    showLayers(r.layers);
+    ac ??= new AudioContext();
+    await ac.resume();
+    const bytes = Uint8Array.from(atob(r.wav), (c) => c.charCodeAt(0));
+    const buf = await ac.decodeAudioData(bytes.buffer);
+    src?.stop();
+    src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start();
+    draw(buf.getChannelData(0));
+    $("msg").textContent = `Original peak ${r.peakDb.toFixed(1)} dB (preview is normalized)`;
+  } catch (e) { $("msg").textContent = e.message; $("msg").className = "msg bad"; }
+}
+function showLayers(ids) {
+  const box = $("layers");
+  box.innerHTML = "";
+  for (const id of new Set([...ids, ...skip])) {
+    const l = document.createElement("label");
+    l.className = "layer";
+    l.innerHTML = `<input type="checkbox" ${skip.has(id) ? "" : "checked"}> ${id}`;
+    l.querySelector("input").onchange = (e) => { e.target.checked ? skip.delete(id) : skip.add(id); changed(); };
+    box.append(l);
+  }
+}
+function draw(x) {
+  const c = $("wave"), g = c.getContext("2d"), w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h); g.strokeStyle = "#5b9cff"; g.beginPath();
+  const step = Math.max(1, Math.floor(x.length / w));
+  for (let i = 0; i < w; i++) { let mx = 0; for (let j = i * step; j < (i + 1) * step && j < x.length; j++) mx = Math.max(mx, Math.abs(x[j])); g.moveTo(i, h / 2 - mx * h / 2); g.lineTo(i, h / 2 + mx * h / 2); }
+  g.stroke();
+}
+$("play").onclick = play;
+for (const id of ["midi", "vel", "dur", "art", "addons", "base"]) $(id).onchange = changed;
+$("vel").oninput = () => { $("velv").textContent = $("vel").value; };
+$("inst").onchange = () => pick($("inst").value);
+document.onkeydown = (e) => { if (e.code === "Space" && !(e.target instanceof HTMLInputElement && e.target.type !== "checkbox" && e.target.type !== "range")) { e.preventDefault(); play(); } };
+$("save").onclick = async () => { const r = await api("/api/model/save", { name: cur.name, params }); $("out").value = `// ${r.path}\n${r.ts}`; };
+models = await api("/api/model/list");
+models.forEach((m) => $("inst").add(new Option(m.name, m.name)));
+$("velv").textContent = $("vel").value;
+if (models.length) pick(models[0].name);
+</script>
+</body>
+</html>

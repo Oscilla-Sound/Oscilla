@@ -1,0 +1,66 @@
+{
+  "name": "oscilla-mcp",
+  "version": "0.1.0",
+  "description": "Zero-dependency, pure-math headless synthesizer for AI coding agents. Compose game BGM and retro SFX from JSON and render lossless .wav files via MCP or CLI.",
+  "type": "module",
+  "main": "dist/engine/index.js",
+  "types": "dist/engine/index.d.ts",
+  "bin": {
+    "oscilla": "dist/cli.js",
+    "oscilla-mcp": "dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist out",
+    "mcp": "node dist/mcp.js",
+    "demo": "node dist/cli.js demo out",
+    "verify": "node scripts/test-showcase.mjs",
+    "verify:full": "node scripts/verify.mjs",
+    "test": "npm run build && node scripts/test-pedals.mjs && npm run verify",
+    "prepublishOnly": "npm run build",
+    "studio": "node tools/studio/server.mjs",
+    "song": "node scripts/song.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "synthesizer",
+    "chiptune",
+    "game-audio",
+    "sfx",
+    "wav",
+    "dsp",
+    "ai-agent",
+    "claude-code"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Oscilla-Sound/Oscilla.git"
+  },
+  "homepage": "https://github.com/Oscilla-Sound/Oscilla#readme",
+  "bugs": {
+    "url": "https://github.com/Oscilla-Sound/Oscilla/issues"
+  },
+  "author": "Oscilla contributors",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "abcjs": "^6.7.3",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

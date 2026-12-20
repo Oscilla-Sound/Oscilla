@@ -1,0 +1,13 @@
+pizzicato: technique tour (1:32.9)
+0:00.5  Phrase (normal)
+0:11.0  Legato (legato)
+0:21.5  Staccato
+0:28.5  Accent
+0:35.0  Marcato
+0:41.5  Velocity pp → ff (same note)
+0:49.9  Chords
+0:59.4  Arpeggio
+1:08.4  Fast run (sixteenths at 120 bpm)
+1:14.7  Tremolo (repeated strokes)
+1:19.7  Harmonics
+1:23.9  Range: lowest → highest (G2–G5)

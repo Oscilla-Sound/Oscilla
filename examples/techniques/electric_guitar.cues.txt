@@ -1,0 +1,21 @@
+electric_guitar: technique tour (2:36.1)
+0:00.5  Clean, neck pickup (guitar.pickup 0)
+0:11.0  Clean, bridge pickup (guitar.pickup 1)
+0:21.5  Clean chords: G C D G
+0:29.0  Power-chord riff, drive 0 → 0.5 → 1
+0:44.5  Palm-muted chug riff, high gain
+0:51.0  Lead with drive: bend, vibrato
+0:56.0  Melody (single notes)
+1:06.5  Hammer-on / pull-off (legato: no new pick stroke)
+1:12.5  Slide: one fret, then a long fret slide
+1:19.0  String bend up 200 cents and back
+1:24.5  Vibrato "expressive" (finger vibrato)
+1:30.0  Staccato (fretting hand damps)
+1:36.0  Choke (damped at note-off)
+1:41.0  Tremolo picking
+1:46.5  Palm mute: off → half → full
+1:56.0  Velocity pp → ff (same note)
+2:04.4  Accent
+2:10.9  Natural harmonics at the 12th fret
+2:19.1  Fret buzz: high action (0) vs low action (1), played hard
+2:26.1  Range: lowest → highest (E2–C#6)

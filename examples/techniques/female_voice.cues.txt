@@ -1,0 +1,19 @@
+female_voice: technique tour (2:04.4)
+0:00.5  Vowels a e i o u m (one note each)
+0:09.3  Phrase (each note a new onset)
+0:18.9  Legato phrase in one breath, vowels gliding
+0:28.4  Staccato
+0:34.4  Accent / marcato (firmer onset)
+0:39.9  Velocity pp → ff (soft = breathy, loud = full)
+0:48.5  Crescendo pp → ff on one note (dynamics)
+0:54.0  Messa di voce pp → ff → pp
+1:01.5  Vibrato "none" (straight tone)
+1:06.0  Vibrato: the instrument's own
+1:10.5  Vibrato "expressive"
+1:15.0  Breathy voice: voice.breath 0 → 0.5 → 1
+1:23.7  Hum (m) legato line
+1:33.2  Trill
+1:37.7  Glide (portamento between notes)
+1:45.7  Pitch bend: scoop up into the note, then fall off
+1:51.7  Melisma (fast legato run)
+1:57.4  Range: lowest → highest (F#3–A5)

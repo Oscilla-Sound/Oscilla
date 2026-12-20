@@ -1,0 +1,13 @@
+organ: technique tour (1:24.7)
+0:00.5  Phrase (normal)
+0:10.0  Legato (legato)
+0:19.5  Staccato
+0:25.5  Accent
+0:31.0  Marcato
+0:36.5  Velocity pp → ff (same note)
+0:43.9  Chords
+0:52.4  Arpeggio
+1:00.4  Fast run (sixteenths at 120 bpm)
+1:05.7  Tremolo (repeated strokes)
+1:09.7  Sustained chord
+1:15.2  Range: lowest → highest (C2–C6)

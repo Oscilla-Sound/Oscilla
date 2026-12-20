@@ -1,0 +1,19 @@
+piano: technique tour (2:22.2)
+0:00.5  Phrase (normal)
+0:11.0  Legato (legato)
+0:21.5  Staccato
+0:28.5  Accent
+0:35.0  Marcato
+0:41.5  Velocity pp → ff (same note)
+0:49.9  Chords
+0:59.4  Arpeggio
+1:08.4  Fast run (sixteenths at 120 bpm)
+1:14.7  Tremolo (repeated strokes)
+1:19.7  Arpeggio, no pedal
+1:26.2  Same with the sustain pedal
+1:32.7  Half pedal (sustain 0.5)
+1:39.2  Soft pedal (una corda)
+1:49.7  Sostenuto: low chord held, staccato melody stays dry
+1:56.2  Low register (A0 – C2)
+2:02.7  High register (C7 – C8)
+2:07.2  Range: lowest → highest (C1–C8)

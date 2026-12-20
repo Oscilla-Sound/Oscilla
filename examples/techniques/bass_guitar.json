@@ -1,0 +1,968 @@
+{
+ "title": "bass_guitar: technique tour",
+ "bpm": 60,
+ "time_signature": "4/4",
+ "style": "model",
+ "reverb": 0.2,
+ "seating": "none",
+ "length_beats": 119,
+ "tracks": [
+  {
+   "name": "bass_guitar",
+   "instrument": "bass_guitar",
+   "pan": 0,
+   "notes": [
+    {
+     "pitch": "E1",
+     "start_beat": 0.5,
+     "duration_beats": 0.75,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 1.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "G1",
+     "start_beat": 2,
+     "duration_beats": 0.5,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 2.5,
+     "duration_beats": 0.75,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 3.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "D1",
+     "start_beat": 4,
+     "duration_beats": 0.5,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 6,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pick": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 7,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pick": 1
+     }
+    },
+    {
+     "pitch": "G1",
+     "start_beat": 7.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pick": 1
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 8,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pick": 1
+     }
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 9,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pick": 1
+     }
+    },
+    {
+     "pitch": "D1",
+     "start_beat": 9.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pick": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 11.5,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 0
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 12.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 0
+     }
+    },
+    {
+     "pitch": "G1",
+     "start_beat": 13,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 0
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 13.5,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 0
+     }
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 14.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 0
+     }
+    },
+    {
+     "pitch": "D1",
+     "start_beat": 15,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 0
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 16,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 17,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 1
+     }
+    },
+    {
+     "pitch": "G1",
+     "start_beat": 17.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 1
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 18,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 1
+     }
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 19,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 1
+     }
+    },
+    {
+     "pitch": "D1",
+     "start_beat": 19.5,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.pickup": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 21.5,
+     "duration_beats": 0.45,
+     "velocity": 0.95,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 22,
+     "duration_beats": 0.45,
+     "velocity": 0.95,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "G1",
+     "start_beat": 22.5,
+     "duration_beats": 0.45,
+     "velocity": 0.95,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 23,
+     "duration_beats": 0.45,
+     "velocity": 0.95,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 24.95,
+     "duration_beats": 0.25,
+     "velocity": 0.9,
+     "addons": {
+      "bass.pop": 1
+     }
+    },
+    {
+     "pitch": "G2",
+     "start_beat": 25.45,
+     "duration_beats": 0.25,
+     "velocity": 0.9,
+     "addons": {
+      "bass.pop": 1
+     }
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 25.95,
+     "duration_beats": 0.25,
+     "velocity": 0.9,
+     "addons": {
+      "bass.pop": 1
+     }
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 26.45,
+     "duration_beats": 0.25,
+     "velocity": 0.9,
+     "addons": {
+      "bass.pop": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 28.2,
+     "duration_beats": 0.45,
+     "velocity": 0.95,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 28.7,
+     "duration_beats": 0.2,
+     "velocity": 0.35,
+     "articulation": "staccato",
+     "addons": {
+      "bass.slap": 0.3
+     }
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 28.95,
+     "duration_beats": 0.25,
+     "velocity": 0.85,
+     "addons": {
+      "bass.pop": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 29.2,
+     "duration_beats": 0.45,
+     "velocity": 0.9,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 29.7,
+     "duration_beats": 0.25,
+     "velocity": 0.85,
+     "addons": {
+      "bass.pop": 1
+     }
+    },
+    {
+     "pitch": "D2",
+     "start_beat": 30.2,
+     "duration_beats": 0.25,
+     "velocity": 0.8,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 30.45,
+     "duration_beats": 0.4,
+     "velocity": 0.75,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "G1",
+     "start_beat": 31.2,
+     "duration_beats": 0.45,
+     "velocity": 0.9,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "G2",
+     "start_beat": 31.7,
+     "duration_beats": 0.25,
+     "velocity": 0.85,
+     "addons": {
+      "bass.pop": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 32.2,
+     "duration_beats": 1,
+     "velocity": 0.95,
+     "addons": {
+      "bass.slap": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 34.7,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.drive": 0.7
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 35.7,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.drive": 0.7
+     }
+    },
+    {
+     "pitch": "G1",
+     "start_beat": 36.2,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.drive": 0.7
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 36.7,
+     "duration_beats": 0.75,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.drive": 0.7
+     }
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 37.7,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.drive": 0.7
+     }
+    },
+    {
+     "pitch": "D1",
+     "start_beat": 38.2,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "addons": {
+      "guitar.drive": 0.7
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 40.2,
+     "duration_beats": 0.5,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 40.7,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 41.2,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 41.7,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 42.2,
+     "duration_beats": 1.5,
+     "velocity": 0.7,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 45.2,
+     "duration_beats": 1,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "A#1",
+     "start_beat": 46.2,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "glide_beats": 0.25,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 47.2,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "glide_beats": 0.5,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 50.7,
+     "duration_beats": 3,
+     "velocity": 0.85,
+     "pitch_bend": [
+      {
+       "t": 0,
+       "cents": 0
+      },
+      {
+       "t": 0.2,
+       "cents": 100
+      },
+      {
+       "t": 0.7,
+       "cents": 100
+      },
+      {
+       "t": 0.9,
+       "cents": 0
+      }
+     ]
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 55.2,
+     "duration_beats": 3,
+     "velocity": 0.8,
+     "vibrato": "expressive"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 59.7,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 60.2,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 60.7,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 61.2,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 61.7,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 62.2,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 62.7,
+     "duration_beats": 0.5,
+     "velocity": 0.8,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 64.7,
+     "duration_beats": 0.5,
+     "velocity": 0.85,
+     "articulation": "choke"
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 65.7,
+     "duration_beats": 0.5,
+     "velocity": 0.85,
+     "articulation": "choke"
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 66.7,
+     "duration_beats": 0.5,
+     "velocity": 0.85,
+     "articulation": "choke"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 68.7,
+     "duration_beats": 0.45,
+     "velocity": 0.85
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 69.2,
+     "duration_beats": 0.45,
+     "velocity": 0.85
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 69.7,
+     "duration_beats": 0.45,
+     "velocity": 0.85
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 70.2,
+     "duration_beats": 0.45,
+     "velocity": 0.85
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 71.2,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 0.5
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 71.7,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 0.5
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 72.2,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 0.5
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 72.7,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 0.5
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 73.7,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 1
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 74.2,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 1
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 74.7,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 1
+     }
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 75.2,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "guitar.palm_mute": 1
+     }
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 77.15,
+     "duration_beats": 0.9,
+     "velocity": 0.2
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 78.15,
+     "duration_beats": 0.9,
+     "velocity": 0.35
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 79.15,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 80.15,
+     "duration_beats": 0.9,
+     "velocity": 0.65
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 81.15,
+     "duration_beats": 0.9,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 82.15,
+     "duration_beats": 0.9,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 84.55,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 85.55,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 86.55,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 87.55,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 90.05,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 90.55,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 91.05,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D2",
+     "start_beat": 91.55,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 92.05,
+     "duration_beats": 1,
+     "velocity": 0.7999999999999999
+    },
+    {
+     "pitch": "F#2",
+     "start_beat": 93.05,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 93.55,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D2",
+     "start_beat": 94.05,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "C#2",
+     "start_beat": 95.05,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 95.55,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A1",
+     "start_beat": 96.05,
+     "duration_beats": 2,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 99.55,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "articulation": "harmonics"
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 100.3,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "articulation": "harmonics"
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 101.05,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "articulation": "harmonics"
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 101.8,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "articulation": "harmonics"
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 105.3,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 0
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 105.8,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 0
+     }
+    },
+    {
+     "pitch": "F#1",
+     "start_beat": 106.3,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 0
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 106.8,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 0
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 107.8,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 108.3,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 1
+     }
+    },
+    {
+     "pitch": "F#1",
+     "start_beat": 108.8,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 109.3,
+     "duration_beats": 0.5,
+     "velocity": 0.95,
+     "addons": {
+      "guitar.buzz": 1
+     }
+    },
+    {
+     "pitch": "E1",
+     "start_beat": 111.3,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#1",
+     "start_beat": 111.8,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B1",
+     "start_beat": 112.3,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 112.8,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#2",
+     "start_beat": 113.3,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B2",
+     "start_beat": 113.8,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E3",
+     "start_beat": 114.3,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 114.8,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 115.3,
+     "duration_beats": 2,
+     "velocity": 0.72
+    }
+   ]
+  }
+ ]
+}

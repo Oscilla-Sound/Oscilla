@@ -1,0 +1,21 @@
+trumpet: technique tour (2:10.7)
+0:00.5  Phrase (normal)
+0:10.0  Legato (legato)
+0:19.5  Staccato
+0:25.5  Accent
+0:31.0  Marcato
+0:36.5  Velocity pp → ff (same note)
+0:43.9  Crescendo pp → ff on one note (dynamics)
+0:49.4  Messa di voce pp → ff → pp
+0:56.9  Vibrato "none" (straight tone)
+1:01.4  Vibrato: the instrument's own
+1:05.9  Vibrato "expressive"
+1:10.4  Tremolo
+1:14.9  Trill (whole tone above)
+1:19.4  Fast run (sixteenths at 120 bpm)
+1:24.7  Flutter-tongue
+1:29.2  Loud attacks (brass bite): fanfare at ff
+1:34.7  Straight mute
+1:44.2  Cup mute
+1:53.7  Harmon mute
+2:03.2  Range: lowest → highest (F#3–D6)

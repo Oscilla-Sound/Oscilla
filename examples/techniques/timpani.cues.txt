@@ -1,0 +1,10 @@
+timpani: technique tour (0:56.4)
+0:00.5  Single strokes, D2 and A2
+0:06.5  Velocity pp → ff
+0:13.9  Accent / marcato
+0:18.4  Roll (tremolo) with crescendo pp → ff
+0:26.4  Roll with diminuendo ff → pp
+0:32.9  Choke (damped by hand)
+0:36.9  Pedal glissando (glide) D2 → A2 → D2
+0:43.4  Pattern
+0:49.4  Range: lowest → highest (D2–A3)
