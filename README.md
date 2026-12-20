@@ -1,5 +1,7 @@
 # Oscilla
 
+[![npm](https://img.shields.io/npm/v/oscilla-mcp)](https://www.npmjs.com/package/oscilla-mcp) [![license](https://img.shields.io/npm/l/oscilla-mcp)](LICENSE) [![node](https://img.shields.io/node/v/oscilla-mcp)](package.json)
+
 English | [한국어](README.ko.md)
 
 
