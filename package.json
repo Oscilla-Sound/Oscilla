@@ -47,9 +47,13 @@
   },
   "homepage": "https://github.com/Oscilla-Sound/Oscilla#readme",
   "bugs": {
-    "url": "https://github.com/Oscilla-Sound/Oscilla/issues"
+    "url": "https://github.com/Oscilla-Sound/Oscilla/issues",
+    "email": "dev.oscillasound@gmail.com"
   },
-  "author": "Oscilla contributors",
+  "author": {
+    "name": "Oscilla contributors",
+    "email": "dev.oscillasound@gmail.com"
+  },
   "engines": {
     "node": ">=20"
   },
