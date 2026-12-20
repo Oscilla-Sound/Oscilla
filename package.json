@@ -1,6 +1,7 @@
 {
   "name": "oscilla-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.Oscilla-Sound/oscilla",
   "description": "Zero-dependency, pure-math headless synthesizer for AI coding agents. Compose game BGM and retro SFX from JSON and render lossless .wav files via MCP or CLI.",
   "type": "module",
   "main": "dist/engine/index.js",

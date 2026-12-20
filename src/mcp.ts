@@ -13,7 +13,7 @@ import { z } from "zod";
 import { instrumentCatalog, loadScoreFile, renderMusicToFile, renderSfxToFile } from "./engine/index.js";
 import { ScoreSchema, SfxRequestSchema } from "./schema.js";
 
-const server = new McpServer({ name: "oscilla-mcp", version: "0.1.0" });
+const server = new McpServer({ name: "oscilla-mcp", version: "0.1.1" });
 
 const ok = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 const fail = (e: unknown) => ({
