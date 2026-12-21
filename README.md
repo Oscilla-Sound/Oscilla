@@ -248,6 +248,10 @@ scripts/verify.mjs   end-to-end checks: RIFF headers, non-silence, zero clipping
 
 Adding an instrument, a `model` instrument or a style: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Contact
+
+Questions, ideas and bug reports: [GitHub Issues](https://github.com/Oscilla-Sound/Oscilla/issues), or email [dev.oscillasound@gmail.com](mailto:dev.oscillasound@gmail.com).
+
 ## License
 
 [Apache License 2.0](LICENSE). Copyright 2026 Oscilla contributors. See [NOTICE](NOTICE).

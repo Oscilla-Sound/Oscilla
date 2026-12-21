@@ -244,6 +244,10 @@ scripts/verify.mjs   end-to-end checks: RIFF headers, non-silence, zero clipping
 
 악기, `model` 악기, 스타일을 추가하는 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고한다.
 
+## 문의
+
+질문, 아이디어, 버그 제보는 [GitHub Issues](https://github.com/Oscilla-Sound/Oscilla/issues)나 이메일 [dev.oscillasound@gmail.com](mailto:dev.oscillasound@gmail.com)으로 보내 주세요.
+
 ## 라이선스
 
 [Apache License 2.0](LICENSE). Copyright 2026 Oscilla contributors. [NOTICE](NOTICE)도 참고.
