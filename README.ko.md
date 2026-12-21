@@ -1,3 +1,6 @@
+
+
+
 # Oscilla
 
 [![npm](https://img.shields.io/npm/v/oscilla-mcp)](https://www.npmjs.com/package/oscilla-mcp) [![license](https://img.shields.io/npm/l/oscilla-mcp)](LICENSE) [![node](https://img.shields.io/node/v/oscilla-mcp)](package.json) [![Oscilla-Sound/Oscilla MCP server](https://glama.ai/mcp/servers/Oscilla-Sound/Oscilla/badges/score.svg)](https://glama.ai/mcp/servers/Oscilla-Sound/Oscilla)
@@ -5,6 +8,8 @@
 [English](README.md) | 한국어
 
 **[▶ 브라우저에서 바로 들어보기](https://oscilla-sound.github.io/Oscilla/)**: 세 가지 스타일 비교, 32개 악기와 add-on 연주, 악보와 함께 듣는 전곡. 모두 페이지에서 실시간으로 합성하며 오디오 파일은 없다.
+
+https://github.com/user-attachments/assets/9a04d776-79bc-42a0-b8ff-809d158f61b5
 
 **음악 생성 MCP 서버: AI 코딩 에이전트를 위한 headless 신시사이저.** Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity 같은 에이전트가 게임 BGM, 오케스트라 큐, 피아노곡, 레트로 효과음을 JSON으로 작성하고 무손실 `.wav`로 렌더링할 수 있다. 스타일은 8-bit, 16-bit, 물리 모델 어쿠스틱 중에서 고른다. 렌더링은 오프라인에서 돌고 결정론적이다. 합성은 순수 TypeScript 수학으로만 이루어진다. FFmpeg도, 사운드폰트도, 네이티브 모듈도 쓰지 않는다.
 
