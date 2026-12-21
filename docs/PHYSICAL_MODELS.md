@@ -58,6 +58,8 @@ Every part is a small class with a single `tick()`. So the model code reads like
 
 ---
 
+**Onset lead (winds and brass).** A breath-driven air column takes time to build: before this, a note took up to 170 ms (flute) or 130 ms (low brass) to reach half its sustained level, so every note sounded late against the beat. A player starts blowing slightly ahead of the beat, and the engine does the same: for each register (3-semitone buckets), velocity (steps of 0.1) and articulation, a reference note is rendered once, and the voice starts early by the time it takes to reach −6 dB of its sustain, less 25 ms that are kept as the attack (at most 150 ms). The quiet lead-in is dropped with a 3 ms fade-in at the cut. Slurred legato notes already speak at once and are left alone. The voices themselves are unchanged (`onsetLead` in the spec, `onsetLead()` in `src/model/engine.ts`).
+
 ## 4. Structure of each instrument
 
 ### 4-1. Bowed strings: violin, cello, contrabass (`physical/bowed.ts`)

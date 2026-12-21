@@ -143,6 +143,7 @@ function build(p: FlutePhysParams): ModelSpec {
     source: () => ({ ratio: [1], db: [0] }),
     phase: { rule: "random", align: () => 0 },
     physical: fluteVoice(p, FLUTE_TUNE),
+    onsetLead: true,
     addons: [
       // vibrato: ampDb drives the blowing pressure (gainAt), the pitch part stays small
       { id: "vibrato", params: { depth: p.vibDepth, rate: p.vibRate, delay: 0.2, fade: 0.5, ampDb: p.vibAmp, jitter: 0.2 } },

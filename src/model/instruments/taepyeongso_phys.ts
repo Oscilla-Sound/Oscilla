@@ -142,6 +142,7 @@ export function taepyeongsoSpec(p: TpsParams, tune: OboeTuning = TPS_TUNE): Mode
     source: () => ({ ratio: [1], db: [0] }),
     phase: { rule: "random", align: () => 0 },
     physical: oboeVoice(p, tune, { lowest: p.boreLow, bellN: p.bellN, bellPow: p.bellPow }),
+    onsetLead: true,
     addons: [
       // a wide breath-and-lip vibrato that starts late on held notes (playing practice, estimate)
       { id: "vibrato", params: { depth: p.vibDepth, rate: p.vibRate, delay: p.vibDelay, fade: 0.5, ampDb: p.vibAmp, jitter: 0.2 } },

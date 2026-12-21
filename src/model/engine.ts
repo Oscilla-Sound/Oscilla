@@ -530,6 +530,44 @@ function physLevel(m: ModelSpec, midi: number, sr: number): number {
   return g;
 }
 
+const LEAD = new WeakMap<ModelSpec, Map<string, number>>();
+/** how much of the build-up is kept: the note reaches −6 dB of its sustain this long after its beat */
+const LEAD_KEEP = 0.025;
+/** never start a note more than this early */
+const LEAD_MAX = 0.15;
+
+/**
+ * Seconds a voice takes to build: a reference note (this register in 3-semitone buckets, this velocity in steps of
+ * 0.1, this articulation) is rendered once, and the lead is the time its 5 ms rms first reaches −6 dB of the
+ * sustained level, less LEAD_KEEP, capped at LEAD_MAX.
+ */
+function onsetLead(m: ModelSpec, n: NoteInfo, sr: number): number {
+  const b = Math.round(n.midi / 3) * 3;
+  const v = Math.round(n.vel * 10) / 10;
+  const key = `${b}|${v}|${n.articulation}`;
+  let mp = LEAD.get(m);
+  if (!mp) LEAD.set(m, (mp = new Map()));
+  let lead = mp.get(key);
+  if (lead === undefined) {
+    const f0 = 440 * Math.pow(2, (b - 69) / 12);
+    const h = Math.max(0, Math.min(1, (v - 0.25) / 0.65));
+    const ref: NoteInfo = { midi: b, f0, dur: 0.6, vel: v, h, sr, articulation: n.articulation, attackScale: n.attackScale };
+    const x = m.physical!(ref, { sr, f0At: () => f0, gainAt: () => 1, rng: mulberry32(1), slurred: false });
+    const w = Math.round(0.005 * sr);
+    const env: number[] = [];
+    for (let i = 0; i + w <= Math.min(x.length, Math.round(0.6 * sr)); i += w) {
+      let a = 0;
+      for (let j = i; j < i + w; j++) a += x[j] * x[j];
+      env.push(Math.sqrt(a / w));
+    }
+    const sus = Math.max(0, ...env.slice(Math.round(0.3 / 0.005)));
+    const k = env.findIndex((e) => e >= sus * 0.5);
+    lead = sus > 0 && k >= 0 ? Math.max(0, Math.min(LEAD_MAX, k * 0.005 - LEAD_KEEP)) : 0;
+    mp.set(key, lead);
+  }
+  return lead;
+}
+
 /**
  * A fixed filter, given as dB at each frequency, on a whole note (zero phase, by FFT). For what lies in the sound's path
  * outside a physical voice (AddOnRun.transfer: a mute). The curves are smooth, so the filter's response is short; the
@@ -577,7 +615,19 @@ function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run
     rng,
     slurred: n.articulation === "legato" && (ctx.attackScale ?? 1) <= 0.3,
   };
-  let out = m.physical!(n, io);
+  // start early by the voice's measured build-up (winds, brass) and drop the quiet lead-in, so the note sounds on its beat
+  const lead = m.onsetLead && !io.slurred ? onsetLead(m, n, sr) : 0;
+  let out: Float32Array;
+  if (lead > 0) {
+    const L = Math.round(lead * sr);
+    const back = (t: number) => Math.max(0, t - lead);
+    const hAt = n.hAt;
+    const early: NoteInfo = { ...n, dur: n.dur + lead, hAt: hAt ? (t) => hAt(back(t)) : undefined };
+    const full = m.physical!(early, { ...io, f0At: (t) => io.f0At(back(t)), gainAt: (t) => io.gainAt(back(t)) });
+    out = full.slice(L);
+    const fin = Math.min(out.length, Math.round(0.003 * sr)); // the cut lands inside the swell: fade it in
+    for (let i = 0; i < fin; i++) out[i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / fin);
+  } else out = m.physical!(n, io);
   const withTransfer = runs.filter((r) => r.run.transfer);
   if (withTransfer.length) out = applyTransfer(out, sr, (f) => withTransfer.reduce((s, r) => s + r.w * r.run.transfer!(f), 0));
   const k = physLevel(m, ctx.midi, sr) * velAmp(0.7) * 0.9;

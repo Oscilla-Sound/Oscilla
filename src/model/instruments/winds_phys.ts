@@ -105,6 +105,7 @@ function build(p: ClarinetPhysParams): ModelSpec {
     source: () => ({ ratio: [1], db: [0] }),
     phase: { rule: "random", align: () => 0 },
     physical: clarinetVoice(p),
+    onsetLead: true,
     addons: [
       // classical clarinet: no vibrato by default; a slow small drift only
       // ampDb drives the breath pressure (gainAt): a player's breath is never perfectly steady

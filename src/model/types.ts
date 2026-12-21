@@ -187,6 +187,11 @@ export interface ModelSpec {
    */
   ownLevel?: boolean;
   /**
+   * the tone takes a while to build (a wind or brass player's breath sets the air column going): start the voice
+   * early by the measured build-up so the note is heard on its beat, as a player blows slightly ahead of it
+   */
+  onsetLead?: boolean;
+  /**
    * seconds skipped at the start of the level-calibration note (default 0): for a voice whose tone takes a while to
    * build (the horn's low notes), so the slow onset does not count as a quiet note and get turned up
    */
