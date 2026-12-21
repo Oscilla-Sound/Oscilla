@@ -1,0 +1,1246 @@
+{
+ "title": "Crooked Sunlight",
+ "bpm": 104,
+ "time_signature": "4/4",
+ "style": "model",
+ "reverb": 0.32,
+ "humanize": 0.2,
+ "master_volume": 0.7,
+ "seed": 3,
+ "length_beats": 67,
+ "tempo_changes": [
+  {
+   "beat": 56,
+   "bpm": 104
+  },
+  {
+   "beat": 62,
+   "bpm": 84,
+   "ramp": true
+  }
+ ],
+ "tracks": [
+  {
+   "name": "right hand",
+   "instrument": "piano",
+   "volume": 0.82,
+   "pan": 0.08,
+   "notes": [
+    {
+     "pitch": "E5",
+     "start_beat": 0,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D#5",
+     "start_beat": 0.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "E5",
+     "start_beat": 1,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 2,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 2.5,
+     "duration_beats": 1.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 4,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#5",
+     "start_beat": 4.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 5,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "F#5",
+     "start_beat": 6,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "D5",
+     "start_beat": 7,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 8,
+     "duration_beats": 1.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 9.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 10,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "Ab5",
+     "start_beat": 10.5,
+     "duration_beats": 1.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 12,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E5",
+     "start_beat": 13,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "C#5",
+     "start_beat": 14,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "Bb5",
+     "start_beat": 15,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 16,
+     "duration_beats": 1.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#5",
+     "start_beat": 17.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 18,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 18.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "E6",
+     "start_beat": 19,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 20,
+     "duration_beats": 1.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "Ab5",
+     "start_beat": 21.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "F5",
+     "start_beat": 22,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "E5",
+     "start_beat": 22.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "Eb5",
+     "start_beat": 23,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "E5",
+     "start_beat": 24,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 25,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 26,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "Eb6",
+     "start_beat": 27,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "D6",
+     "start_beat": 28,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 29,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 30,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "D#6",
+     "start_beat": 31,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "E6",
+     "start_beat": 32,
+     "duration_beats": 1.5,
+     "velocity": 0.78
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 33.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 34,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 35,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 35.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 36,
+     "duration_beats": 1,
+     "velocity": 0.78
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 37,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 37.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 38,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 38.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E5",
+     "start_beat": 39,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G#5",
+     "start_beat": 40,
+     "duration_beats": 1.5,
+     "velocity": 0.78
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 41.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D6",
+     "start_beat": 42,
+     "duration_beats": 1.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "Bb5",
+     "start_beat": 43.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A5",
+     "start_beat": 44,
+     "duration_beats": 1,
+     "velocity": 0.78
+    },
+    {
+     "pitch": "F5",
+     "start_beat": 45,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E5",
+     "start_beat": 45.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D5",
+     "start_beat": 46,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "F5",
+     "start_beat": 46.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "Ab5",
+     "start_beat": 47,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 47.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "E6",
+     "start_beat": 48,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D#6",
+     "start_beat": 48.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "E6",
+     "start_beat": 49,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "G6",
+     "start_beat": 50,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "B6",
+     "start_beat": 50.5,
+     "duration_beats": 1.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "F6",
+     "start_beat": 52,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D6",
+     "start_beat": 53,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "Eb6",
+     "start_beat": 54,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 55,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "Ab5",
+     "start_beat": 56,
+     "duration_beats": 1.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 57.5,
+     "duration_beats": 0.5,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "D5",
+     "start_beat": 58,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "B4",
+     "start_beat": 59,
+     "duration_beats": 1,
+     "velocity": 0.66
+    },
+    {
+     "pitch": "E5",
+     "start_beat": 60.1,
+     "duration_beats": 3.9,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 60.17,
+     "duration_beats": 3.83,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "B5",
+     "start_beat": 60.24,
+     "duration_beats": 3.76,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "D6",
+     "start_beat": 60.31,
+     "duration_beats": 3.69,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "F#6",
+     "start_beat": 60.38,
+     "duration_beats": 3.62,
+     "velocity": 0.7
+    }
+   ]
+  },
+  {
+   "name": "left hand",
+   "instrument": "piano",
+   "volume": 0.62,
+   "pan": -0.1,
+   "notes": [
+    {
+     "pitch": "C3",
+     "start_beat": 0,
+     "duration_beats": 4.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 0.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 1.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 1.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 2.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 2.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 3.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 3.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 4,
+     "duration_beats": 4.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 4.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 5.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 5.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "A4",
+     "start_beat": 6.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 6.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 7.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 7.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F2",
+     "start_beat": 8,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 8.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 9.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 9.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F2",
+     "start_beat": 10,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 10.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Ab3",
+     "start_beat": 11.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 11.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 12,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "B2",
+     "start_beat": 12.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 13.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 13.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 14,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "E3",
+     "start_beat": 14.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 15.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C#4",
+     "start_beat": 15.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 16,
+     "duration_beats": 4.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 16.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 17.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 17.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 18.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 18.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 19.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 19.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Db3",
+     "start_beat": 20,
+     "duration_beats": 4.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "Ab3",
+     "start_beat": 20.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 21.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 21.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Ab4",
+     "start_beat": 22.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 22.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 23.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Ab3",
+     "start_beat": 23.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G2",
+     "start_beat": 24,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "E3",
+     "start_beat": 24.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 25.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 25.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Ab2",
+     "start_beat": 26,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "Eb3",
+     "start_beat": 26.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 27.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 27.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G2",
+     "start_beat": 28,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 28.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 29.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 29.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G2",
+     "start_beat": 30,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 30.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 31.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 31.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 32,
+     "duration_beats": 4,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 32,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 32.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 33,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 33.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 34,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 34.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "F#3",
+     "start_beat": 35,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 35.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "F2",
+     "start_beat": 36,
+     "duration_beats": 4.0,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 36.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "E3",
+     "start_beat": 37.0,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 37.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 38.0,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 38.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "E3",
+     "start_beat": 39.0,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 39.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "E2",
+     "start_beat": 40,
+     "duration_beats": 2.0,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "B2",
+     "start_beat": 40.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 41.0,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "G#3",
+     "start_beat": 41.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "Eb2",
+     "start_beat": 42,
+     "duration_beats": 2.0,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "Bb2",
+     "start_beat": 42.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 43.0,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 43.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 44,
+     "duration_beats": 2.0,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 44.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 45.0,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 45.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "G2",
+     "start_beat": 46,
+     "duration_beats": 2.0,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 46.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "Ab3",
+     "start_beat": 47.0,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 47.5,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 48,
+     "duration_beats": 4.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 48.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 49.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 49.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 50.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 50.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 51.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "G3",
+     "start_beat": 51.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 52,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "Bb3",
+     "start_beat": 52.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 53.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 53.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 54,
+     "duration_beats": 2.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "Ab3",
+     "start_beat": 54.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 55.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Eb4",
+     "start_beat": 55.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 56,
+     "duration_beats": 4.0,
+     "velocity": 0.54
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 56.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Ab3",
+     "start_beat": 57.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 57.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 58.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 58.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "Ab3",
+     "start_beat": 59.0,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 59.5,
+     "duration_beats": 0.9,
+     "velocity": 0.44
+    },
+    {
+     "pitch": "C2",
+     "start_beat": 60.0,
+     "duration_beats": 4.0,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "G2",
+     "start_beat": 60.08,
+     "duration_beats": 3.92,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "E3",
+     "start_beat": 60.16,
+     "duration_beats": 3.84,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 60.24,
+     "duration_beats": 3.76,
+     "velocity": 0.5
+    }
+   ]
+  }
+ ]
+}

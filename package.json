@@ -26,6 +26,7 @@
     "verify": "node scripts/test-showcase.mjs",
     "verify:full": "node scripts/verify.mjs",
     "test": "npm run build && node scripts/test-pedals.mjs && npm run verify",
+    "build:site": "npm run build && node scripts/build-site.mjs",
     "prepublishOnly": "npm run build",
     "studio": "node tools/studio/server.mjs",
     "song": "node scripts/song.mjs"

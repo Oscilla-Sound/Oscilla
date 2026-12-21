@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscilla — Violin (3D ASCII Prototype)</title>
+<meta name="description" content="Interactive 3D ASCII Violin card with physical modeling breakdown, techniques, and on-demand Web Worker audio playback from examples/techniques/violin.json (zero WAV files committed).">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="stylesheet" href="./styles.css">
+<style>
+  .ascii-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .ascii-card {
+      grid-template-columns: 1fr;
+    }
+  }
+  .viewport {
+    background: #0b0c10;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-xl);
+    padding: 16px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ascii-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 410px;
+    cursor: grab;
+    touch-action: none;
+    overflow: hidden;
+  }
+  .ascii-stage:active {
+    cursor: grabbing;
+  }
+  #ascii {
+    margin: 0;
+    font-family: var(--ds-mono);
+    font-size: clamp(9px, 0.92vw, 11px);
+    line-height: 1.02;
+    letter-spacing: 0.04em;
+    white-space: pre;
+    color: #e5ebf0;
+    text-align: center;
+  }
+  #ascii .w { color: #ffd474; }
+  #ascii .s { color: #c5ff43; font-weight: 700; }
+  #ascii .d { color: #8c95a6; }
+  #ascii .e { color: #4d5360; }
+  .vp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ds-line);
+    font-size: 12px;
+    color: var(--ds-muted);
+    font-family: var(--ds-mono);
+  }
+  .vp-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .meter {
+    width: 64px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ds-tile);
+    overflow: hidden;
+  }
+  .meter i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--pulse-lime);
+    transition: width 0.06s linear;
+  }
+  .info-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 12px;
+  }
+  .info-head h1 {
+    margin: 0;
+    font-size: clamp(28px, 3.5vw, 38px);
+    font-weight: 800;
+    color: var(--ds-ink-strong);
+    letter-spacing: -0.03em;
+  }
+  .summary {
+    margin: 0;
+    color: var(--ds-text-2);
+    font-size: 14.5px;
+    line-height: 1.65;
+    max-width: 60ch;
+  }
+  .sub-section {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--ds-line);
+  }
+  .sub-section h2 {
+    margin: 0 0 10px;
+    font-family: var(--ds-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ds-sub);
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .spec-item {
+    padding: 10px 12px;
+    border-radius: var(--ds-r-m);
+    background: var(--ds-bg);
+  }
+  .spec-item span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ds-muted);
+  }
+  .spec-item strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ds-ink-strong);
+    font-family: var(--ds-mono);
+  }
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 8px;
+  }
+  .cue-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-r-m);
+    background: var(--ds-bg);
+    color: var(--ds-ink);
+    text-align: left;
+    transition: background var(--ds-ease), border-color var(--ds-ease), color var(--ds-ease);
+  }
+  .cue-btn:hover {
+    background: var(--ds-tile);
+    border-color: var(--ds-border-strong);
+  }
+  .cue-btn.is-playing {
+    background: var(--pulse-lime-soft);
+    border-color: var(--pulse-lime);
+    color: var(--ds-ink-strong);
+  }
+  .cue-btn b {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .cue-btn small {
+    font-size: 11.5px;
+    color: var(--ds-muted);
+    font-family: var(--ds-mono);
+  }
+  .cue-btn.is-playing small {
+    color: var(--pulse-lime);
+  }
+  .play-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: var(--ds-r-m);
+    background: var(--ds-bg);
+    font-size: 13px;
+    color: var(--ds-sub);
+  }
+  .note-muted {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: var(--ds-muted);
+  }
+</style>
+</head>
+<body>
+<nav class="osc-nav" aria-label="Primary">
+  <div class="osc-nav-inner">
+    <a class="osc-brand" href="./index.html">
+      <img class="osc-brand-logo" src="./logo.png" alt="" width="28" height="28">
+      <span class="osc-brand-text">Oscilla</span>
+    </a>
+    <div class="osc-links">
+      <a class="osc-link" href="./index.html">Overview</a>
+      <a class="osc-link" href="./instruments.html">Instruments</a>
+      <a class="osc-link" href="./songs.html">Full Songs</a>
+    </div>
+    <a class="osc-gh" href="https://github.com/Oscilla-Sound/Oscilla" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<main class="ds-wrap ds-page">
+  <section class="ds-card ascii-card">
+    <div class="viewport">
+      <div class="ascii-stage" id="stage" title="Drag to rotate the 3D ASCII violin">
+        <pre id="ascii" aria-label="Interactive 3D ASCII Violin"></pre>
+      </div>
+      <div class="vp-bar">
+        <span>Drag to rotate · Live 3D ASCII</span>
+        <div class="vp-bar-right">
+          <div class="meter" aria-hidden="true"><i id="ampBar"></i></div>
+          <button class="ds-btn is-neutral is-sm" type="button" id="spinBtn">Pause</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <span class="ds-eyebrow">04 &nbsp; INSTRUMENT CARD &nbsp;·&nbsp; PROTOTYPE</span>
+      <div class="info-head">
+        <h1>Violin</h1>
+        <span class="ds-tag ds-mono">violin</span>
+        <span class="ds-tag is-gold">G3 – E7</span>
+        <span class="ds-tag is-mint">Physical Model</span>
+      </div>
+
+      <p class="summary">
+        Modeled as a bowed waveguide driven by Helmholtz stick-slip rosin friction — no audio samples.
+        The bow draws across the string near the bridge (<code>β = 0.118</code>), exciting a damped virtual string
+        coupled through a dense wooden body resonator and a 2–3 kHz bridge hill.
+      </p>
+
+      <div class="spec-grid">
+        <div class="spec-item"><span>Excitation</span><strong>Stick-slip bow</strong></div>
+        <div class="spec-item"><span>Bow position β</span><strong>0.118 (1/8.5)</strong></div>
+        <div class="spec-item"><span>Bridge hill</span><strong>+2.5 dB @ 2–3 kHz</strong></div>
+        <div class="spec-item"><span>Body / noise</span><strong>Modal + rosin</strong></div>
+      </div>
+
+      <div class="sub-section">
+        <h2>Techniques &amp; Add-ons</h2>
+        <div class="tech-tags">
+          <span class="ds-tag is-green">legato</span>
+          <span class="ds-tag">staccato</span>
+          <span class="ds-tag">accent</span>
+          <span class="ds-tag">marcato</span>
+          <span class="ds-tag">tremolo</span>
+          <span class="ds-tag">trill</span>
+          <span class="ds-tag is-gold">pizzicato</span>
+          <span class="ds-tag is-gold">col_legno</span>
+          <span class="ds-tag is-gold">sul_ponticello</span>
+          <span class="ds-tag is-gold">harmonics</span>
+          <span class="ds-tag is-blue">vibrato</span>
+          <span class="ds-tag is-blue">dynamics</span>
+          <span class="ds-tag is-blue">glide / pitch_bend</span>
+        </div>
+        <p class="note-muted">
+          Physical bowed strings control all playing techniques through <code>articulation</code>, <code>vibrato</code>, and <code>dynamics</code> — no separate <code>addons</code> are needed.
+        </p>
+      </div>
+
+      <div class="sub-section">
+        <h2>Listen · On-Demand Technique Tour (0 KB WAV in Git)</h2>
+        <div class="cue-grid" id="cues"></div>
+        <div class="play-status">
+          <span id="status">Click any technique above to synthesize directly from <code>violin.json</code> in a Web Worker.</span>
+          <button class="ds-btn is-neutral is-sm" type="button" id="stopBtn">■ Stop</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="osc-footer">
+  <div class="osc-footer-inner">
+    <span>Oscilla — 3D ASCII Violin Prototype · Zero WAV files stored in Git</span>
+    <span><a href="./index.html">Overview</a> · <a href="./instruments.html">Instruments</a> · <a href="./songs.html">Full Songs</a></span>
+  </div>
+</footer>
+
+<!--WORKER-->
+<script id="violin-score" type="application/json"><!--SCORE--></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const FULL_SCORE = JSON.parse($("violin-score").textContent);
+
+  // ---------------- Curated Technique Cues (from examples/techniques/violin.cues.txt) ----------------
+  const CUES = [
+    { label: "Phrase (normal)", b0: 0, b1: 9.6, tag: "normal" },
+    { label: "Legato", b0: 9.8, b1: 19.2, tag: "legato" },
+    { label: "Staccato", b0: 19.3, b1: 25.1, tag: "staccato" },
+    { label: "Accent & Marcato", b0: 25.2, b1: 36.2, tag: "attack" },
+    { label: "Messa di voce", b0: 49.2, b1: 56.6, tag: "pp → ff → pp" },
+    { label: "Vibrato (expressive)", b0: 65.6, b1: 70.2, tag: "vibrato" },
+    { label: "Tremolo", b0: 70.1, b1: 74.6, tag: "tremolo" },
+    { label: "Trill", b0: 74.6, b1: 79.1, tag: "trill" },
+    { label: "Fast run", b0: 79.1, b1: 84.3, tag: "16ths @ 120" },
+    { label: "Glide (portamento)", b0: 84.4, b1: 92.3, tag: "glide_beats" },
+    { label: "Pitch bend", b0: 92.4, b1: 98.3, tag: "scoop & fall" },
+    { label: "Pizzicato", b0: 98.4, b1: 103.3, tag: "plucked" },
+    { label: "Col legno", b0: 103.4, b1: 108.3, tag: "bow stick" },
+    { label: "Sul ponticello", b0: 108.4, b1: 112.9, tag: "glassy" },
+    { label: "Harmonics", b0: 117.4, b1: 122.3, tag: "flageolet" },
+    { label: "Range (A3 → A6)", b0: 136.4, b1: 146, tag: "full span" },
+  ];
+
+  function sliceCueScore(cue) {
+    const tr = FULL_SCORE.tracks[0];
+    const notes = tr.notes
+      .filter((n) => n.start_beat >= cue.b0 && n.start_beat < cue.b1)
+      .map((n) => ({ ...n, start_beat: Math.max(0, n.start_beat - cue.b0) }));
+    const dynSrc = tr.dynamics || [];
+    const dyn = [];
+    if (dynSrc.length) {
+      let last = null;
+      for (const d of dynSrc) {
+        if (d.beat <= cue.b0) last = d;
+        else if (d.beat < cue.b1) dyn.push({ beat: d.beat - cue.b0, level: d.level });
+      }
+      if (last) dyn.unshift({ beat: 0, level: last.level });
+    }
+    return {
+      title: cue.label,
+      bpm: FULL_SCORE.bpm,
+      time_signature: FULL_SCORE.time_signature || "4/4",
+      style: "model",
+      reverb_type: "hall",
+      reverb: 0.25,
+      humanize: 0.15,
+      master_volume: 0.85,
+      normalize: true,
+      seed: FULL_SCORE.seed ?? 5,
+      tracks: [{ name: "Violin", instrument: "violin", volume: 0.85, ...(dyn.length ? { dynamics: dyn } : {}), notes }],
+    };
+  }
+
+  // ---------------- Web Worker On-Demand Playback + Live Analyser ----------------
+  let ac = null, analyser = null, waveBuf = null, src = null, worker = null;
+  let jobId = 0, activeCue = -1, liveAmp = 0;
+  const cache = new Map();
+
+  function ensureAudio() {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = ac.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.72;
+      waveBuf = new Float32Array(analyser.fftSize);
+      analyser.connect(ac.destination);
+    }
+    if (ac.state === "suspended") ac.resume();
+  }
+
+  function stopAudio() {
+    if (src) {
+      src.onended = null;
+      try { src.stop(); } catch {}
+      src.disconnect();
+      src = null;
+    }
+    activeCue = -1;
+    document.querySelectorAll(".cue-btn").forEach((b) => b.classList.remove("is-playing"));
+  }
+
+  function renderCue(idx, cue) {
+    if (cache.has(idx)) return Promise.resolve(cache.get(idx));
+    return new Promise((res, rej) => {
+      if (!worker) {
+        worker = new Worker(URL.createObjectURL(new Blob([$("worker-src").textContent], { type: "text/javascript" })));
+      }
+      const id = ++jobId;
+      const onMsg = (e) => {
+        if (e.data.id !== id) return;
+        worker.removeEventListener("message", onMsg);
+        if (e.data.error) return rej(new Error(e.data.error));
+        cache.set(idx, e.data);
+        res(e.data);
+      };
+      worker.addEventListener("message", onMsg);
+      worker.postMessage({ id, score: sliceCueScore(cue), style: "model" });
+    });
+  }
+
+  async function playCue(idx) {
+    ensureAudio();
+    stopAudio();
+    const cue = CUES[idx];
+    activeCue = idx;
+    const btn = document.querySelector(`.cue-btn[data-i="${idx}"]`);
+    btn?.classList.add("is-playing");
+    $("status").textContent = `Synthesizing "${cue.label}" in Web Worker…`;
+    try {
+      const r = await renderCue(idx, cue);
+      if (activeCue !== idx) return;
+      const buf = ac.createBuffer(2, r.chs[0].length, r.sampleRate);
+      buf.copyToChannel(r.chs[0], 0);
+      buf.copyToChannel(r.chs[1], 1);
+      src = ac.createBufferSource();
+      src.buffer = buf;
+      src.connect(analyser);
+      src.start();
+      $("status").textContent = `▶ ${cue.label} · ${r.stats.duration_sec.toFixed(1)} s (rendered in ${r.ms} ms)`;
+      src.onended = () => {
+        if (activeCue === idx) {
+          stopAudio();
+          $("status").textContent = `Finished "${cue.label}". Click another technique to compare.`;
+        }
+      };
+    } catch (err) {
+      $("status").textContent = `Error: ${err.message}`;
+      stopAudio();
+    }
+  }
+
+  $("cues").innerHTML = CUES.map((c, i) =>
+    `<button type="button" class="cue-btn" data-i="${i}"><b>${c.label}</b><small>${c.tag}</small></button>`
+  ).join("");
+  $("cues").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-i]");
+    if (b) playCue(+b.dataset.i);
+  });
+  $("stopBtn").addEventListener("click", () => { stopAudio(); $("status").textContent = "Stopped."; });
+
+  // ---------------- Real-Time Front-Facing 3D ASCII Violin ----------------
+  const asciiEl = $("ascii");
+  const W = 64, H = 40;
+  const RAMP = " .:-=+*#%@";
+
+  // Smooth piecewise hourglass violin outline (y from -0.98 bottom to +0.70 top of body)
+  function bodyHalfWidth(y) {
+    if (y < -0.98 || y > 0.70) return 0;
+    const u = (y + 0.98) / 1.68; // 0 = bottom, 1 = top
+    // Smooth lower bout, pinched C-bout waist at u≈0.53, round upper bout
+    const lower = 0.62 * Math.sin(Math.min(1, Math.max(0, u / 0.56)) * Math.PI);
+    const upper = 0.49 * Math.sin(Math.min(1, Math.max(0, (u - 0.44) / 0.56)) * Math.PI);
+    const base = Math.max(lower, upper);
+    // Sharpen waist corners slightly for authentic violin C-bout
+    const waist = 0.25 * Math.exp(-Math.pow((u - 0.51) / 0.105, 2));
+    const endRound = Math.pow(Math.sin(u * Math.PI), 0.16);
+    return Math.max(0, (base - waist) * endRound);
+  }
+
+  // Dense point cloud with normals and material tag ("w"=wood, "s"=strings, "d"=dark ebony, "e"=f-hole)
+  const points = [];
+  function pushPt(x, y, z, nx, ny, nz, mat) {
+    points.push({ x, y, z, nx, ny, nz, mat });
+  }
+
+  // Top & back arched plates + thick side ribs (oversampled so zero holes appear)
+  const NY = 110;
+  for (let iy = 0; iy <= NY; iy++) {
+    const y = -0.98 + (iy / NY) * 1.68;
+    const hw = bodyHalfWidth(y);
+    if (hw < 0.015) continue;
+    const nxSteps = Math.max(12, Math.round(hw * 62));
+    const uY = (y + 0.98) / 1.68;
+    for (let ix = -nxSteps; ix <= nxSteps; ix++) {
+      const u = ix / nxSteps;
+      const x = u * hw;
+      const arch = 0.14 * Math.cos(u * Math.PI * 0.5) * Math.sin(uY * Math.PI);
+      // Crisp symmetric f-holes flanking the bridge
+      const fCurve = 0.20 + 0.045 * Math.sin((y + 0.16) * 9.5);
+      const isFhole = y > -0.38 && y < 0.06 && Math.abs(Math.abs(x) - fCurve) < 0.032;
+      const nx = Math.sin(u * Math.PI * 0.5) * 0.72;
+      const ny = (y + 0.14) * 0.22;
+      const nz = Math.max(0.28, Math.cos(u * Math.PI * 0.5));
+      pushPt(x, y, 0.10 + arch, nx, ny, nz, isFhole ? "e" : "w");
+      pushPt(x, y, -0.10 - arch, nx, ny, -nz, "w");
+    }
+    // Dense side ribs for visible 3D thickness during sway/drag
+    for (const side of [-1, 1]) {
+      const x = side * hw;
+      for (let iz = -5; iz <= 5; iz++) {
+        pushPt(x, y, iz * 0.024, side, 0, 0.15, "w");
+      }
+    }
+  }
+
+  // Chinrest (dark ebony, lower left bout)
+  for (let iy = -6; iy <= 6; iy++) {
+    for (let ix = -8; ix <= 8; ix++) {
+      const dx = ix / 8, dy = iy / 6;
+      if (dx * dx + dy * dy > 1) continue;
+      pushPt(-0.27 + dx * 0.17, -0.77 + dy * 0.12, 0.17 + (1 - dx * dx - dy * dy) * 0.03, dx * 0.3, dy * 0.3, 0.9, "d");
+    }
+  }
+
+  // Tailpiece (dark ebony, tapered)
+  for (let iy = 0; iy < 22; iy++) {
+    const t = iy / 21;
+    const y = -0.94 + t * 0.36;
+    const hw = 0.032 + t * 0.052;
+    for (let ix = -5; ix <= 5; ix++) {
+      pushPt((ix / 5) * hw, y, 0.20 + t * 0.03, 0, 0, 1, "d");
+    }
+  }
+
+  // Upright Bridge
+  for (let ix = -8; ix <= 8; ix++) {
+    for (let iz = 0; iz <= 4; iz++) {
+      pushPt(ix * 0.015, -0.17, 0.20 + iz * 0.022, 0, 0.45, 0.9, "w");
+    }
+  }
+
+  // Neck & Ebony Fingerboard
+  for (let iy = 0; iy < 68; iy++) {
+    const t = iy / 67;
+    const y = 0.18 + t * 1.18;
+    const hw = 0.105 - t * 0.038;
+    const zTop = 0.25 - t * 0.025;
+    for (let ix = -6; ix <= 6; ix++) {
+      pushPt((ix / 6) * hw, y, zTop, 0, 0, 1, "d");
+    }
+    if (y > 0.68) {
+      for (let ix = -4; ix <= 4; ix++) {
+        const u = ix / 4;
+        pushPt(u * hw * 0.85, y, zTop - 0.09 - Math.cos(u * Math.PI * 0.5) * 0.05, u * 0.65, 0, -0.75, "w");
+      }
+    }
+  }
+
+  // Pegbox & Scroll (curled volute)
+  for (let iy = 0; iy < 22; iy++) {
+    const y = 1.36 + (iy / 21) * 0.28;
+    for (let ix = -4; ix <= 4; ix++) {
+      pushPt((ix / 4) * 0.068, y, 0.16, ix / 4 * 0.5, 0, 0.8, "w");
+    }
+  }
+  for (let a = 0; a < 36; a++) {
+    const th = (a / 36) * Math.PI * 2.5;
+    const r = 0.12 * (1 - a / 48);
+    for (let ix = -3; ix <= 3; ix++) {
+      pushPt((ix / 3) * 0.055, 1.73 + Math.sin(th) * r, 0.16 + Math.cos(th) * r, 0, Math.sin(th), Math.cos(th), "w");
+    }
+  }
+  // 4 Tuning pegs (clearly visible on both sides)
+  for (const [py, side] of [[1.42, -1], [1.50, 1], [1.57, -1], [1.64, 1]]) {
+    for (let ix = 1; ix <= 7; ix++) {
+      const x = side * (0.065 + ix * 0.026);
+      pushPt(x, py, 0.16, side * 0.4, 0, 0.9, "d");
+      if (ix >= 6) {
+        pushPt(x, py + 0.022, 0.16, side * 0.4, 0.3, 0.9, "d");
+        pushPt(x, py - 0.022, 0.16, side * 0.4, -0.3, 0.9, "d");
+      }
+    }
+  }
+
+  // 4 Strings (G, D, A, E) stretched cleanly from tailpiece over bridge to nut
+  const strings = [];
+  for (let s = 0; s < 4; s++) {
+    const xBridge = (s - 1.5) * 0.044;
+    const xNut = (s - 1.5) * 0.026;
+    const xTail = (s - 1.5) * 0.030;
+    for (let k = 0; k <= 60; k++) {
+      const t = k / 60;
+      let y, x, z;
+      if (t < 0.24) {
+        const u = t / 0.24;
+        y = -0.58 + u * 0.41;
+        x = xTail + (xBridge - xTail) * u;
+        z = 0.24 + u * 0.055;
+      } else {
+        const u = (t - 0.24) / 0.76;
+        y = -0.17 + u * 1.53;
+        x = xBridge + (xNut - xBridge) * u;
+        z = 0.295 - u * 0.05;
+      }
+      strings.push({ x, y, z, u: t, idx: s });
+    }
+  }
+
+  let rotY = 0.18, rotX = -0.06, swayT = 0.4, spinning = true, dragging = false, lastX = 0, lastY = 0, phase = 0;
+  const clampRot = () => {
+    rotY = Math.max(-1.05, Math.min(1.05, rotY));
+    rotX = Math.max(-0.65, Math.min(0.65, rotX));
+  };
+  const stage = $("stage");
+  stage.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    rotY += (e.clientX - lastX) * 0.01;
+    rotX += (e.clientY - lastY) * 0.008;
+    clampRot();
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  stage.addEventListener("pointerup", () => { dragging = false; });
+  stage.addEventListener("pointercancel", () => { dragging = false; });
+  $("spinBtn").addEventListener("click", () => {
+    spinning = !spinning;
+    $("spinBtn").textContent = spinning ? "Pause" : "Spin";
+  });
+
+  const zBuf = new Float32Array(W * H);
+  const cBuf = new Array(W * H);
+  const mBuf = new Array(W * H);
+
+  function renderFrame() {
+    if (analyser && src) {
+      analyser.getFloatTimeDomainData(waveBuf);
+      let sum = 0;
+      for (let i = 0; i < waveBuf.length; i++) sum += waveBuf[i] * waveBuf[i];
+      liveAmp = liveAmp * 0.75 + Math.sqrt(sum / waveBuf.length) * 0.25;
+    } else {
+      liveAmp *= 0.88;
+    }
+    $("ampBar").style.width = `${Math.min(100, liveAmp * 340)}%`;
+
+    if (spinning && !dragging) {
+      swayT += 0.018;
+      rotY = Math.sin(swayT) * 0.45;
+      rotX = Math.cos(swayT * 0.7) * 0.14;
+    }
+    phase += 0.45;
+
+    zBuf.fill(-1e9);
+    cBuf.fill(" ");
+    mBuf.fill("");
+
+    const cy = Math.cos(rotY), sy = Math.sin(rotY);
+    const cx = Math.cos(rotX), sx = Math.sin(rotX);
+
+    function plot(x, y, z, ch, mat) {
+      const yy = y - 0.34;
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+      const y2 = yy * cx - z1 * sx;
+      const z2 = yy * sx + z1 * cx;
+
+      const depth = 3.25 - z2;
+      const inv = 1 / depth;
+      const px = Math.round(W * 0.5 + x1 * 42 * inv * 1.92);
+      const py = Math.round(H * 0.5 - y2 * 40 * inv);
+      if (px < 0 || px >= W || py < 0 || py >= H) return;
+      const idx = py * W + px;
+      if (inv > zBuf[idx]) {
+        zBuf[idx] = inv;
+        cBuf[idx] = ch;
+        mBuf[idx] = mat;
+      }
+    }
+
+    const lx = 0.48, ly = 0.58, lz = 0.66;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      const nx1 = p.nx * cy + p.nz * sy;
+      const nz1 = -p.nx * sy + p.nz * cy;
+      const ny2 = p.ny * cx - nz1 * sx;
+      const nz2 = p.ny * sx + nz1 * cx;
+      const len = Math.hypot(nx1, ny2, nz2) || 1;
+      const lum = Math.max(0.14, (nx1 * lx + ny2 * ly + nz2 * lz) / len);
+      let ch;
+      if (p.mat === "e") ch = " ";
+      else if (p.mat === "d") ch = lum > 0.52 ? "#" : "=";
+      else ch = RAMP[Math.min(RAMP.length - 1, Math.floor(lum * (RAMP.length - 1)))];
+      plot(p.x, p.y, p.z, ch, p.mat === "e" ? "" : p.mat);
+    }
+
+    // Draw vibrating strings cleanly on top
+    const vib = Math.min(0.055, liveAmp * 0.2);
+    for (let i = 0; i < strings.length; i++) {
+      const st = strings[i];
+      const env = st.u > 0.24 ? Math.sin(((st.u - 0.24) / 0.76) * Math.PI) : 0;
+      const dx = vib * env * Math.sin(phase + st.idx * 1.4);
+      plot(st.x + dx, st.y, st.z + 0.03, "|", "s");
+    }
+
+    let out = "";
+    for (let y = 0; y < H; y++) {
+      let curMat = "";
+      for (let x = 0; x < W; x++) {
+        const idx = y * W + x;
+        const m = mBuf[idx];
+        const ch = cBuf[idx];
+        if (m !== curMat) {
+          if (curMat) out += "</span>";
+          if (m) out += `<span class="${m}">`;
+          curMat = m;
+        }
+        out += ch;
+      }
+      if (curMat) out += "</span>";
+      out += "\n";
+    }
+    asciiEl.innerHTML = out;
+    requestAnimationFrame(renderFrame);
+  }
+  requestAnimationFrame(renderFrame);
+}
+</script>
+</body>
+</html>

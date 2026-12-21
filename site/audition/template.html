@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscilla — Instrument Studio</title>
+<meta name="description" content="Interactive streaming studio for all 32 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="stylesheet" href="./styles.css">
+<style>
+  .studio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  .studio-head h1 {
+    margin: 6px 0 4px;
+    font-size: var(--ds-fs-page);
+    font-weight: 800;
+    color: var(--ds-ink-strong);
+  }
+  .studio-head p {
+    margin: 0;
+    color: var(--ds-sub);
+    font-size: 14.5px;
+  }
+  .inst-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 14px 20px;
+  }
+  .inst-group h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ds-muted);
+  }
+  .inst-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .inst-chips .ds-chip {
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .studio-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .studio-main {
+      grid-template-columns: 1fr;
+    }
+  }
+  .inst-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .inst-title-row h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ds-ink-strong);
+  }
+  .inst-desc {
+    margin: 8px 0 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ds-sub);
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: var(--ds-r-m);
+    background: var(--ds-bg);
+    font-size: 13.5px;
+    color: var(--ds-text-2);
+    min-height: 42px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--ds-muted);
+    flex: none;
+  }
+  .status-bar.busy .status-dot {
+    background: var(--ds-green-text);
+    box-shadow: 0 0 0 4px var(--ds-green-100);
+  }
+  .status-bar.err .status-dot {
+    background: var(--ds-danger);
+  }
+  .vowel-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .addons-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: var(--ds-r-l);
+    background: var(--ds-bg);
+  }
+  .addons-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .addons-head span {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ds-sub);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .addons-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .addon-item {
+    padding: 8px 10px;
+    border-radius: var(--ds-r-s);
+    background: var(--ds-card);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .addon-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .addon-top label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ds-ink);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .addon-top small {
+    font-size: 11.5px;
+    color: var(--ds-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .fx-card h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ds-ink-strong);
+  }
+  .fx-group {
+    padding: 12px 14px;
+    border-radius: var(--ds-r-l);
+    background: var(--ds-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fx-group + .fx-group {
+    margin-top: 10px;
+  }
+  .fx-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+  }
+  .fx-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ds-green-text);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  /* Keyboard */
+  .kb-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-bottom: 12px;
+  }
+  .kb-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ds-ink-strong);
+  }
+  .kb-head p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ds-muted);
+  }
+  .kb {
+    overflow-x: auto;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .kbin {
+    position: relative;
+    height: 196px;
+    touch-action: manipulation;
+  }
+  .ruler {
+    position: absolute;
+    top: 0;
+    height: 26px;
+    background: var(--pulse-lime);
+    color: #0b0c10;
+    border-radius: var(--ds-r-xs);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .key {
+    position: absolute;
+    top: 32px;
+    border: 1px solid #12161b;
+    border-top: 0;
+    border-radius: 0 0 6px 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding-bottom: 6px;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.06s;
+  }
+  .key.w {
+    height: 158px;
+    width: 28px;
+    background: #eef2f6;
+    color: #4d5866;
+    z-index: 1;
+  }
+  .key.b {
+    height: 98px;
+    width: 17.5px;
+    background: #1a1f26;
+    color: #8b95a1;
+    z-index: 2;
+  }
+  .key.out.w {
+    background: repeating-linear-gradient(135deg, #b8c1cc 0 5px, #a5b0bd 5px 10px);
+    color: #374151;
+  }
+  .key.out.b {
+    background: #363e4a;
+  }
+  .key.on.w,
+  .key.on.b {
+    background: var(--pulse-lime);
+    color: #0b0c10;
+  }
+  /* Pads */
+  .pads {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+  }
+  .pad {
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-r-m);
+    background: var(--ds-bg);
+    color: var(--ds-ink);
+    min-height: 76px;
+    padding: 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background var(--ds-ease), border-color var(--ds-ease), transform 0.06s;
+  }
+  .pad:hover {
+    background: var(--ds-tile);
+    border-color: var(--ds-border-strong);
+  }
+  .pad.on {
+    background: var(--pulse-lime);
+    border-color: var(--pulse-lime);
+    color: #0b0c10;
+    transform: scale(0.98);
+  }
+  .pad b {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .pad span {
+    font-size: 12px;
+    color: var(--ds-muted);
+  }
+  .pad.on span {
+    color: rgba(11, 12, 16, 0.72);
+  }
+  .sfx-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<nav class="osc-nav" aria-label="Primary">
+  <div class="osc-nav-inner">
+    <a class="osc-brand" href="./index.html">
+      <img class="osc-brand-logo" src="./logo.png" alt="" width="28" height="28">
+      <span class="osc-brand-text">Oscilla</span>
+    </a>
+    <div class="osc-links">
+      <a class="osc-link" href="./index.html">Overview</a>
+      <a class="osc-link" href="./instruments.html" aria-current="page">Instruments</a>
+      <a class="osc-link" href="./songs.html">Full Songs</a>
+    </div>
+    <a class="osc-gh" href="https://github.com/Oscilla-Sound/Oscilla" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<main class="ds-wrap ds-page">
+  <header class="studio-head">
+    <div>
+      <span class="ds-eyebrow">02 &nbsp; INSTRUMENTS &nbsp;·&nbsp; WEB WORKER + LIVE FX</span>
+      <h1>Instrument Test Studio</h1>
+      <p>Pick any of the 32 pure-math instruments, choose techniques and add-ons, render clean dry buffers off the main thread, and shape reverb, delay, tone, and pan live.</p>
+    </div>
+    <span class="ds-tag is-green" id="instCount">32 instruments</span>
+  </header>
+
+  <section class="ds-card">
+    <div class="inst-grid" id="list" aria-label="Instrument catalog"></div>
+  </section>
+
+  <section class="studio-main">
+    <div class="ds-card">
+      <div class="inst-title-row">
+        <h2 id="name">Violin</h2>
+        <span class="ds-tag ds-mono" id="iid">violin</span>
+        <span class="ds-tag is-green" id="rng">G3 – E7</span>
+      </div>
+      <p class="inst-desc" id="desc"></p>
+
+      <div class="ds-seg" id="styles" role="group" aria-label="Sound style">
+        <button type="button" data-s="chip">8-bit chip</button>
+        <button type="button" data-s="retro">16-bit retro</button>
+        <button type="button" data-s="model">Physical model</button>
+      </div>
+
+      <div class="controls-grid">
+        <label class="ds-field">
+          <span class="ds-field-row">Velocity <span class="ds-field-val" id="velVal">0.80</span></span>
+          <input id="vel" type="range" min="0.15" max="1" step="0.05" value="0.8">
+        </label>
+        <label class="ds-field">
+          Note Length
+          <select class="ds-control" id="len">
+            <option value="0.35">Short (0.35 s)</option>
+            <option value="1" selected>Normal (1.0 s)</option>
+            <option value="2.5">Long (2.5 s)</option>
+            <option value="4">Sustained (4.0 s)</option>
+          </select>
+        </label>
+        <label class="ds-field">
+          Articulation
+          <select class="ds-control" id="art"></select>
+        </label>
+        <label class="ds-field">
+          Vibrato
+          <select class="ds-control" id="vib">
+            <option value="default" selected>Default</option>
+            <option value="none">None</option>
+            <option value="subtle">Subtle</option>
+            <option value="normal">Normal</option>
+            <option value="expressive">Expressive</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="vowelBox" style="margin-top:14px" hidden>
+        <span class="ds-field-row" style="font-size:12.5px;font-weight:700;color:var(--ds-sub);text-transform:uppercase;letter-spacing:0.02em">Vocal Vowel</span>
+        <div class="vowel-row" id="vowels"></div>
+      </div>
+
+      <div class="addons-box" id="addonsBox" hidden>
+        <div class="addons-head">
+          <span>Model Add-ons</span>
+          <button class="ds-btn is-neutral is-sm" type="button" id="resetAddons">Reset</button>
+        </div>
+        <div class="addons-list" id="addonsList"></div>
+      </div>
+
+      <div class="quick-row" id="quick"></div>
+
+      <div class="status-bar" id="statusBar" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status">Press any key or quick action button to synthesize and play.</span>
+      </div>
+    </div>
+
+    <aside class="ds-card fx-card" aria-label="Live Post-Processing FX">
+      <div class="ds-section-head" style="margin-bottom:10px">
+        <h3 style="margin:0">Live Post-Processing FX</h3>
+        <button class="ds-btn is-neutral is-sm" type="button" id="resetFx">Reset FX</button>
+      </div>
+      <p class="ds-section-desc" style="margin-bottom:10px">Runs in real time on the Web Audio graph. Adjust sliders even while a note is ringing.</p>
+      <canvas id="fxScope" class="osc-scope" height="72" style="margin-bottom:12px" aria-label="Real-time output oscilloscope"></canvas>
+
+      <div class="fx-group">
+        <span class="fx-label">Reverb (Oscilla Procedural IR)</span>
+        <div class="fx-grid">
+          <label class="ds-field">
+            Space
+            <select class="ds-control" id="revType">
+              <option value="off">Off</option>
+              <option value="classic">Classic (Schroeder)</option>
+              <option value="room">Room (Convolution)</option>
+              <option value="hall" selected>Hall (Convolution)</option>
+            </select>
+          </label>
+          <label class="ds-field">
+            <span class="ds-field-row">Mix <span class="ds-field-val" id="revMixVal">32%</span></span>
+            <input id="revMix" type="range" min="0" max="1" step="0.01" value="0.32">
+          </label>
+        </div>
+      </div>
+
+      <div class="fx-group">
+        <span class="fx-label">Ping-Pong Delay</span>
+        <div class="fx-grid">
+          <label class="ds-field">
+            <span class="ds-field-row">Mix <span class="ds-field-val" id="dlyMixVal">0%</span></span>
+            <input id="dlyMix" type="range" min="0" max="1" step="0.01" value="0">
+          </label>
+          <label class="ds-field">
+            <span class="ds-field-row">Time <span class="ds-field-val" id="dlyTimeVal">0.32 s</span></span>
+            <input id="dlyTime" type="range" min="0.1" max="0.75" step="0.01" value="0.32">
+          </label>
+        </div>
+        <label class="ds-field">
+          <span class="ds-field-row">Feedback <span class="ds-field-val" id="dlyFbVal">38%</span></span>
+          <input id="dlyFb" type="range" min="0" max="0.75" step="0.01" value="0.38">
+        </label>
+      </div>
+
+      <div class="fx-group">
+        <span class="fx-label">Output</span>
+        <div class="fx-grid">
+          <label class="ds-field">
+            <span class="ds-field-row">Tone (LPF) <span class="ds-field-val" id="toneVal">18.0 kHz</span></span>
+            <input id="tone" type="range" min="800" max="18000" step="100" value="18000">
+          </label>
+          <label class="ds-field">
+            <span class="ds-field-row">Pan <span class="ds-field-val" id="panVal">C</span></span>
+            <input id="pan" type="range" min="-1" max="1" step="0.05" value="0">
+          </label>
+        </div>
+        <label class="ds-field">
+          <span class="ds-field-row">Master Volume <span class="ds-field-val" id="volVal">90%</span></span>
+          <input id="vol" type="range" min="0" max="1.2" step="0.02" value="0.9">
+        </label>
+      </div>
+    </aside>
+  </section>
+
+  <section class="ds-card">
+    <div class="kb-head">
+      <h3 id="kbtitle">Keyboard · 88 keys (A0 – C8)</h3>
+      <p id="kbhint">Green bar = recommended range. Hatched keys are playable outside it. Computer keys A–K play notes; Z/X shift octave.</p>
+    </div>
+    <div class="kb" id="kb"><div class="kbin" id="kbin"></div></div>
+    <div class="pads" id="pads" hidden></div>
+  </section>
+
+  <section class="ds-card">
+    <div class="ds-section-head" style="margin-bottom:10px">
+      <div>
+        <h2 class="ds-section-title" style="font-size:16px">Procedural Retro SFX (8 presets)</h2>
+        <p class="ds-section-desc">Each press uses a fresh seed for subtle variation and runs through the live FX chain above.</p>
+      </div>
+    </div>
+    <div class="sfx-row" id="sfx"></div>
+  </section>
+</main>
+
+<footer class="osc-footer">
+  <div class="osc-footer-inner">
+    <span>Oscilla Instrument Studio — 44.1 kHz pure-math synthesis streamed from a Web Worker</span>
+    <span><a href="./index.html">Overview</a> · <a href="./songs.html">Full Songs</a></span>
+  </div>
+</footer>
+
+<!--ENGINE-->
+<!--WORKER-->
+<script>
+{
+  const S = window.OscillaStudio;
+  const $ = (id) => document.getElementById(id);
+
+  const LABEL = {
+    violin: "Violin", cello: "Cello", contrabass: "Contrabass", string_section: "String section",
+    pizzicato: "Pizzicato", harp: "Harp", flute: "Flute", oboe: "Oboe", clarinet: "Clarinet",
+    french_horn: "French horn", trumpet: "Trumpet", trombone: "Trombone", piano: "Piano",
+    fm_ep: "Electric piano", organ: "Organ", acoustic_guitar: "Acoustic guitar",
+    electric_guitar: "Electric guitar", bass_guitar: "Bass guitar", gayageum: "Gayageum",
+    geomungo: "Geomungo", taepyeongso: "Taepyeongso", janggu: "Janggu", timpani: "Timpani",
+    drum_kit: "Drum kit", xylophone: "Xylophone", bell: "Bell", choir: "Choir",
+    female_voice: "Female voice", pad_strings: "String pad", lead_8bit: "8-bit lead",
+    synth_brass: "Synth brass", bass_synth: "Synth bass",
+  };
+
+  const GROUPS = [
+    ["Strings", ["violin", "cello", "contrabass", "string_section", "pizzicato", "harp"]],
+    ["Woodwinds", ["flute", "oboe", "clarinet"]],
+    ["Brass", ["french_horn", "trumpet", "trombone"]],
+    ["Keys", ["piano", "fm_ep", "organ"]],
+    ["Guitars", ["acoustic_guitar", "electric_guitar", "bass_guitar"]],
+    ["Korean Traditional", ["gayageum", "geomungo", "taepyeongso", "janggu"]],
+    ["Percussion", ["timpani", "drum_kit", "xylophone", "bell"]],
+    ["Choir & Voice", ["choir", "female_voice", "pad_strings"]],
+    ["Retro Synth", ["lead_8bit", "synth_brass", "bass_synth"]],
+  ];
+  {
+    const listed = new Set(GROUPS.flatMap(([, ids]) => ids));
+    const extra = S.INSTRUMENT_NAMES.filter((n) => !listed.has(n));
+    if (extra.length) GROUPS.push(["Other", extra]);
+  }
+
+  const DRUM_LABELS = {
+    35: "Kick (alt)", 36: "Kick", 37: "Rimshot", 38: "Snare", 39: "Clap", 40: "Snare (alt)",
+    41: "Low floor tom", 42: "Closed hi-hat", 43: "Low tom", 44: "Pedal hi-hat", 45: "Mid tom",
+    46: "Open hi-hat", 47: "Mid-high tom", 48: "High tom", 49: "Crash", 50: "Highest tom", 51: "Ride",
+  };
+  const JANGGU_PADS = [
+    { m: 35, name: "Deong (both heads)", note: "B1" },
+    { m: 36, name: "Kung (low head)", note: "C2" },
+    { m: 37, name: "Gungpyeon hand", note: "C#2" },
+    { m: 38, name: "Deok (high head)", note: "D2" },
+    { m: 39, name: "Gideok (grace + deok)", note: "D#2" },
+    { m: 40, name: "Byeonjuk deok (rim)", note: "E2" },
+  ];
+  const STYLE_LABELS = { chip: "8-bit chip", retro: "16-bit retro", model: "Physical model" };
+  const VOWEL_LABELS = { a: "a (father)", e: "e (bed)", i: "i (see)", o: "o (go)", u: "u (who)", m: "m (hum)" };
+  const SFX_LABELS = {
+    coin: "Coin", jump: "Jump", laser: "Laser", explosion: "Explosion",
+    hit: "Hit", powerup: "Power-up", select: "Menu select", heal: "Heal",
+  };
+
+  let inst = "violin";
+  let style = "model";
+  let pref = "model";
+  let vowel = "a";
+  let addonState = {};
+  let lastMidi = null;
+  let octaveBase = 60;
+  let sfxSeed = 1;
+  let currentJob = 0;
+  let timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const cancelTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  const LO = 21, HI = 108;
+  const W = 28;
+  const xOf = {};
+  const isBlack = (m) => [1, 3, 6, 8, 10].includes(m % 12);
+  const pitchLabel = (m) => S.midiToName(m).replace(/#/g, "♯");
+
+  function setStatus(text, mode = "") {
+    $("status").textContent = text;
+    $("statusBar").className = "status-bar" + (mode ? " " + mode : "");
+  }
+
+  // ---- Web Audio Live FX Graph ----
+  let ac = null;
+  let fx = null;
+  let activeSources = [];
+  let streamBaseTime = 0;
+  const irBuffers = new Map();
+
+  function buildClassicIR(ctx) {
+    const sr = ctx.sampleRate;
+    const len = Math.floor(sr * 1.45);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let seed = ch === 0 ? 1337 : 7331;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed / 1073741824) - 1; };
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.exp(-t * 4.2) * (1 - Math.exp(-t / 0.012));
+        lp = lp * 0.55 + rand() * 0.45;
+        data[i] = lp * env * 0.45;
+      }
+    }
+    return buf;
+  }
+
+  function getIRBuffer(type) {
+    if (irBuffers.has(type)) return irBuffers.get(type);
+    let buf;
+    if (type === "classic") {
+      buf = buildClassicIR(ac);
+    } else {
+      const [L, R] = S.makeImpulseResponse(type, 0.55, ac.sampleRate, 7);
+      buf = ac.createBuffer(2, L.length, ac.sampleRate);
+      buf.copyToChannel(L, 0);
+      buf.copyToChannel(R, 1);
+    }
+    irBuffers.set(type, buf);
+    return buf;
+  }
+
+  function ensureAudio() {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    if (!fx) {
+      const input = ac.createGain();
+      const tone = ac.createBiquadFilter();
+      tone.type = "lowpass";
+      tone.Q.value = 0.7;
+      const panner = ac.createStereoPanner();
+
+      const dryGain = ac.createGain();
+      const revSend = ac.createGain();
+      const convolver = ac.createConvolver();
+      const revWet = ac.createGain();
+
+      // Ping-pong stereo delay
+      const dlySend = ac.createGain();
+      const dlyL = ac.createDelay(1.2);
+      const dlyR = ac.createDelay(1.2);
+      const dlyFbL = ac.createGain();
+      const dlyFbR = ac.createGain();
+      const dlyLpL = ac.createBiquadFilter();
+      const dlyLpR = ac.createBiquadFilter();
+      dlyLpL.type = dlyLpR.type = "lowpass";
+      dlyLpL.frequency.value = dlyLpR.frequency.value = 4200;
+      const dlyMerge = ac.createChannelMerger(2);
+      const dlyWet = ac.createGain();
+
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 12;
+      comp.ratio.value = 3;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.12;
+
+      const analyser = ac.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.72;
+      const master = ac.createGain();
+
+      // Routing
+      input.connect(tone).connect(panner);
+      panner.connect(dryGain).connect(comp);
+
+      panner.connect(revSend).connect(convolver).connect(revWet).connect(comp);
+
+      panner.connect(dlySend);
+      dlySend.connect(dlyL);
+      dlyL.connect(dlyLpL).connect(dlyFbL).connect(dlyR);
+      dlyR.connect(dlyLpR).connect(dlyFbR).connect(dlyL);
+      dlyLpL.connect(dlyMerge, 0, 0);
+      dlyLpR.connect(dlyMerge, 0, 1);
+      dlyMerge.connect(dlyWet).connect(comp);
+
+      comp.connect(analyser).connect(master).connect(ac.destination);
+
+      fx = { input, tone, panner, dryGain, revSend, convolver, revWet, dlySend, dlyL, dlyR, dlyFbL, dlyFbR, dlyWet, analyser, waveBuf: new Float32Array(analyser.fftSize), master };
+      applyFx(true);
+    }
+    return ac;
+  }
+
+  // Real-time multi-ribbon oscilloscope (inspired by showcase/pulse/oscilla-pulse.mp4)
+  {
+    const fxScope = $("fxScope");
+    const sCtx = fxScope.getContext("2d");
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const COLORS = ["#c5ff43", "#74ffd3", "#4e8f48", "#315d33", "#203b25"];
+    let ph = 0;
+    function drawFxScope() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = fxScope.clientWidth || 320;
+      const h = 72;
+      if (fxScope.width !== Math.round(w * dpr) || fxScope.height !== Math.round(h * dpr)) {
+        fxScope.width = Math.round(w * dpr);
+        fxScope.height = Math.round(h * dpr);
+      }
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sCtx.clearRect(0, 0, w, h);
+      const live = !!fx?.analyser;
+      if (live) fx.analyser.getFloatTimeDomainData(fx.waveBuf);
+      const pts = 88;
+      for (let r = COLORS.length - 1; r >= 0; r--) {
+        sCtx.beginPath();
+        const yb = h * 0.44 + r * 4.5;
+        for (let j = 0; j < pts; j++) {
+          const x = (j / (pts - 1)) * w;
+          const idx = live ? Math.floor((j / (pts - 1)) * (fx.waveBuf.length - 1)) : 0;
+          const s = live ? fx.waveBuf[idx] : 0;
+          const idle = Math.sin(j * 0.16 + ph + r * 0.32) * (live ? 1.5 : 3.5);
+          const y = yb + idle + s * (42 * (1 - r * 0.12));
+          if (j === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+        }
+        sCtx.strokeStyle = COLORS[r];
+        sCtx.lineWidth = r === 0 ? 1.9 : 1;
+        sCtx.stroke();
+      }
+      ph += 0.035;
+      if (!reduceMotion) requestAnimationFrame(drawFxScope);
+    }
+    drawFxScope();
+  }
+
+  function applyFx(loadIr = false) {
+    const revType = $("revType").value;
+    const revMix = +$("revMix").value;
+    const dlyMix = +$("dlyMix").value;
+    const dlyTime = +$("dlyTime").value;
+    const dlyFb = +$("dlyFb").value;
+    const toneHz = +$("tone").value;
+    const panVal = +$("pan").value;
+    const volVal = +$("vol").value;
+
+    $("revMixVal").textContent = `${Math.round(revMix * 100)}%`;
+    $("dlyMixVal").textContent = `${Math.round(dlyMix * 100)}%`;
+    $("dlyTimeVal").textContent = `${dlyTime.toFixed(2)} s`;
+    $("dlyFbVal").textContent = `${Math.round(dlyFb * 100)}%`;
+    $("toneVal").textContent = toneHz >= 1000 ? `${(toneHz / 1000).toFixed(1)} kHz` : `${toneHz} Hz`;
+    $("panVal").textContent = panVal === 0 ? "C" : (panVal < 0 ? `L${Math.round(-panVal * 100)}` : `R${Math.round(panVal * 100)}`);
+    $("volVal").textContent = `${Math.round(volVal * 100)}%`;
+
+    if (!fx || !ac) return;
+    const now = ac.currentTime;
+    fx.tone.frequency.setTargetAtTime(toneHz, now, 0.02);
+    fx.panner.pan.setTargetAtTime(panVal, now, 0.02);
+    fx.master.gain.setTargetAtTime(volVal, now, 0.02);
+
+    const effRev = revType === "off" ? 0 : revMix;
+    fx.revWet.gain.setTargetAtTime(effRev * 1.15, now, 0.025);
+    fx.dryGain.gain.setTargetAtTime(1 - effRev * 0.25, now, 0.025);
+    if (loadIr && revType !== "off") {
+      fx.convolver.buffer = getIRBuffer(revType);
+    }
+
+    fx.dlyWet.gain.setTargetAtTime(dlyMix, now, 0.025);
+    fx.dlyL.delayTime.setTargetAtTime(dlyTime, now, 0.03);
+    fx.dlyR.delayTime.setTargetAtTime(dlyTime, now, 0.03);
+    fx.dlyFbL.gain.setTargetAtTime(dlyFb, now, 0.025);
+    fx.dlyFbR.gain.setTargetAtTime(dlyFb, now, 0.025);
+  }
+
+  ["revType", "revMix", "dlyMix", "dlyTime", "dlyFb", "tone", "pan", "vol"].forEach((id) => {
+    $(id).addEventListener("input", () => applyFx(id === "revType"));
+    $(id).addEventListener("change", () => applyFx(id === "revType"));
+  });
+  $("resetFx").addEventListener("click", () => {
+    $("revType").value = "hall";
+    $("revMix").value = "0.32";
+    $("dlyMix").value = "0";
+    $("dlyTime").value = "0.32";
+    $("dlyFb").value = "0.38";
+    $("tone").value = "18000";
+    $("pan").value = "0";
+    $("vol").value = "0.9";
+    applyFx(true);
+  });
+
+  // ---- Non-blocking Web Worker (full dry buffers + cache, zero chunk stutter) ----
+  let worker = null;
+  const noteCache = new Map();
+  const MAX_CACHE = 80;
+
+  function cacheNote(key, buf, warnings) {
+    if (!key) return;
+    if (noteCache.size >= MAX_CACHE) noteCache.delete(noteCache.keys().next().value);
+    noteCache.set(key, { buf, warnings });
+  }
+
+  function scheduleBuffer(buf, offsetSec) {
+    const s = ac.createBufferSource();
+    s.buffer = buf;
+    s.connect(fx.input);
+    const when = Math.max(ac.currentTime + 0.01, streamBaseTime + offsetSec);
+    s.start(when);
+    activeSources.push(s);
+    s.onended = () => {
+      const idx = activeSources.indexOf(s);
+      if (idx >= 0) activeSources.splice(idx, 1);
+    };
+  }
+
+  function getWorker() {
+    if (!worker) {
+      worker = new Worker(URL.createObjectURL(new Blob([$("worker-src").textContent], { type: "text/javascript" })));
+      worker.onmessage = (e) => {
+        const d = e.data;
+        if (d.id !== currentJob) return;
+        if (d.kind === "note") {
+          const buf = ac.createBuffer(2, d.chs[0].length, d.sampleRate);
+          buf.copyToChannel(d.chs[0], 0);
+          buf.copyToChannel(d.chs[1], 1);
+          cacheNote(d.cacheKey, buf, d.warnings);
+          scheduleBuffer(buf, d.offsetSec);
+          const w = d.warnings?.length ? " · fallback style used" : "";
+          setStatus(`▶ ${d.label}${w}`, "busy");
+        } else if (d.kind === "end") {
+          setStatus(`Rendered in ${d.ms} ms · adjust FX sliders while tail rings`);
+        } else if (d.kind === "error") {
+          setStatus(`Error: ${d.error}`, "err");
+        }
+      };
+    }
+    return worker;
+  }
+
+  function stopAll() {
+    cancelTimers();
+    if (worker && currentJob > 0) worker.postMessage({ kind: "cancel", id: currentJob });
+    currentJob++;
+    for (const s of activeSources) {
+      s.onended = null;
+      try { s.stop(); } catch {}
+      s.disconnect();
+    }
+    activeSources = [];
+  }
+
+  function itemCacheKey(item) {
+    return JSON.stringify([item.instrument, item.style, item.notes, item.trackAddons || {}, item.vowel || ""]);
+  }
+
+  function streamItems(items) {
+    ensureAudio();
+    stopAll();
+    const id = ++currentJob;
+    streamBaseTime = ac.currentTime + 0.015;
+    const toRender = [];
+    for (const it of items) {
+      const key = itemCacheKey(it);
+      const hit = noteCache.get(key);
+      if (hit) {
+        scheduleBuffer(hit.buf, it.offsetSec);
+        if (items.length === 1) {
+          const w = hit.warnings?.length ? " · fallback style used" : "";
+          setStatus(`▶ ${it.label}${w} (cached)`);
+        }
+      } else {
+        toRender.push({ ...it, cacheKey: key });
+      }
+    }
+    if (toRender.length) {
+      setStatus("Synthesizing…", "busy");
+      getWorker().postMessage({ id, items: toRender });
+    }
+  }
+
+  function buildNoteObj(midi, startBeat, durBeats) {
+    const vel = +$("vel").value;
+    const art = $("art").value;
+    const vib = $("vib").value;
+    const n = { pitch: midi, start_beat: startBeat, duration_beats: durBeats, velocity: vel };
+    if (art !== "normal") n.articulation = art;
+    if (vib !== "default") n.vibrato = vib;
+    if (inst === "female_voice") n.vowel = vowel;
+    return n;
+  }
+
+  function activeAddons() {
+    if (style !== "model") return {};
+    const out = {};
+    for (const [k, v] of Object.entries(addonState)) if (v > 0) out[k] = v;
+    return out;
+  }
+
+  function flash(m) {
+    const el = document.querySelector(`[data-m="${m}"]`);
+    if (!el) return;
+    el.classList.add("on");
+    setTimeout(() => el.classList.remove("on"), 260);
+  }
+
+  function playMidi(m) {
+    lastMidi = m;
+    flash(m);
+    const lbl = inst === "drum_kit" ? (DRUM_LABELS[m] || pitchLabel(m)) : inst === "janggu" ? (JANGGU_PADS.find((p) => p.m === m)?.name || pitchLabel(m)) : pitchLabel(m);
+    const d = +$("len").value;
+    streamItems([{
+      label: `${LABEL[inst] || inst} · ${lbl} (${STYLE_LABELS[style]})`,
+      instrument: inst,
+      style,
+      offsetSec: 0,
+      notes: [buildNoteObj(m, 0, d)],
+      trackAddons: activeAddons(),
+      vowel: inst === "female_voice" ? vowel : undefined,
+    }]);
+  }
+
+  function rangeOf(id) {
+    const r = S.INSTRUMENTS[id].range;
+    return [S.parsePitch(r[0]), S.parsePitch(r[1])];
+  }
+
+  function sweep() {
+    let ms = [];
+    let gap = 0.5;
+    let d = 0.48;
+    if (inst === "drum_kit") {
+      ms = [36, 38, 42, 46, 39, 37, 41, 43, 45, 47, 48, 50, 49, 51];
+      gap = 0.36; d = 0.35;
+    } else if (inst === "janggu") {
+      ms = JANGGU_PADS.map((p) => p.m);
+      gap = 0.55; d = 0.4;
+    } else {
+      const [lo, hi] = rangeOf(inst);
+      for (let m = lo; m < hi; m += 7) ms.push(m);
+      ms.push(hi);
+      gap = 0.48; d = 0.44;
+    }
+    const items = ms.map((m, i) => ({
+      label: `Sweep · ${pitchLabel(m)}`,
+      instrument: inst,
+      style,
+      offsetSec: i * gap,
+      notes: [buildNoteObj(m, 0, d)],
+      trackAddons: activeAddons(),
+      vowel: inst === "female_voice" ? vowel : undefined,
+    }));
+    streamItems(items);
+    ms.forEach((m, i) => later(() => flash(m), i * gap * 1000 + 35));
+  }
+
+  function compareStyles() {
+    const [lo, hi] = rangeOf(inst);
+    const m = inst === "drum_kit" ? 38 : inst === "janggu" ? 36 : (lastMidi ?? Math.round((lo + hi) / 2));
+    const avail = S.stylesOf(S.INSTRUMENTS[inst]);
+    const d = Math.min(+$("len").value, 1.2);
+    const gap = d + 0.55;
+    const items = avail.map((st, i) => ({
+      label: `Compare · ${STYLE_LABELS[st]} (${pitchLabel(m)})`,
+      instrument: inst,
+      style: st,
+      offsetSec: i * gap,
+      notes: [buildNoteObj(m, 0, d)],
+      trackAddons: st === "model" ? activeAddons() : {},
+      vowel: inst === "female_voice" ? vowel : undefined,
+    }));
+    streamItems(items);
+    avail.forEach((_, i) => later(() => flash(m), i * gap * 1000 + 35));
+  }
+
+  // ---- Render UI ----
+  $("instCount").textContent = `${S.INSTRUMENT_NAMES.length} instruments`;
+  $("art").innerHTML = S.ARTICULATIONS.map((a) => `<option value="${a}">${a.replace(/_/g, " ")}</option>`).join("");
+  $("list").innerHTML = GROUPS.map(([g, ids]) =>
+    `<div class="inst-group"><h3>${g}</h3><div class="inst-chips">${ids.map((id) =>
+      `<button type="button" class="ds-chip" data-i="${id}" aria-pressed="${id === inst}" title="${id}">${LABEL[id] || id}</button>`
+    ).join("")}</div></div>`
+  ).join("");
+
+  $("vowels").innerHTML = S.VOWELS.map((v) =>
+    `<button type="button" class="ds-chip" data-v="${v}" aria-pressed="${v === vowel}">${VOWEL_LABELS[v] || v}</button>`
+  ).join("");
+
+  function drawKeys() {
+    let wi = 0, html = "";
+    for (let m = LO; m <= HI; m++) {
+      if (isBlack(m)) {
+        const x = wi * W - W * 0.31;
+        xOf[m] = x + W * 0.31;
+        html += `<div class="key b" data-m="${m}" style="left:${x}px" title="${pitchLabel(m)}"></div>`;
+      } else {
+        xOf[m] = wi * W + W / 2;
+        html += `<div class="key w" data-m="${m}" style="left:${wi * W}px" title="${pitchLabel(m)}">${m % 12 === 0 ? pitchLabel(m) : ""}</div>`;
+        wi++;
+      }
+    }
+    $("kbin").style.width = wi * W + "px";
+    $("kbin").innerHTML = `<div class="ruler" id="ruler"></div>` + html;
+  }
+
+  function markRange() {
+    const [lo, hi] = rangeOf(inst);
+    document.querySelectorAll(".key").forEach((k) => {
+      const m = +k.dataset.m;
+      k.classList.toggle("out", m < lo || m > hi);
+    });
+    const ru = $("ruler");
+    const left = xOf[lo] - W / 2, right = xOf[hi] + W / 2;
+    ru.style.left = left + "px";
+    ru.style.width = Math.max(96, right - left) + "px";
+    ru.innerHTML = `<span>${pitchLabel(lo)}</span><span>Recommended</span><span>${pitchLabel(hi)}</span>`;
+    const kb = $("kb");
+    kb.scrollLeft = (left + right) / 2 - kb.clientWidth / 2;
+    octaveBase = Math.max(LO, Math.min(HI - 16, Math.round((lo + hi) / 2 / 12) * 12));
+  }
+
+  function drawPadsFor(id) {
+    if (id === "drum_kit") {
+      $("pads").innerHTML = Object.keys(S.DRUM_MAP).map((m) =>
+        `<button type="button" class="pad" data-m="${m}"><b>${DRUM_LABELS[m] || m}</b><span>${S.DRUM_MAP[m].note} · MIDI ${m}</span></button>`
+      ).join("");
+    } else if (id === "janggu") {
+      $("pads").innerHTML = JANGGU_PADS.map((p) =>
+        `<button type="button" class="pad" data-m="${p.m}"><b>${p.name}</b><span>${p.note} · MIDI ${p.m}</span></button>`
+      ).join("");
+    }
+  }
+
+  // Add-ons each instrument really uses in "model" style. Filled in by scripts/build-site.mjs from the engine
+  // (scripts/site-addons.mjs), so this list cannot drift from what the models read.
+  // Bowed/plucked techniques (sul_ponticello, harmonics, pizzicato, col_legno, trill, tremolo) live in Articulation.
+  const INSTRUMENT_ADDONS = /*ADDONS*/{};
+
+  function renderAddons() {
+    const ids = style === "model" ? (INSTRUMENT_ADDONS[inst] || []) : [];
+    const eligible = ids.map((id) => S.ADDONS[id]).filter(Boolean);
+    const box = $("addonsBox");
+    if (!eligible.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    $("addonsList").innerHTML = eligible.map((a) => {
+      const val = addonState[a.id] ?? 0;
+      return `<div class="addon-item">
+        <div class="addon-top">
+          <label title="${(a.description || "").replace(/"/g, "&quot;")}">
+            <input type="checkbox" data-addon-chk="${a.id}" ${val > 0 ? "checked" : ""}>
+            <span>${a.id}</span>
+          </label>
+          <small data-addon-val="${a.id}">${Math.round(val * 100)}%</small>
+        </div>
+        <input type="range" min="0" max="1" step="0.05" value="${val}" data-addon-rng="${a.id}">
+      </div>`;
+    }).join("");
+  }
+
+  function select(id) {
+    inst = id;
+    addonState = {};
+    const avail = S.stylesOf(S.INSTRUMENTS[id]);
+    style = avail.includes(pref) ? pref : (avail.includes("model") ? "model" : "retro");
+    const [lo, hi] = rangeOf(id);
+    const isDrum = id === "drum_kit";
+    const isJanggu = id === "janggu";
+    const isPads = isDrum || isJanggu;
+
+    $("name").textContent = LABEL[id] || id;
+    $("iid").textContent = id;
+    $("desc").textContent = S.INSTRUMENTS[id].description;
+    $("rng").textContent = isDrum ? "17 drum pads (GM map)" : isJanggu ? "6 janggu strokes" : `Range ${pitchLabel(lo)} – ${pitchLabel(hi)}`;
+    $("vowelBox").hidden = id !== "female_voice";
+
+    document.querySelectorAll("#styles button").forEach((b) => {
+      b.disabled = !avail.includes(b.dataset.s);
+      b.setAttribute("aria-pressed", String(b.dataset.s === style));
+    });
+    document.querySelectorAll("#list .ds-chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.i === id)));
+
+    const mid = Math.round((lo + hi) / 2);
+    $("quick").innerHTML = isPads
+      ? `<button type="button" class="ds-btn" data-q="sweep">Play all strokes</button><button type="button" class="ds-btn is-soft" data-q="compare">Compare styles</button><button type="button" class="ds-btn is-danger-soft" data-q="stop">■ Stop all</button>`
+      : `<button type="button" class="ds-btn is-sm" data-q="${lo}">Low ${pitchLabel(lo)}</button>` +
+        `<button type="button" class="ds-btn is-sm" data-q="${mid}">Mid ${pitchLabel(mid)}</button>` +
+        `<button type="button" class="ds-btn is-sm" data-q="${hi}">High ${pitchLabel(hi)}</button>` +
+        `<button type="button" class="ds-btn is-soft is-sm" data-q="sweep">Sweep range</button>` +
+        `<button type="button" class="ds-btn is-neutral is-sm" data-q="compare">Compare styles</button>` +
+        `<button type="button" class="ds-btn is-danger-soft is-sm" data-q="stop">■ Stop</button>`;
+
+    $("kb").hidden = isPads;
+    $("pads").hidden = !isPads;
+    $("kbtitle").textContent = isDrum ? "Drum Kit Pads" : isJanggu ? "Janggu Stroke Pads" : "Keyboard · 88 keys (A0 – C8)";
+    $("kbhint").hidden = isPads;
+    lastMidi = null;
+    if (isPads) drawPadsFor(id); else markRange();
+    renderAddons();
+  }
+
+  // ---- Events ----
+  $("vel").addEventListener("input", () => { $("velVal").textContent = (+$("vel").value).toFixed(2); });
+  $("list").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) select(b.dataset.i); });
+  $("styles").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    style = pref = b.dataset.s;
+    document.querySelectorAll("#styles button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderAddons();
+    if (lastMidi !== null) playMidi(lastMidi);
+  });
+  $("vowels").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v]");
+    if (!b) return;
+    vowel = b.dataset.v;
+    document.querySelectorAll("#vowels .ds-chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    if (lastMidi !== null) playMidi(lastMidi);
+  });
+  function setAddonControl(id, val) {
+    addonState[id] = val;
+    const cEl = document.querySelector(`[data-addon-chk="${id}"]`);
+    if (cEl) cEl.checked = val > 0;
+    const rEl = document.querySelector(`[data-addon-rng="${id}"]`);
+    if (rEl) rEl.value = String(val);
+    const vEl = document.querySelector(`[data-addon-val="${id}"]`);
+    if (vEl) vEl.textContent = `${Math.round(val * 100)}%`;
+  }
+
+  function clearConflictingSlots(id) {
+    const slot = S.ADDONS[id]?.slot;
+    if (!slot) return;
+    for (const other of Object.keys(addonState)) {
+      if (other !== id && addonState[other] > 0 && S.ADDONS[other]?.slot === slot) {
+        setAddonControl(other, 0);
+      }
+    }
+  }
+
+  function previewCurrentNote() {
+    if (inst === "drum_kit") return playMidi(lastMidi ?? 38);
+    if (inst === "janggu") return playMidi(lastMidi ?? 35);
+    const [lo, hi] = rangeOf(inst);
+    playMidi(lastMidi ?? Math.round((lo + hi) / 2));
+  }
+
+  function handleAddonEvent(e, shouldPreview) {
+    const chk = e.target.closest("[data-addon-chk]");
+    const rng = e.target.closest("[data-addon-rng]");
+    if (chk) {
+      const id = chk.dataset.addonChk;
+      const val = chk.checked ? 1 : 0;
+      if (val > 0) clearConflictingSlots(id);
+      setAddonControl(id, val);
+      if (shouldPreview) previewCurrentNote();
+    } else if (rng) {
+      const id = rng.dataset.addonRng;
+      const val = +rng.value;
+      if (val > 0) clearConflictingSlots(id);
+      setAddonControl(id, val);
+      if (shouldPreview) previewCurrentNote();
+    }
+  }
+  $("addonsList").addEventListener("input", (e) => {
+    if (e.target.closest("[data-addon-rng]")) handleAddonEvent(e, false);
+  });
+  $("addonsList").addEventListener("change", (e) => handleAddonEvent(e, true));
+  $("resetAddons").addEventListener("click", () => { addonState = {}; renderAddons(); if (lastMidi !== null) playMidi(lastMidi); });
+  $("quick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-q]");
+    if (!b) return;
+    const q = b.dataset.q;
+    if (q === "sweep") sweep();
+    else if (q === "compare") compareStyles();
+    else if (q === "stop") { stopAll(); setStatus("Stopped."); }
+    else playMidi(+q);
+  });
+  $("kbin").addEventListener("pointerdown", (e) => {
+    const k = e.target.closest(".key");
+    if (k) { e.preventDefault(); playMidi(+k.dataset.m); }
+  });
+  $("pads").addEventListener("click", (e) => {
+    const p = e.target.closest(".pad");
+    if (p) playMidi(+p.dataset.m);
+  });
+
+  $("sfx").innerHTML = S.SFX_PRESETS.map((p) =>
+    `<button type="button" class="ds-btn is-neutral is-sm" data-x="${p}" title="${(S.SFX_DESCRIPTIONS?.[p] || "").replace(/"/g, "&quot;")}">${SFX_LABELS[p] || p}</button>`
+  ).join("");
+  $("sfx").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-x]");
+    if (!b) return;
+    ensureAudio();
+    const samples = S.generateSfx(b.dataset.x, { seed: sfxSeed++ });
+    const buf = ac.createBuffer(1, samples.length, 44100);
+    buf.copyToChannel(samples, 0);
+    const s = ac.createBufferSource();
+    s.buffer = buf;
+    s.connect(fx.input);
+    s.start();
+    setStatus(`SFX · ${SFX_LABELS[b.dataset.x] || b.dataset.x} (seed ${sfxSeed - 1})`);
+  });
+
+  const KEYCODE_MAP = {
+    KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7,
+    KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15,
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target?.tagName;
+    if (tag === "TEXTAREA" || tag === "SELECT") return;
+    if (tag === "INPUT" && /^(text|search|email|url|password|number)$/i.test(e.target.type || "text")) return;
+    const code = e.code;
+    if (code === "KeyZ") { octaveBase = Math.max(LO - 9, octaveBase - 12); setStatus(`Octave base shifted to ${pitchLabel(Math.max(LO, octaveBase))}`); return; }
+    if (code === "KeyX") { octaveBase = Math.min(HI - 12, octaveBase + 12); setStatus(`Octave base shifted to ${pitchLabel(octaveBase)}`); return; }
+    if (code in KEYCODE_MAP && inst !== "drum_kit" && inst !== "janggu") {
+      const m = octaveBase + KEYCODE_MAP[code];
+      if (m >= LO && m <= HI) playMidi(m);
+    }
+  });
+
+  drawKeys();
+  select(inst);
+}
+</script>
+</body>
+</html>

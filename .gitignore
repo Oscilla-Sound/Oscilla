@@ -16,7 +16,14 @@ showcase/
 scripts/render_html_video.mjs
 scripts/build_wind_visualizer.mjs
 scripts/build_piano_visualizer.mjs
-# web pages (audition, score, tuner): left out until they are rebuilt properly
-site/
-scripts/build-site.mjs
+# web demo site: track source files and episodes; ignore generated HTML bundles & legacy tuner
+site/index.html
+site/instruments.html
+site/songs.html
+site/violin.html
+site/score.html
+site/tuner.html
+site/tuner/
+site/entry.ts
+site/template.html
 scripts/build-tuner.mjs

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "261220-crooked-sunlight",
+    "title": "Crooked Sunlight",
+    "bpm": 104,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 2,
+    "file": "261220-crooked-sunlight.json"
+  },
+  {
+    "id": "261220-lantern-waltz",
+    "title": "Lantern Waltz",
+    "bpm": 152,
+    "time_signature": "3/4",
+    "style": "model",
+    "tracks": 2,
+    "file": "261220-lantern-waltz.json"
+  },
+  {
+    "id": "261220-moon-steps",
+    "title": "Moon Steps",
+    "bpm": 84,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 4,
+    "file": "261220-moon-steps.json"
+  },
+  {
+    "id": "261220-porch-light",
+    "title": "Porch Light",
+    "bpm": 96,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 2,
+    "file": "261220-porch-light.json"
+  },
+  {
+    "id": "261220-side-street",
+    "title": "Side Street Swing",
+    "bpm": 176,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 4,
+    "file": "261220-side-street.json"
+  },
+  {
+    "id": "261220-slip-step",
+    "title": "Slip Step",
+    "bpm": 100,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 2,
+    "file": "261220-slip-step.json"
+  },
+  {
+    "id": "261221-hidden-grove",
+    "title": "Hidden Grove",
+    "bpm": 112,
+    "time_signature": "3/4",
+    "style": "model",
+    "tracks": 8,
+    "file": "261221-hidden-grove.json"
+  },
+  {
+    "id": "261221-tinsel-lights",
+    "title": "Tinsel Lights",
+    "bpm": 132,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 6,
+    "file": "261221-tinsel-lights.json"
+  }
+]

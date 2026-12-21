@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscilla — Headless Synthesizer for AI Coding Agents</title>
+<meta name="description" content="A zero-dependency, pure TypeScript math synthesizer for AI coding agents. Compose game BGM, orchestral cues, Korean traditional music, and retro SFX as JSON and render lossless WAV files.">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="stylesheet" href="./styles.css">
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 28px;
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+  }
+  .hero-title {
+    margin: 12px 0 14px;
+    font-size: var(--ds-fs-hero);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--ds-ink-strong);
+  }
+  .hero-sub {
+    margin: 0;
+    max-width: 56ch;
+    color: var(--ds-sub);
+    font-size: clamp(15.5px, 1.8vw, 18px);
+    line-height: 1.6;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .demo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .demo-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ds-ink-strong);
+  }
+  .demo-styles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .demo-style-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-r-m);
+    background: var(--ds-bg);
+    color: var(--ds-text-2);
+    text-align: left;
+    transition: background var(--ds-ease), border-color var(--ds-ease), color var(--ds-ease);
+  }
+  .demo-style-btn:hover:not(:disabled) {
+    background: var(--ds-tile);
+    border-color: var(--ds-border-strong);
+  }
+  .demo-style-btn[aria-pressed="true"] {
+    background: var(--ds-green-100);
+    border-color: var(--ds-green-500);
+    color: var(--ds-ink-strong);
+  }
+  .demo-style-btn b {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .demo-style-btn small {
+    font-size: 12px;
+    color: var(--ds-muted);
+  }
+  .demo-style-btn[aria-pressed="true"] small {
+    color: var(--ds-green-text);
+  }
+  .demo-transport {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .demo-ticks {
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
+    gap: 3px;
+    height: 10px;
+    align-items: center;
+  }
+  .demo-ticks i {
+    display: block;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--ds-border);
+    transition: background 0.08s ease, height 0.08s ease;
+  }
+  .demo-ticks i.on {
+    height: 9px;
+    background: var(--pulse-lime);
+  }
+  .demo-status {
+    min-height: 20px;
+    font-size: 13px;
+    color: var(--ds-sub);
+  }
+  .demo-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .demo-styles {
+      grid-template-columns: 1fr;
+    }
+    .demo-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .stat-mini {
+    padding: 10px 12px;
+    border-radius: var(--ds-r-s);
+    background: var(--ds-bg);
+  }
+  .stat-mini span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ds-muted);
+  }
+  .stat-mini strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ds-ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .grid-2,
+    .grid-4 {
+      grid-template-columns: 1fr;
+    }
+  }
+  .feat-title {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ds-ink-strong);
+  }
+  .feat-body {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ds-sub);
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .code-head > span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ds-text-2);
+  }
+  .inst-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+</style>
+<link rel="stylesheet" href="./overview/gallery.css">
+<script>window.GALLERY_ADDONS = /*ADDONS*/{};</script>
+<script defer src="./overview/gallery.js"></script>
+</head>
+<body>
+<nav class="osc-nav" aria-label="Primary">
+  <div class="osc-nav-inner">
+    <a class="osc-brand" href="./index.html">
+      <img class="osc-brand-logo" src="./logo.png" alt="" width="28" height="28">
+      <span class="osc-brand-text">Oscilla</span>
+    </a>
+    <div class="osc-links">
+      <a class="osc-link" href="./index.html" aria-current="page">Overview</a>
+      <a class="osc-link" href="./instruments.html">Instruments</a>
+      <a class="osc-link" href="./songs.html">Full Songs</a>
+    </div>
+    <a class="osc-gh" href="https://github.com/Oscilla-Sound/Oscilla" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<main class="ds-wrap ds-page">
+  <section class="ds-card hero">
+    <div>
+      <span class="ds-eyebrow">01 &nbsp; SYNTHESIS &nbsp;·&nbsp; PURE TYPESCRIPT &nbsp;·&nbsp; ZERO SAMPLES</span>
+      <h1 class="hero-title">A headless synthesizer built for AI coding agents.</h1>
+      <p class="hero-sub">
+        Let Claude Code, Cursor, Codex, or Gemini CLI compose game BGM, orchestral cues, Korean traditional music, and retro SFX as readable JSON scores — then deterministically render lossless 44.1 kHz WAV files with zero native dependencies.
+      </p>
+      <div class="hero-cta">
+        <a class="ds-btn is-lg" href="#gallery">Try 32 Instruments</a>
+        <a class="ds-btn is-lg is-neutral" href="./songs.html">Listen to Full Songs</a>
+        <a class="ds-btn is-lg is-soft" href="https://github.com/Oscilla-Sound/Oscilla" target="_blank" rel="noopener">View Source</a>
+      </div>
+    </div>
+
+    <div class="ds-tile demo-card">
+      <div class="demo-head">
+        <div>
+          <h2>One score, three engines</h2>
+          <p class="ds-section-desc">Synthesized live in your browser from the same JSON phrase.</p>
+        </div>
+        <span class="ds-tag is-green">Live DSP</span>
+      </div>
+
+      <div class="demo-styles" role="group" aria-label="Sound style">
+        <button class="demo-style-btn" type="button" data-style="chip" aria-pressed="false">
+          <b>8-bit chip</b>
+          <small>NES pulse &amp; tri</small>
+        </button>
+        <button class="demo-style-btn" type="button" data-style="retro" aria-pressed="false">
+          <b>16-bit retro</b>
+          <small>FM &amp; synth console</small>
+        </button>
+        <button class="demo-style-btn" type="button" data-style="model" aria-pressed="true">
+          <b>Physical model</b>
+          <small>Strings, winds &amp; hall</small>
+        </button>
+      </div>
+
+      <canvas id="demoScope" class="osc-scope" height="96" aria-label="Live waveform oscilloscope"></canvas>
+
+      <div class="demo-transport">
+        <button class="ds-btn" type="button" id="demoPlay">▶ Play Preview</button>
+        <button class="ds-btn is-neutral is-sm" type="button" id="demoStop">■ Stop</button>
+      </div>
+
+      <div class="demo-ticks" id="demoTicks" aria-hidden="true"></div>
+
+      <div class="demo-status" id="demoStatus" aria-live="polite">Pick a style and press Play to synthesize in real time.</div>
+
+      <div class="demo-stats">
+        <div class="stat-mini"><span>Render time</span><strong id="stMs">—</strong></div>
+        <div class="stat-mini"><span>Peak dBFS</span><strong id="stPeak">—</strong></div>
+        <div class="stat-mini"><span>RMS dBFS</span><strong id="stRms">—</strong></div>
+        <div class="stat-mini"><span>Clipped</span><strong id="stClip">—</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-4">
+    <div class="ds-card">
+      <h3 class="feat-title">32 pure-math instruments</h3>
+      <p class="feat-body">No soundfonts or audio samples. Orchestra, piano, guitars, retro synths, drums, solo vocal vowels, and 4 Korean traditional instruments.</p>
+    </div>
+    <div class="ds-card">
+      <h3 class="feat-title">Deterministic offline rendering</h3>
+      <p class="feat-body">The same JSON score always yields the exact same waveform sample-for-sample, making iterative editing reliable for both humans and LLMs.</p>
+    </div>
+    <div class="ds-card">
+      <h3 class="feat-title">Seamless loops &amp; 8 SFX</h3>
+      <p class="feat-body">Set <code>loop: true</code> to fold reverb and release tails cleanly back onto beat zero for game engines, plus seedable retro SFX presets.</p>
+    </div>
+    <div class="ds-card">
+      <h3 class="feat-title">Agent self-check feedback</h3>
+      <p class="feat-body">Since LLMs cannot hear audio, every render reports peak/RMS loudness, clipped samples, limiter reduction, and actionable warnings.</p>
+    </div>
+  </section>
+
+  <section id="gallery" aria-labelledby="gallery-title">
+    <div class="g-head"><h2 id="gallery-title">Instrument gallery</h2><a href="./instruments.html">Instrument lab ↗</a></div>
+    <div class="g-filters" role="group" aria-label="Instrument families"></div>
+    <div class="g-grid"></div>
+  </section>
+
+  <section class="ds-card">
+    <div class="ds-section-head">
+      <div>
+        <span class="ds-eyebrow" style="color:var(--pulse-mint);margin-bottom:4px">02 &nbsp; AI COMPOSITION</span>
+        <h2 class="ds-section-title">Quickstart for MCP &amp; CLI</h2>
+        <p class="ds-section-desc">Only two runtime dependencies: <code>@modelcontextprotocol/sdk</code> and <code>zod</code>.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="ds-tile">
+        <div class="code-head">
+          <span style="display:inline-flex;align-items:center;gap:8px"><span class="osc-pill is-mint">AGENT</span>Claude Code / MCP Server</span>
+          <button class="ds-btn is-neutral is-sm" type="button" data-copy="mcpCode">Copy</button>
+        </div>
+        <pre class="ds-code" id="mcpCode">git clone https://github.com/Oscilla-Sound/Oscilla.git
+cd Oscilla && npm install && npm run build
+claude mcp add oscilla -- node $(pwd)/dist/mcp.js</pre>
+      </div>
+      <div class="ds-tile">
+        <div class="code-head">
+          <span style="display:inline-flex;align-items:center;gap:8px"><span class="osc-pill">YOU</span>CLI Render &amp; MIDI Export</span>
+          <button class="ds-btn is-neutral is-sm" type="button" data-copy="cliCode">Copy</button>
+        </div>
+        <pre class="ds-code" id="cliCode">oscilla render examples/cozy_village.json -o out.wav --style model
+oscilla midi examples/frost_palace_waltz.json -o out.mid
+oscilla sfx coin -o coin.wav --seed 42</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="osc-footer">
+  <div class="osc-footer-inner">
+    <span>Oscilla — Apache-2.0 License · 44.1 kHz / 16-bit pure-math synthesis in the browser</span>
+    <span><a href="./instruments.html">Instruments</a> · <a href="./songs.html">Full Songs</a> · <a href="https://github.com/Oscilla-Sound/Oscilla" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<!--WORKER-->
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const target = $(btn.dataset.copy);
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        const old = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      } catch {}
+    });
+  });
+
+  // Short 4-bar original phrase designed to showcase chip / retro / model contrast
+  const DEMO_SCORE = {
+    title: "Lantern Phrase",
+    bpm: 112,
+    time_signature: "4/4",
+    reverb: 0.28,
+    reverb_type: "auto",
+    humanize: 0.2,
+    tracks: [
+      {
+        name: "Lead",
+        instrument: "flute",
+        volume: 0.78,
+        pan: -0.1,
+        notes: [
+          { pitch: "E5", start_beat: 0, duration_beats: 1, velocity: 0.82 },
+          { pitch: "G5", start_beat: 1, duration_beats: 0.5, velocity: 0.78 },
+          { pitch: "A5", start_beat: 1.5, duration_beats: 0.5, velocity: 0.85 },
+          { pitch: "B5", start_beat: 2, duration_beats: 1.5, velocity: 0.9 },
+          { pitch: "A5", start_beat: 3.5, duration_beats: 0.5, velocity: 0.76 },
+          { pitch: "G5", start_beat: 4, duration_beats: 1, velocity: 0.8 },
+          { pitch: "E5", start_beat: 5, duration_beats: 1, velocity: 0.75 },
+          { pitch: "D5", start_beat: 6, duration_beats: 2, velocity: 0.72 },
+          { pitch: "E5", start_beat: 8, duration_beats: 0.75, velocity: 0.82 },
+          { pitch: "F#5", start_beat: 8.75, duration_beats: 0.25, velocity: 0.76 },
+          { pitch: "G5", start_beat: 9, duration_beats: 1, velocity: 0.86 },
+          { pitch: "D6", start_beat: 10, duration_beats: 1.5, velocity: 0.92 },
+          { pitch: "B5", start_beat: 11.5, duration_beats: 0.5, velocity: 0.78 },
+          { pitch: "A5", start_beat: 12, duration_beats: 1, velocity: 0.82 },
+          { pitch: "B5", start_beat: 13, duration_beats: 1, velocity: 0.84 },
+          { pitch: "E5", start_beat: 14, duration_beats: 2, velocity: 0.74 },
+        ],
+      },
+      {
+        name: "Chords",
+        instrument: "harp",
+        volume: 0.62,
+        pan: 0.25,
+        notes: [
+          { pitch: ["E3", "B3", "E4", "G4"], start_beat: 0, duration_beats: 2, velocity: 0.65 },
+          { pitch: ["B3", "G4", "B4"], start_beat: 2, duration_beats: 2, velocity: 0.6 },
+          { pitch: ["C3", "G3", "C4", "E4"], start_beat: 4, duration_beats: 2, velocity: 0.66 },
+          { pitch: ["D3", "A3", "D4", "F#4"], start_beat: 6, duration_beats: 2, velocity: 0.64 },
+          { pitch: ["E3", "B3", "G4"], start_beat: 8, duration_beats: 2, velocity: 0.68 },
+          { pitch: ["G3", "D4", "B4"], start_beat: 10, duration_beats: 2, velocity: 0.66 },
+          { pitch: ["A3", "E4", "C5"], start_beat: 12, duration_beats: 2, velocity: 0.68 },
+          { pitch: ["E3", "B3", "E4", "G4"], start_beat: 14, duration_beats: 2, velocity: 0.62 },
+        ],
+      },
+      {
+        name: "Bass",
+        instrument: "cello",
+        volume: 0.56,
+        pan: 0.12,
+        notes: [
+          { pitch: "E2", start_beat: 0, duration_beats: 4, velocity: 0.72 },
+          { pitch: "C3", start_beat: 4, duration_beats: 2, velocity: 0.72 },
+          { pitch: "D3", start_beat: 6, duration_beats: 2, velocity: 0.72 },
+          { pitch: "E2", start_beat: 8, duration_beats: 2, velocity: 0.75 },
+          { pitch: "G2", start_beat: 10, duration_beats: 2, velocity: 0.75 },
+          { pitch: "A2", start_beat: 12, duration_beats: 2, velocity: 0.76 },
+          { pitch: "E2", start_beat: 14, duration_beats: 2, velocity: 0.7 },
+        ],
+      },
+    ],
+  };
+
+  let style = "model";
+  let ac = null;
+  let analyser = null;
+  let waveBuf = null;
+  let src = null;
+  let worker = null;
+  let jobId = 0;
+  let raf = 0;
+  let tStart = 0;
+  let dur = 0;
+  const cache = new Map();
+  const TICKS = 32;
+  const ticksEl = $("demoTicks");
+  ticksEl.innerHTML = "<i></i>".repeat(TICKS);
+  const tickNodes = Array.from(ticksEl.children);
+
+  // Layered multi-ribbon oscilloscope inspired by showcase/pulse/oscilla-pulse.mp4
+  const scope = $("demoScope");
+  const sCtx = scope.getContext("2d");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RIBBON_COLORS = ["#c5ff43", "#88b83a", "#5d8c31", "#426623", "#2f4a1d", "#243919", "#1c2c16"];
+  let idlePhase = 0;
+
+  function drawScope() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = scope.clientWidth || 360;
+    const h = 96;
+    if (scope.width !== Math.round(w * dpr) || scope.height !== Math.round(h * dpr)) {
+      scope.width = Math.round(w * dpr);
+      scope.height = Math.round(h * dpr);
+    }
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sCtx.clearRect(0, 0, w, h);
+
+    const active = !!src && !!analyser;
+    if (active) analyser.getFloatTimeDomainData(waveBuf);
+    const pts = 96;
+    for (let r = RIBBON_COLORS.length - 1; r >= 0; r--) {
+      sCtx.beginPath();
+      const yBase = h * 0.42 + r * 5.2;
+      for (let j = 0; j < pts; j++) {
+        const x = (j / (pts - 1)) * w;
+        const idx = Math.floor((j / (pts - 1)) * (waveBuf ? waveBuf.length - 1 : 0));
+        const sample = active ? waveBuf[idx] : 0;
+        const breath = Math.sin(j * 0.14 + idlePhase + r * 0.28) * (active ? 7 : 5.5);
+        const y = yBase + breath + sample * (active ? 54 * (1 - r * 0.08) : 0);
+        if (j === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+      }
+      sCtx.strokeStyle = RIBBON_COLORS[r];
+      sCtx.lineWidth = r === 0 ? 2 : 1;
+      sCtx.stroke();
+    }
+    idlePhase += active ? 0.09 : 0.03;
+    if (active || !reduceMotion) raf = requestAnimationFrame(drawScope);
+  }
+  drawScope();
+
+  function setTickProgress(frac) {
+    const lit = Math.round(Math.max(0, Math.min(1, frac)) * TICKS);
+    for (let i = 0; i < TICKS; i++) tickNodes[i].classList.toggle("on", i < lit);
+  }
+
+  function getWorker() {
+    if (!worker) {
+      worker = new Worker(URL.createObjectURL(new Blob([$("worker-src").textContent], { type: "text/javascript" })));
+    }
+    return worker;
+  }
+
+  function render(st) {
+    if (cache.has(st)) return Promise.resolve(cache.get(st));
+    return new Promise((res, rej) => {
+      const id = ++jobId;
+      const w = getWorker();
+      const onMsg = (e) => {
+        if (e.data.id !== id) return;
+        w.removeEventListener("message", onMsg);
+        if (e.data.error) return rej(new Error(e.data.error));
+        cache.set(st, e.data);
+        res(e.data);
+      };
+      w.addEventListener("message", onMsg);
+      w.postMessage({ id, score: DEMO_SCORE, style: st });
+    });
+  }
+
+  function stop() {
+    if (src) {
+      src.onended = null;
+      try { src.stop(); } catch {}
+      src.disconnect();
+      src = null;
+    }
+    setTickProgress(0);
+    $("demoPlay").textContent = "▶ Play Preview";
+  }
+
+  function updateTicks() {
+    if (!src || !ac) return;
+    const elapsed = ac.currentTime - tStart;
+    setTickProgress(elapsed / Math.max(0.01, dur));
+    if (elapsed < dur) setTimeout(updateTicks, 80);
+  }
+
+  let demoRun = 0;
+  window.addEventListener("gallery-start", () => {
+    demoRun++;
+    if (src || $("demoPlay").disabled) {
+      stop();
+      $("demoStatus").textContent = "Stopped.";
+    }
+  });
+  async function playStyle(st) {
+    window.dispatchEvent(new Event("demo-start"));
+    const run = ++demoRun;
+    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (!analyser) {
+      analyser = ac.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.7;
+      waveBuf = new Float32Array(analyser.fftSize);
+      analyser.connect(ac.destination);
+    }
+    if (ac.state === "suspended") await ac.resume();
+    stop();
+    $("demoPlay").disabled = true;
+    $("demoStatus").textContent = `Synthesizing "${st}" style in Web Worker…`;
+    try {
+      const r = await render(st);
+      if (run !== demoRun) return;
+      const buf = ac.createBuffer(2, r.chs[0].length, r.sampleRate);
+      buf.copyToChannel(r.chs[0], 0);
+      buf.copyToChannel(r.chs[1], 1);
+      src = ac.createBufferSource();
+      src.buffer = buf;
+      src.connect(analyser);
+      dur = buf.duration;
+      tStart = ac.currentTime + 0.02;
+      src.start(tStart);
+      src.onended = () => { stop(); $("demoStatus").textContent = `Finished "${st}" (${r.stats.duration_sec.toFixed(1)} s). Switch styles to compare.`; };
+      $("demoPlay").textContent = "❚❚ Replay";
+      $("demoStatus").textContent = `Playing "${st}" style · synthesized in ${r.ms} ms (0 samples used).`;
+      $("stMs").textContent = `${r.ms} ms`;
+      $("stPeak").textContent = `${r.stats.peak_dbfs.toFixed(1)} dB`;
+      $("stRms").textContent = `${r.stats.rms_dbfs.toFixed(1)} dB`;
+      $("stClip").textContent = `${r.stats.clipped_samples}`;
+      updateTicks();
+      if (reduceMotion) drawScope();
+    } catch (err) {
+      $("demoStatus").textContent = `Error: ${err.message}`;
+    } finally {
+      $("demoPlay").disabled = false;
+    }
+  }
+
+  document.querySelectorAll(".demo-style-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      style = b.dataset.style;
+      document.querySelectorAll(".demo-style-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      playStyle(style);
+    });
+  });
+
+  $("demoPlay").addEventListener("click", () => playStyle(style));
+  $("demoStop").addEventListener("click", () => {
+    stop();
+    $("demoStatus").textContent = "Stopped. Pick a style and press Play.";
+  });
+}
+</script>
+</body>
+</html>
