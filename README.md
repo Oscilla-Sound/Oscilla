@@ -4,6 +4,8 @@
 
 English | [한국어](README.ko.md)
 
+**[▶ Try it in your browser](https://oscilla-sound.github.io/Oscilla/)**: compare the three styles, play all 32 instruments with their add-ons, and listen to full songs with their scores. Everything is synthesized live on the page; there are no audio files.
+
 
 https://github.com/user-attachments/assets/5ca77a65-d27a-4c86-84d2-e5d4a642095c
 
@@ -153,7 +155,7 @@ The full reference is in [SKILL.md](SKILL.md) and the Zod schema in [src/schema.
 
 A technique (articulation) is a set of add-ons. A score can switch add-ons on or weight them per track or note (`"addons": {"mute.cup": 1}`). Slots, families and excludes are checked, and conflicts are errors. Partials are complex rotators with phases set by a family rule (saw, pulse, square or random). They are culled above 0.45·sr and below −60 dB of the strongest partial. Design notes are in `docs/SOUND_MODEL_PLAN.md`, and the code guide is in `docs/MODEL_INTERFACE.md`. The code is in `src/model/`. Choir has no model yet and plays its older additive voice.
 
-**Physical models.** Most `model` instruments are physical models instead of the partial pipeline above. Bowed strings, guitars and zithers are waveguide strings with a bow, pick or stick. The winds are reed and air-jet models driving a bore. The drums and timpani are membrane modes coupled to air and shell. The voice is a vocal-fold model driving a vocal-tract tube. They are still design values from published acoustics, not recordings. Each one is described, with its sources and measured checks, in [docs/PHYSICAL_MODELS.md](docs/PHYSICAL_MODELS.md).
+**Physical models.** Most `model` instruments are physical models instead of the partial pipeline above. Bowed strings, guitars and zithers are waveguide strings with a bow, pick or stick. The winds are reed and air-jet models driving a bore. The drums and timpani are membrane modes coupled to air and shell. The voice is a vocal-fold model driving a vocal-tract tube. They are still design values from published acoustics, not recordings. Mutes are the one exception to "no filters on the output": `mute.straight`, `mute.cup`, `mute.harmon` and `mute.string` apply a fixed transfer curve to what the physical voice radiates (the weight scales it). `mute.horn` is structural: it closes the horn bell in the model and retunes the note. An add-on the instrument's model doesn't use yet leaves the notes unchanged and adds a "had no effect" warning. Each one is described, with its sources and measured checks, in [docs/PHYSICAL_MODELS.md](docs/PHYSICAL_MODELS.md).
 
 ## Expression
 
