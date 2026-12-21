@@ -19,7 +19,7 @@ const instruments=[
   {id:'fm_ep', name:'FM Piano', family:'Keys', range:'C3 – C6'},
   {id:'organ', name:'Organ', family:'Keys', range:'C2 – C6'},
   {id:'oboe', name:'Oboe', family:'Winds', range:'Bb3 – G6'},
-  {id:'clarinet', name:'Clarinet', family:'Winds', range:'D3 – C7'},
+  {id:'clarinet', name:'Clarinet', family:'Winds', range:'D3 – A#6'},
   {id:'taepyeongso', name:'Taepyeongso', family:'Winds', range:'C4 – D6'},
   {id:'french_horn', name:'French Horn', family:'Brass', range:'F2 – F5'},
   {id:'trumpet', name:'Trumpet', family:'Brass', range:'F#3 – D6'},

@@ -909,7 +909,7 @@
           $("pbar").style.display = "block";
           $("pbar").firstChild.style.width = pct + "%";
 
-          if (waitingForAudio && chunk.endSec > offset) {
+          if (waitingForAudio && readyAt(offset)) {
             waitingForAudio = false;
             startPlaybackNow();
           } else if (playing) {
@@ -920,6 +920,7 @@
           }
         } else if (d.kind === "done") {
           streamDone = true;
+          if (waitingForAudio) { waitingForAudio = false; startPlaybackNow(); }
           totalSec = d.totalSec;
           $("pbar").style.display = "none";
           $("dlWav").disabled = false;
@@ -949,6 +950,20 @@
     ensureStreamWorker().postMessage({ id, kind: "stream", score: raw0 });
   }
 
+  // start only once PREBUFFER seconds from the play position are rendered (contiguous chunks), so the
+  // stream has a head start and playback doesn't run into chunks still being rendered
+  const PREBUFFER = 4;
+  function bufferedEnd(from) {
+    let end = -1;
+    for (const c of [...chunks].sort((a, b) => a.startSec - b.startSec)) {
+      if (end < 0) { if (c.startSec <= from + 1e-6 && c.endSec > from) end = c.endSec; }
+      else if (c.startSec <= end + 1e-3) end = Math.max(end, c.endSec);
+      else break;
+    }
+    return end;
+  }
+  const readyAt = (from) => streamDone || (totalSec > 0 && bufferedEnd(from) >= Math.min(totalSec, from + PREBUFFER) - 1e-3);
+
   function startPlaybackNow() {
     stopSources();
     const when = actx.currentTime + 0.04;
@@ -965,10 +980,9 @@
     if (actx.state === "suspended") await actx.resume();
     if (streamDone && offset >= totalSec) offset = 0;
     startStream();
-    const ready = streamDone || chunks.some((c) => c.endSec > offset);
+    const ready = readyAt(offset);
     if (!ready) {
       waitingForAudio = true;
-      $("stat").textContent = "Buffering chunk…";
       return;
     }
     waitingForAudio = false;
@@ -980,7 +994,7 @@
   function seekBeat(beat) {
     offset = Math.max(0, secAt(beat));
     if (playing) {
-      const ready = streamDone || chunks.some((c) => c.endSec > offset);
+      const ready = readyAt(offset);
       if (ready) startPlaybackNow();
       else { stopSources(); playing = false; waitingForAudio = true; setPlayBtn(); $("stat").textContent = "Buffering chunk at seek position…"; }
     } else tick();

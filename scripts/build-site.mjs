@@ -78,6 +78,9 @@ if (localEpisodes && existsSync(localEpisodes)) {
 // Compute verified per-instrument add-ons once for both Overview gallery and Instrument Studio
 const addons = await instrumentAddOns();
 const addonsJson = safeInlineJson(JSON.stringify(addons));
+// Korean translation, shared by every page (site/i18n.js): inlined before </body>
+const i18nTag = `<script>${safeInlineJs(readFileSync(join(siteDir, "i18n.js"), "utf8"))}</script>`;
+const withI18n = (html) => html.replace(/<\/body>/i, () => `${i18nTag}\n</body>`);
 
 // 1. Overview page (site/index.html)
 {
@@ -86,7 +89,7 @@ const addonsJson = safeInlineJson(JSON.stringify(addons));
   const html = tpl
     .replace("/*ADDONS*/{}", () => addonsJson)
     .replace("<!--WORKER-->", () => `<script id="worker-src" type="text/plain">${workerJs}</script>`);
-  writeFileSync(join(siteDir, "index.html"), html);
+  writeFileSync(join(siteDir, "index.html"), withI18n(html));
   console.log(`✔ site/index.html (${(html.length / 1024).toFixed(0)} KB, worker ${(workerJs.length / 1024).toFixed(0)} KB)`);
 }
 
@@ -99,7 +102,7 @@ const addonsJson = safeInlineJson(JSON.stringify(addons));
     .replace("/*ADDONS*/{}", () => addonsJson)
     .replace("<!--ENGINE-->", () => `<script>${engineJs}</script>`)
     .replace("<!--WORKER-->", () => `<script id="worker-src" type="text/plain">${workerJs}</script>`);
-  writeFileSync(join(siteDir, "instruments.html"), html);
+  writeFileSync(join(siteDir, "instruments.html"), withI18n(html));
   console.log(`✔ site/instruments.html (${(html.length / 1024).toFixed(0)} KB, engine ${(engineJs.length / 1024).toFixed(0)} KB, worker ${(workerJs.length / 1024).toFixed(0)} KB)`);
 }
 
@@ -113,7 +116,7 @@ const addonsJson = safeInlineJson(JSON.stringify(addons));
     .replace("<!--WORKER-->", () => `<script id="worker-src" type="text/plain">${workerJs}</script>`)
     .replace("<!--MANIFEST-->", () => safeInlineJson(JSON.stringify(manifest)))
     .replace("<!--EPISODES-->", () => safeInlineJson(JSON.stringify(episodesMap)));
-  writeFileSync(join(siteDir, "songs.html"), html);
+  writeFileSync(join(siteDir, "songs.html"), withI18n(html));
   console.log(`✔ site/songs.html (${(html.length / 1024).toFixed(0)} KB, engine ${(engineJs.length / 1024).toFixed(0)} KB, worker ${(workerJs.length / 1024).toFixed(0)} KB)`);
 }
 
@@ -125,6 +128,6 @@ const addonsJson = safeInlineJson(JSON.stringify(addons));
   const html = tpl
     .replace("<!--WORKER-->", () => `<script id="worker-src" type="text/plain">${workerJs}</script>`)
     .replace("<!--SCORE-->", () => safeInlineJson(violinJson));
-  writeFileSync(join(siteDir, "violin.html"), html);
+  writeFileSync(join(siteDir, "violin.html"), withI18n(html));
   console.log(`✔ site/violin.html (${(html.length / 1024).toFixed(0)} KB, worker ${(workerJs.length / 1024).toFixed(0)} KB)`);
 }
