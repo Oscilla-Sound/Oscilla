@@ -1,8 +1,8 @@
 {
   "name": "oscilla-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "mcpName": "io.github.Oscilla-Sound/oscilla",
-  "description": "Zero-dependency, pure-math headless synthesizer for AI coding agents. Compose game BGM and retro SFX from JSON and render lossless .wav files via MCP or CLI.",
+  "description": "MCP server and CLI for music generation: AI coding agents compose songs, game BGM and sound effects as JSON scores and render them offline to WAV or MIDI. Chip, retro and physically modelled acoustic instruments, pure TypeScript.",
   "type": "module",
   "main": "dist/engine/index.js",
   "types": "dist/engine/index.d.ts",
@@ -32,15 +32,22 @@
     "song": "node scripts/song.mjs"
   },
   "keywords": [
-    "mcp",
-    "synthesizer",
-    "chiptune",
-    "game-audio",
-    "sfx",
-    "wav",
-    "dsp",
-    "ai-agent",
-    "claude-code"
+      "mcp",
+      "mcp-server",
+      "music",
+      "music-generation",
+      "song",
+      "composer",
+      "synthesizer",
+      "sound-effects",
+      "sfx",
+      "chiptune",
+      "game-audio",
+      "midi",
+      "wav",
+      "dsp",
+      "ai-agent",
+      "claude-code"
   ],
   "license": "Apache-2.0",
   "repository": {

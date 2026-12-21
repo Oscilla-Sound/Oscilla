@@ -10,7 +10,7 @@ English | [한국어](README.ko.md)
 https://github.com/user-attachments/assets/5ca77a65-d27a-4c86-84d2-e5d4a642095c
 
 
-**A headless synthesizer for AI coding agents.** Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity and other agents can write game BGM, orchestral cues, piano pieces and retro sound effects as JSON and render them to lossless `.wav`, in an 8-bit, 16-bit or physically modelled acoustic style. Rendering runs offline and is deterministic. The synthesis is plain TypeScript math: no FFmpeg, no soundfonts, no native modules.
+**A music generation MCP server: a headless synthesizer for AI coding agents.** Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity and other agents can write game BGM, orchestral cues, piano pieces and retro sound effects as JSON and render them to lossless `.wav`, in an 8-bit, 16-bit or physically modelled acoustic style. Rendering runs offline and is deterministic. The synthesis is plain TypeScript math: no FFmpeg, no soundfonts, no native modules.
 
 ```
 agent ──JSON score──▶ render_music ──▶ 44.1 kHz / 16-bit stereo .wav

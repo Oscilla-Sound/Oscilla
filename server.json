@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Oscilla-Sound/oscilla",
   "title": "Oscilla",
-  "description": "Headless synth for agents: write music as JSON, render WAV. Chip, retro and physical models.",
+  "description": "Music generation MCP: agents compose songs and SFX as JSON, rendered to WAV. Chip, retro, physical.",
   "repository": {
     "url": "https://github.com/Oscilla-Sound/Oscilla",
     "source": "github"
   },
-  "version": "0.1.2",
+  "version": "0.1.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "oscilla-mcp",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "transport": {
         "type": "stdio"
       }
