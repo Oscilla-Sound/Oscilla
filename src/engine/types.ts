@@ -33,6 +33,9 @@ export interface NoteContext {
   addons?: Record<string, number>;
   /** ids in `addons` that came from the track (not set on the note): kit-piece add-ons skip other pieces */
   addonsFromTrack?: string[];
+  /** called with each add-on id from `addons` that the voice could not use (a physical model that never reads it),
+   * so the render can warn instead of silently playing the note as normal */
+  onIgnoredAddOn?: (id: string) => void;
   /** the sounding pitches (midi) of the chord this note belongs to; absent for a single note. Voices that play a chord
    * as one stroke (geomungo suldae (술대) sweep) read it to find their place in the stroke. */
   chord?: number[];

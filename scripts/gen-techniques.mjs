@@ -109,10 +109,18 @@ const bowed = (inst, o = {}) =>
     S("Sul ponticello tremolo", [n(t + 4, 0, 3, 0.7, { articulation: "sul_ponticello", addons: { tremolo: 1 } })]),
     S("Harmonics (flageolet)", [n(t + 12, 0, 1.5, 0.7, { articulation: "harmonics" }), n(t + 19, 1.5, 2, 0.7, { articulation: "harmonics" })]),
     S("Con sordino (mute.string)", tune(t, 0.72, () => ({ addons: { "mute.string": 1 } }))),
+    S("Rough, scratchy bow (bowed.jitter)", [n(t + 4, 0, 3, 0.85, { addons: { "bowed.jitter": 1 } })]),
     ...(o.chords ? [S("Chords", [n([t, t + 4, t + 7], 0, 2, 0.7), n([t - 3, t + 2, t + 5, t + 9], 2, 2, 0.7), n([t - 5, t + 2, t + 7, t + 11], 4, 3, 0.72)])] : []),
   ], { slide: true, ...o });
+// sound-design add-ons of the synth voices: each on the same short phrase, so they can be compared
+const synthDesign = (t) => [
+  S("Filter pluck (synth.filter: low cutoff, short decay)", seq([0, 7, 12, 7, 0, 7, 12, 19].map((s) => t + s), 0.5, 0.45, 0.85, { addons: { "synth.filter": 1 } })),
+  S("Detuned unison (synth.unison)", [n(t, 0, 2, 0.75, { addons: { "synth.unison": 1 } }), n(t + 7, 2, 3, 0.75, { addons: { "synth.unison": 1 } })]),
+  S("FM brightness (synth.fm)", seq([0, 4, 7, 12].map((s) => t + s), 1, 0.9, 0.85, { addons: { "synth.fm": 1 } })),
+  S("Slow amp envelope (synth.adsr)", [n(t, 0, 3, 0.75, { addons: { "synth.adsr": 1 } })]),
+];
 const synth = (inst, o = {}) =>
-  melodic(inst, (t) => (o.chords ? [S("Chords", [n([t, t + 4, t + 7], 0, 2, 0.72), n([t + 5, t + 9, t + 12], 2, 2, 0.72), n([t + 7, t + 11, t + 14], 4, 3, 0.75)])] : []), { slide: true, ...o });
+  melodic(inst, (t) => [...(o.chords ? [S("Chords", [n([t, t + 4, t + 7], 0, 2, 0.72), n([t + 5, t + 9, t + 12], 2, 2, 0.72), n([t + 7, t + 11, t + 14], 4, 3, 0.75)])] : []), ...synthDesign(t)], { slide: true, ...o });
 const keys = (inst, extra = () => [], o = {}) => {
   const t = o.t ?? tonicOf(inst, 0);
   return [
@@ -182,6 +190,7 @@ function electric() {
   return [
     S("Clean, neck pickup (guitar.pickup 0)", tune(t, 0.72, () => ({ addons: { "guitar.pickup": 0 } }))),
     S("Clean, bridge pickup (guitar.pickup 1)", tune(t, 0.72, () => ({ addons: { "guitar.pickup": 1 } }))),
+    S("Fingers (guitar.pick 0) then a hard pick (guitar.pick 1)", [0, 1].flatMap((w, k) => tune(t, 0.72, () => ({ addons: { "guitar.pick": w } })).map((x) => ({ ...x, start_beat: r3(x.start_beat + k * 4.5) })))),
     S("Clean chords: G C D G", strums()),
     S("Power-chord riff, drive 0 → 0.5 → 1", [0, 0.5, 1].flatMap((w, k) => riff({ addons: { "guitar.drive": w } }).map((x) => ({ ...x, start_beat: r3(x.start_beat + k * 4.5) })))),
     S("Palm-muted chug riff, high gain", [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75].map((b) => n(pc(40), b, 0.22, 0.9, { addons: { "guitar.drive": 1, "guitar.palm_mute": 1 } })).concat([n(pc(43), 2, 0.5, 0.9, { addons: { "guitar.drive": 1 } }), n(pc(45), 2.5, 1.5, 0.95, { addons: { "guitar.drive": 1 } })])),

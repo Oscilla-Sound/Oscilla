@@ -5,7 +5,7 @@
  "style": "model",
  "reverb": 0.2,
  "seating": "none",
- "length_beats": 106,
+ "length_beats": 128,
  "tracks": [
   {
    "name": "bass_synth",
@@ -583,44 +583,179 @@
      ]
     },
     {
-     "pitch": "F#1",
+     "pitch": "D2",
      "start_beat": 98.65,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 99.15,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 99.65,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 100.15,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "D2",
+     "start_beat": 100.65,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 101.15,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 101.65,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 102.15,
+     "duration_beats": 0.45,
+     "velocity": 0.85,
+     "addons": {
+      "synth.filter": 1
+     }
+    },
+    {
+     "pitch": "D2",
+     "start_beat": 104.1,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "addons": {
+      "synth.unison": 1
+     }
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 106.1,
+     "duration_beats": 3,
+     "velocity": 0.75,
+     "addons": {
+      "synth.unison": 1
+     }
+    },
+    {
+     "pitch": "D2",
+     "start_beat": 110.6,
+     "duration_beats": 0.9,
+     "velocity": 0.85,
+     "addons": {
+      "synth.fm": 1
+     }
+    },
+    {
+     "pitch": "F#2",
+     "start_beat": 111.6,
+     "duration_beats": 0.9,
+     "velocity": 0.85,
+     "addons": {
+      "synth.fm": 1
+     }
+    },
+    {
+     "pitch": "A2",
+     "start_beat": 112.6,
+     "duration_beats": 0.9,
+     "velocity": 0.85,
+     "addons": {
+      "synth.fm": 1
+     }
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 113.6,
+     "duration_beats": 0.9,
+     "velocity": 0.85,
+     "addons": {
+      "synth.fm": 1
+     }
+    },
+    {
+     "pitch": "D2",
+     "start_beat": 116,
+     "duration_beats": 3,
+     "velocity": 0.75,
+     "addons": {
+      "synth.adsr": 1
+     }
+    },
+    {
+     "pitch": "F#1",
+     "start_beat": 120.5,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A1",
-     "start_beat": 99.15,
+     "start_beat": 121,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D2",
-     "start_beat": 99.65,
+     "start_beat": 121.5,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#2",
-     "start_beat": 100.15,
+     "start_beat": 122,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A2",
-     "start_beat": 100.65,
+     "start_beat": 122.5,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D3",
-     "start_beat": 101.15,
+     "start_beat": 123,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#3",
-     "start_beat": 101.65,
+     "start_beat": 123.5,
      "duration_beats": 2,
      "velocity": 0.72
     }

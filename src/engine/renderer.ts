@@ -584,6 +584,12 @@ export function renderScore(score: Score, sampleRate = SAMPLE_RATE, onProgress?:
 
   let rendered = 0;
   const unmappedByInst = new Map<string, Set<string>>();
+  // add-ons the score chose that the instrument's model could not use (they would be silently ignored)
+  const ignoredByInst = new Map<string, Set<string>>();
+  const ignoredAddOn = (inst: string, id: string) => {
+    if (!ignoredByInst.has(inst)) ignoredByInst.set(inst, new Set());
+    ignoredByInst.get(inst)!.add(id);
+  };
   const unmapped = (inst: string, m: number) => {
     if (!unmappedByInst.has(inst)) unmappedByInst.set(inst, new Set());
     unmappedByInst.get(inst)!.add(midiToName(m));
@@ -779,7 +785,11 @@ export function renderScore(score: Score, sampleRate = SAMPLE_RATE, onProgress?:
       if (pedalAt && tr.instrument === "piano" && trackStyle[ev.track] === "model") {
         c.pianoControl = pedalAt(startSample + Math.round(offset * sr), Math.max(1, Math.round(dur * sr)));
       }
-      if (ev.addons) c.addons = ev.addons;
+      if (ev.addons) {
+        c.addons = ev.addons;
+        const inst = tr.instrument;
+        c.onIgnoredAddOn = (id) => ignoredAddOn(inst, id);
+      }
       if (ev.addonsFromTrack) c.addonsFromTrack = ev.addonsFromTrack;
       if (ev.chord) c.chord = ev.chord;
       if (ev.vowel) c.vowel = ev.vowel;
@@ -846,6 +856,8 @@ export function renderScore(score: Score, sampleRate = SAMPLE_RATE, onProgress?:
     mixVoice(ev.track, voice, startSample);
   }
   {
+    for (const [inst, ids] of ignoredByInst)
+      warnings.push(`${inst}: add-on${ids.size > 1 ? "s" : ""} ${[...ids].map((x) => `"${x}"`).join(", ")} had no effect (this instrument's model doesn't use ${ids.size > 1 ? "them" : "it"} yet); the notes played as normal.`);
     for (const [inst, notes] of unmappedByInst) warnings.push(`${inst}: no stroke mapped to ${[...notes].join(", ")} (skipped). Use ${(INSTRUMENTS as Record<string, InstrumentDef>)[inst]?.strokeMap ?? "the documented note map"}.`);
   }
   for (const [ti, issue] of rangeIssues) {

@@ -5,7 +5,7 @@
  "style": "model",
  "reverb": 0.2,
  "seating": "none",
- "length_beats": 141,
+ "length_beats": 145,
  "tracks": [
   {
    "name": "violin",
@@ -811,62 +811,71 @@
      }
     },
     {
-     "pitch": "A3",
+     "pitch": "F#5",
      "start_beat": 132.15,
+     "duration_beats": 3,
+     "velocity": 0.85,
+     "addons": {
+      "bowed.jitter": 1
+     }
+    },
+    {
+     "pitch": "A3",
+     "start_beat": 136.65,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D4",
-     "start_beat": 132.65,
+     "start_beat": 137.15,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#4",
-     "start_beat": 133.15,
+     "start_beat": 137.65,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A4",
-     "start_beat": 133.65,
+     "start_beat": 138.15,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D5",
-     "start_beat": 134.15,
+     "start_beat": 138.65,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#5",
-     "start_beat": 134.65,
+     "start_beat": 139.15,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A5",
-     "start_beat": 135.15,
+     "start_beat": 139.65,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D6",
-     "start_beat": 135.65,
+     "start_beat": 140.15,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#6",
-     "start_beat": 136.15,
+     "start_beat": 140.65,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A6",
-     "start_beat": 136.65,
+     "start_beat": 141.15,
      "duration_beats": 2,
      "velocity": 0.72
     }

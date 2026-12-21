@@ -1,4 +1,4 @@
-synth_brass: technique tour (1:54.2)
+synth_brass: technique tour (2:16.0)
 0:00.5  Phrase (normal)
 0:10.0  Legato (legato)
 0:19.5  Staccato
@@ -16,4 +16,8 @@ synth_brass: technique tour (1:54.2)
 1:24.7  Glide (portamento between notes)
 1:32.7  Pitch bend: scoop up into the note, then fall off
 1:38.7  Chords
-1:47.2  Range: lowest → highest (F#3–A5)
+1:47.2  Filter pluck (synth.filter: low cutoff, short decay)
+1:52.6  Detuned unison (synth.unison)
+1:59.1  FM brightness (synth.fm)
+2:04.5  Slow amp envelope (synth.adsr)
+2:09.0  Range: lowest → highest (F#3–A5)

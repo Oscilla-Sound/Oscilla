@@ -1,4 +1,4 @@
-violin: technique tour (2:20.2)
+violin: technique tour (2:24.7)
 0:00.5  Phrase (normal)
 0:10.0  Legato (legato)
 0:19.5  Staccato
@@ -21,4 +21,5 @@ violin: technique tour (2:20.2)
 1:53.2  Sul ponticello tremolo
 1:57.7  Harmonics (flageolet)
 2:02.7  Con sordino (mute.string)
-2:12.2  Range: lowest → highest (A3–A6)
+2:12.2  Rough, scratchy bow (bowed.jitter)
+2:16.7  Range: lowest → highest (A3–A6)

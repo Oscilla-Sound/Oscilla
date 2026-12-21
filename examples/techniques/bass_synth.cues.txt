@@ -1,4 +1,4 @@
-bass_synth: technique tour (1:45.2)
+bass_synth: technique tour (2:07.0)
 0:00.5  Phrase (normal)
 0:10.0  Legato (legato)
 0:19.5  Staccato
@@ -15,4 +15,8 @@ bass_synth: technique tour (1:45.2)
 1:19.4  Fast run (sixteenths at 120 bpm)
 1:24.7  Glide (portamento between notes)
 1:32.7  Pitch bend: scoop up into the note, then fall off
-1:38.7  Range: lowest → highest (F#1–F#3)
+1:38.7  Filter pluck (synth.filter: low cutoff, short decay)
+1:44.1  Detuned unison (synth.unison)
+1:50.6  FM brightness (synth.fm)
+1:56.0  Slow amp envelope (synth.adsr)
+2:00.5  Range: lowest → highest (F#1–F#3)

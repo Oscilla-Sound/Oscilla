@@ -419,15 +419,50 @@ export const flutter: AddOnDef<{ rate: number; depth: number; rough: number }> =
 // ---------------------------------------------------------------------------
 // mute slot (resonators in absolute Hz)
 // ---------------------------------------------------------------------------
+/**
+ * A mute is outside the vibrating system: it changes how the sound gets out (radiation through the gap around a brass
+ * mute and its cavity; a weight on a string instrument's bridge). Additive voices take the curve per partial (`db`);
+ * physical voices take it as a fixed filter on what they radiate (`transfer`). The curves are design values (estimate);
+ * the shapes follow the published descriptions of mutes (the ring between straight mute and bell acting as a high-pass,
+ * a resonance of the mute cavity, the harmon having the strongest effect and the cup the mildest of the three — D. M.
+ * Campbell, J. Gilbert & A. Myers, "Put a Sock in It! Mutes for Musical Horns", Acoustics Today, Summer 2021 — no
+ * numbers taken). Their small effect on the bore's resonances (tens of cents at most) is left out. The constant at the
+ * front of each curve is how much quieter the mute makes the instrument overall (design value, estimate).
+ */
+/**
+ * The curves are drawn for a trumpet (and a violin). Bigger instruments take bigger mutes, whose cavities and gaps sit
+ * lower: the curve's frequencies are scaled down (design values, estimate: roughly with the bell size, less than in
+ * proportion because a horn or trombone mute is not that much larger).
+ */
+const MUTE_FREQ_SCALE: Record<string, number> = { trombone: 0.65, french_horn: 0.6, cello: 0.7, contrabass: 0.55 };
 function mute(id: string, description: string, families: Family[], curve: (f: number) => number): AddOnDef<{ amount: number }> {
-  return { id, slot: "mute", description, families, defaults: { amount: 1 }, create: (_n, p) => ({ db: (_t, _k, fk) => p.amount * curve(fk) }) };
+  return {
+    id,
+    slot: "mute",
+    description,
+    families,
+    defaults: { amount: 1 },
+    create: (_n, p, _rng, m) => {
+      const k = 1 / (MUTE_FREQ_SCALE[m.name] ?? 1);
+      return { db: (_t, _k, fk) => p.amount * curve(fk * k), transfer: (f) => p.amount * curve(f * k) };
+    },
+  };
 }
 const LIP: Family[] = ["lip"];
-export const muteStraight = mute("mute.straight", "Straight mute: thin, bright, lows removed.", LIP, (f) => highpassDb(f, 700, 12) + peakDb(f, 1800, 6, 1.4) + rolloffDb(f, 6000, -9));
-export const muteHarmon = mute("mute.harmon", "Harmon (wah-wah) mute, stem in: hollow, buzzy, narrow peak.", LIP, (f) => highpassDb(f, 1000, 18) + peakDb(f, 1700, 10, 3) + peakDb(f, 3400, 4, 2) + rolloffDb(f, 5500, -15));
-export const muteCup = mute("mute.cup", "Cup mute: soft and covered, highs removed.", LIP, (f) => highpassDb(f, 300, 6) + peakDb(f, 900, 3, 1.2) + rolloffDb(f, 1500, -12));
-export const muteHorn = mute("mute.horn", "Stopped (hand) horn: brassy, nasal, metallic.", LIP, (f) => highpassDb(f, 600, 12) + peakDb(f, 2800, 9, 2.5) + rolloffDb(f, 7000, -9));
-export const muteString = mute("mute.string", "Con sordino: veiled, darker strings.", ["bowed", "plucked"], (f) => rolloffDb(f, 1000, -6) + peakDb(f, 2500, -4, 1));
+export const muteStraight = mute("mute.straight", "Straight mute: thin, bright, lows removed.", LIP, (f) => -6 + highpassDb(f, 700, 12) + peakDb(f, 1800, 6, 1.4) + rolloffDb(f, 6000, -9));
+export const muteHarmon = mute("mute.harmon", "Harmon (wah-wah) mute, stem in: hollow, buzzy, narrow peak.", LIP, (f) => -6 + highpassDb(f, 1000, 18) + peakDb(f, 1700, 10, 3) + peakDb(f, 3400, 4, 2) + rolloffDb(f, 5500, -15));
+export const muteCup = mute("mute.cup", "Cup mute: soft and covered, highs removed.", LIP, (f) => -8 + highpassDb(f, 200, 6) + peakDb(f, 900, 3, 1.2) + rolloffDb(f, 1500, -12));
+/** hand-stopping is structure in the physical brass voice (physical/brass.ts, STOPPED_CLOSE): a physical setting */
+export const muteHorn: AddOnDef<Record<string, never>> = {
+  id: "mute.horn",
+  slot: "mute",
+  description: "Stopped (hand) horn: the hand closes the bell throat; brassy, nasal, quiet. Any weight above 0 stops the bell. Physical brass only.",
+  families: LIP,
+  physical: true,
+  defaults: {},
+  create: () => ({}),
+};
+export const muteString = mute("mute.string", "Con sordino: veiled, darker strings.", ["bowed", "plucked"], (f) => -3 + rolloffDb(f, 1000, -6) + peakDb(f, 2500, -4, 1));
 
 // ---------------------------------------------------------------------------
 // timbre slot: bowing position / harmonics

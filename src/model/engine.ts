@@ -13,6 +13,7 @@
  * interpolated. Culling: partials above the ceiling or 60 dB below the
  * strongest are skipped, with fades at both borders.
  */
+import { FFT } from "../engine/convolver.js";
 import { mulberry32, type Rng } from "../engine/oscillators.js";
 import type { NoteContext, Rendered } from "../engine/types.js";
 import { velAmp } from "../engine/voices/common.js";
@@ -270,13 +271,33 @@ function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): F
   if (ctx.segments) n.segs = ctx.segments;
   // physical settings go to the model as plain weights (no time function); other models play as normal
   const phys = addons.filter((a) => a.def.physical);
+  // physical settings the model actually looks up (a Proxy records each read)
+  const read = new Set<string>();
+  let readAll = false;
   if (phys.length) {
-    n.addons = {};
-    for (const a of phys) n.addons[a.def.id] = a.weight;
+    const plain: Record<string, number> = {};
+    for (const a of phys) plain[a.def.id] = a.weight;
+    n.addons = ctx.onIgnoredAddOn
+      ? new Proxy(plain, {
+          get: (o, k) => (typeof k === "string" && read.add(k), Reflect.get(o, k)),
+          has: (o, k) => (typeof k === "string" && read.add(k), Reflect.has(o, k)),
+          ownKeys: (o) => ((readAll = true), Reflect.ownKeys(o)),
+        })
+      : plain;
     addons = addons.filter((a) => !a.def.physical);
   }
-  const runs: { run: AddOnRun; w: number; slot: string }[] = addons.map((a) => ({ run: a.def.create(n, a.params, mulberry32(Math.floor(rng() * 4294967296)), m), w: a.weight, slot: a.def.slot }));
-  if (m.physical) return renderPhysical(ctx, m, n, runs, rng);
+  const runs: { run: AddOnRun; w: number; slot: string; id: string }[] = addons.map((a) => ({ run: a.def.create(n, a.params, mulberry32(Math.floor(rng() * 4294967296)), m), w: a.weight, slot: a.def.slot, id: a.def.id }));
+  if (m.physical) {
+    const out = renderPhysical(ctx, m, n, runs, rng);
+    if (ctx.onIgnoredAddOn) {
+      // a physical voice takes only pitch (cents), gain and transfer from ordinary add-ons; spectrum, noise and
+      // physical settings it never read do nothing. Report only what the score asked for.
+      const asked = new Set(Object.keys(ctx.addons ?? {}).filter((id) => (ctx.addons![id] ?? 0) > 0));
+      for (const r of runs) if (asked.has(r.id) && !r.run.cents && !r.run.gain && !r.run.transfer) ctx.onIgnoredAddOn(r.id);
+      if (!readAll) for (const a of phys) if (asked.has(a.def.id) && !read.has(a.def.id)) ctx.onIgnoredAddOn(a.def.id);
+    }
+    return out;
+  }
   // a damping release (gain after key-up) ends the note: other add-ons' long ring tails don't count then
   const rel = runs.find((r) => r.slot === "release" && r.run.gain && r.run.tail !== undefined);
   const tail = rel ? Math.max(0.02, rel.run.tail!) : Math.max(0.02, ...runs.map((r) => r.run.tail ?? 0));
@@ -508,6 +529,30 @@ function physLevel(m: ModelSpec, midi: number, sr: number): number {
   return g;
 }
 
+/**
+ * A fixed filter, given as dB at each frequency, on a whole note (zero phase, by FFT). For what lies in the sound's path
+ * outside a physical voice (AddOnRun.transfer: a mute). The curves are smooth, so the filter's response is short; the
+ * buffer is padded on both sides so nothing wraps around.
+ */
+function applyTransfer(x: Float32Array, sr: number, dbAt: (f: number) => number): Float32Array {
+  const pad = 4096;
+  let N = 1;
+  while (N < x.length + 2 * pad) N <<= 1;
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < x.length; i++) re[pad + i] = x[i];
+  const fft = new FFT(N);
+  fft.run(re, im, false);
+  for (let k = 0; k <= N / 2; k++) {
+    const g = Math.pow(10, dbAt(Math.max(1, (k * sr) / N)) / 20);
+    re[k] *= g; im[k] *= g;
+    if (k > 0 && k < N / 2) { re[N - k] *= g; im[N - k] *= g; }
+  }
+  fft.run(re, im, true);
+  const out = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) out[i] = re[pad + i];
+  return out;
+}
+
 function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run: AddOnRun; w: number }[], rng: Rng): Float32Array {
   const sr = ctx.sampleRate;
   const pitchAt = ctx.pitchAt;
@@ -531,7 +576,9 @@ function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run
     rng,
     slurred: n.articulation === "legato" && (ctx.attackScale ?? 1) <= 0.3,
   };
-  const out = m.physical!(n, io);
+  let out = m.physical!(n, io);
+  const withTransfer = runs.filter((r) => r.run.transfer);
+  if (withTransfer.length) out = applyTransfer(out, sr, (f) => withTransfer.reduce((s, r) => s + r.w * r.run.transfer!(f), 0));
   const k = physLevel(m, ctx.midi, sr) * velAmp(0.7) * 0.9;
   if (n.segs && n.segs.length > 1) {
     // a sung phrase: the level calibration follows the notes, moving over 60 ms in dB at each note change

@@ -275,7 +275,15 @@ export interface Geometry {
   fixedSamp: number;
 }
 
-export function geometry(c: BrassPhys, sr: number): Geometry {
+/**
+ * Hand-stopping (the add-on mute.horn): the hand closes the bell throat almost completely (closed area fraction
+ * STOPPED_CLOSE, over STOPPED_SPREAD × the instrument's hand extent). Structure, not a filter: the bore's resonances
+ * move and the tone turns brassy, nasal and quiet. Design values (estimate), chosen by rendering this model.
+ */
+export const STOPPED_CLOSE = 0.96;
+export const STOPPED_SPREAD = 0.6;
+
+export function geometry(c: BrassPhys, sr: number, stopped = false): Geometry {
   const dx = C / sr;
   const pre: number[] = [], post: number[] = [];
   const S0 = c.boreR * c.boreR;
@@ -299,9 +307,10 @@ export function geometry(c: BrassPhys, sr: number): Geometry {
   for (let k = 0; k < nB; k++) {
     const z = c.bellLen - (k + 0.5) * dx * (c.bellLen / (nB * dx));
     let r = c.bellR * Math.pow(z0 / (z0 + z), c.bellEps);
-    if (c.hand > 0) {
-      const u = (z - c.handPos) / c.handSpread;
-      const s = 1 - c.hand * Math.exp(-u * u);
+    const hand = stopped ? STOPPED_CLOSE : c.hand;
+    if (hand > 0) {
+      const u = (z - c.handPos) / (stopped ? c.handSpread * STOPPED_SPREAD : c.handSpread);
+      const s = 1 - hand * Math.exp(-u * u);
       r *= Math.sqrt(Math.max(0.02, s));
     }
     add(post, r);
@@ -413,8 +422,8 @@ export function mainSamples(c: BrassPhys, g: Geometry, sr: number, partial: numb
 }
 
 /** input impedance of the bore (cup volume included) re. the throat's characteristic impedance, for checks */
-export function boreImpedance(c: BrassPhys, partial: number, f: number, sr: number, N = 1 << 15): Float64Array {
-  const g = geometry(c, sr);
+export function boreImpedance(c: BrassPhys, partial: number, f: number, sr: number, N = 1 << 15, stopped = false): Float64Array {
+  const g = geometry(c, sr, stopped);
   const L = mainSamples(c, g, sr, partial, f);
   const b = new Bore({ ...c, shock: 0 }, g, sr, L + 8, L, f);
   const gC = 2 * (c.cupVol / RC2) * sr, G = b.Y0 + gC;
@@ -433,9 +442,55 @@ export function boreImpedance(c: BrassPhys, partial: number, f: number, sr: numb
   return pOut;
 }
 
+/** |X(f)| of a response by direct DTFT (half-Hann taper), at one frequency */
+function dtftMag(x: Float64Array, f: number, sr: number): number {
+  const w = (2 * Math.PI * f) / sr, N = x.length;
+  let re = 0, im = 0;
+  for (let i = 0; i < N; i++) {
+    const v = x[i] * (0.5 + 0.5 * Math.cos((Math.PI * i) / N));
+    re += v * Math.cos(w * i);
+    im -= v * Math.sin(w * i);
+  }
+  return Math.hypot(re, im);
+}
+
+/** the impedance peak nearest `f` within ±`span` (ratio), refined by golden-section search */
+function peakNear(x: Float64Array, f: number, span: number, sr: number): number {
+  const steps = 48;
+  let best = f, bestM = -1, prev = -1, rising = false;
+  const cands: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const fi = f * Math.pow(span, (2 * i) / steps - 1);
+    const m = dtftMag(x, fi, sr);
+    if (m > bestM) { bestM = m; best = fi; }
+    if (prev >= 0 && m < prev && rising) cands.push(f * Math.pow(span, (2 * (i - 1)) / steps - 1));
+    rising = prev < 0 || m > prev;
+    prev = m;
+  }
+  if (cands.length) best = cands.reduce((a, b) => (Math.abs(Math.log(b / f)) < Math.abs(Math.log(a / f)) ? b : a));
+  let lo = best / Math.pow(span, 2 / steps), hi = best * Math.pow(span, 2 / steps);
+  for (let k = 0; k < 20; k++) {
+    const m1 = lo + (hi - lo) * 0.382, m2 = lo + (hi - lo) * 0.618;
+    if (dtftMag(x, m1, sr) > dtftMag(x, m2, sr)) hi = m2; else lo = m1;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * How far hand-stopping moves the bore resonance the note plays on (ratio, stopped / open). The player fingers and
+ * lips the stopped note into tune; the voice does the same by changing the main tube length by this ratio.
+ * Found from the bore's own input impedance (not a table).
+ */
+export function stoppedShift(c: BrassPhys, partial: number, f: number, sr: number): number {
+  const N = 1 << 13;
+  const fo = peakNear(boreImpedance(c, partial, f, sr, N), f, 1.15, sr);
+  const fm = peakNear(boreImpedance(c, partial, f, sr, N, true), fo, 1.18, sr);
+  return Math.max(0.8, Math.min(1.25, fm / fo));
+}
+
 export function brassVoice(c: BrassPhys, pick: PartialPicker, tune?: Tuning, thr?: Threshold): PhysicalVoice {
-  let geoSr = 0;
-  let geo: Geometry | null = null;
+  const geos = new Map<string, Geometry>();
+  const shifts = new Map<string, number>();
   return (n: NoteInfo, io: PhysIO): Float32Array => {
     // flow turbulence follows how hard the player blows: smooth when soft, rough only when loud
     // (the tongue's release is turbulent whatever the dynamic: full turbulence at the start, settling in ~40 ms;
@@ -446,13 +501,23 @@ export function brassVoice(c: BrassPhys, pick: PartialPicker, tune?: Tuning, thr
     let turbE = 1;
     const sr = io.sr;
     const dt = 1 / sr;
-    if (!geo || geoSr !== sr) { geo = geometry(c, sr); geoSr = sr; }
-    const g = geo;
+    const stopped = (n.addons?.["mute.horn"] ?? 0) > 0;
+    const gKey = `${sr}:${stopped}`;
+    let g = geos.get(gKey);
+    if (!g) { g = geometry(c, sr, stopped); geos.set(gKey, g); }
     const art = n.articulation;
     const partial = pick(n.midi);
     const len = Math.max(64, Math.ceil((n.dur + c.release + 0.2) * sr));
     const out = new Float32Array(len);
-    const mainLen = (f: number, h: number) => mainSamples(c, g, sr, partial, f * Math.pow(2, tuneCents(n.midi, h, tune) / 1200));
+    // stopped: the tube is retuned so the moved resonance lands where the open one was
+    let shift = 1;
+    if (stopped) {
+      const sKey = `${sr}:${partial}:${n.midi}`;
+      let v = shifts.get(sKey);
+      if (v === undefined) { v = stoppedShift(c, partial, n.f0, sr); shifts.set(sKey, v); }
+      shift = v;
+    }
+    const mainLen = (f: number, h: number) => mainSamples(c, g, sr, partial, (f / shift) * Math.pow(2, tuneCents(n.midi, h, tune) / 1200));
     const bore = new Bore(c, g, sr, mainLen(Math.max(20, n.f0 / 1.6), 0) + 32, mainLen(n.f0, n.h), n.f0);
 
     // ---- mouthpiece cup (compliance at the lip node) ----

@@ -89,6 +89,11 @@ export interface AddOnRun {
   noiseFollowsAmp?: boolean;
   /** stage 6: linear gain 0..∞ */
   gain?(t: number): number;
+  /**
+   * physical voices only: a fixed change, in dB at f Hz, to what the instrument radiates — something put in the sound's
+   * path outside the vibrating system (a mute in front of the bell, a mute on the bridge). Applied to the voice's output.
+   */
+  transfer?(f: number): number;
 }
 
 export interface AddOnDef<P extends object = Record<string, number>> {
