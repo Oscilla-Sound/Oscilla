@@ -4,8 +4,7 @@
  *
  *   oscilla render <score.json> [-o out.wav]
  *   oscilla midi <score.json> [-o out.mid]
- *   oscilla midi <score.json> [-o out.mid]      Export a Score JSON as a Standard MIDI File
-  oscilla sfx <preset> [-o out.wav] [--seed N] [--volume 0.85]
+ *   oscilla sfx <preset> [-o out.wav] [--seed N] [--volume 0.85]
  *   oscilla demo [out_dir]
  *   oscilla list
  */
@@ -27,6 +26,7 @@ const HELP = `oscilla — pure-math headless synthesizer
 Usage:
   oscilla render <score.json> [-o out.wav] [--style chip|retro|model]
                                                  Render a Score JSON to .wav (--style forces one style)
+  oscilla midi <score.json> [-o out.mid]         Export a Score JSON as a Standard MIDI File
   oscilla sfx <preset> [-o out.wav] [--seed N] [--volume V]
                                                  Presets: ${SFX_PRESETS.join(", ")}
   oscilla demo [out_dir]                       Render bundled examples + every SFX

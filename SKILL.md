@@ -145,7 +145,7 @@ Every instrument has three sound styles. The same score can be rendered in any o
 | `trumpet` | fanfare / climax | F#3–D6 (best C4–C6) | Bright and cutting. Save it for the climax. |
 | `trombone` | low brass chords | E2–F5 (best G2–D4) | Use `marcato` chords for weight. |
 | `oboe` | pastoral solo | Bb3–G6 (best D4–D6) | Nasal and singing, with vibrato |
-| `clarinet` | mellow melody / inner voice | D3–C7 (best D3–F#6) | Hollow, no vibrato |
+| `clarinet` | mellow melody / inner voice | D3–A#6 (best D3–F#6) | Hollow, no vibrato |
 | `timpani` | percussion | D2–C4 (tune to tonic and dominant) | Hits on downbeats. `tremolo` plus a `dynamics` crescendo gives the classic roll. |
 | `choir` | pad | C3–C6 (best D3–A5) | "Aah". Use for epic or sacred moments in long chords. |
 

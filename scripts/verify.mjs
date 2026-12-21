@@ -420,7 +420,9 @@ console.log("\ninstrument × style");
       const s = r.stats;
       // drum_kit plays all 17 pieces at full velocity within 4 beats, and the measured toms and kick
       // ring for 1–2 s, so their tails pile up; allow it more limiting (still well under the 6 dB project limit)
-      const maxLim = key === "drum_kit" ? 3 : 1;
+      // the guitars at velocity 1 drive the upper strings into the frets (fret buzz, by design at the default setup), and
+      // the collision's bright attack adds peak; allow the same 3 dB
+      const maxLim = key === "drum_kit" || key.endsWith("guitar") ? 3 : 1;
       if (s.clipped_samples > 0 || s.limiter_max_reduction_db > maxLim || s.peak_dbfs < -40 || r.warnings.length)
         problems.push(`${st} ff in mix: peak ${s.peak_dbfs} dBFS, limiter ${s.limiter_max_reduction_db} dB, clipped ${s.clipped_samples}${r.warnings.length ? ", " + r.warnings[0] : ""}`);
     }

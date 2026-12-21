@@ -186,6 +186,11 @@ export interface ModelSpec {
    * unit rms = the common loudness reference. For sets of pieces that keep a balance between them (drum kit).
    */
   ownLevel?: boolean;
+  /**
+   * seconds skipped at the start of the level-calibration note (default 0): for a voice whose tone takes a while to
+   * build (the horn's low notes), so the slow onset does not count as a quiet note and get turned up
+   */
+  levelSkip?: number;
   /** instrument-specific technique overrides (merged over the global table) */
   techniques?: Partial<Record<Articulation, TechniqueSpec>>;
   /** level does not follow velocity (organ: regulated wind) */

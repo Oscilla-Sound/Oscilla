@@ -169,6 +169,9 @@ function make(name: "trumpet" | "french_horn" | "trombone", params: BrassParams)
       phase: { rule: "random", align: () => 0 },
       physical: brassVoice(p, BRASS_FINGERING[name], BRASS_TUNE[name], BRASS_THR[name]),
       addons,
+      // the horn's low notes take ~0.3 s to build (measured at F2: −34 dB in the first 0.1 s, −13 dB steady), so the
+      // calibration skips the onset; the faster trumpet and trombone keep the default
+      ...(name === "french_horn" ? { levelSkip: 0.3 } : {}),
       techniques: {
         // the voice plays these itself (breath pulses, rolled tongue, tongue push)
         tremolo: { remove: ["tremolo"] },

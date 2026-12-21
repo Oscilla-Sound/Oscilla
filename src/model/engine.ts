@@ -517,11 +517,12 @@ function physLevel(m: ModelSpec, midi: number, sr: number): number {
   let g = mp.get(b);
   if (g === undefined) {
     const f0 = 440 * Math.pow(2, (b - 69) / 12);
-    const n: NoteInfo = { midi: b, f0, dur: 0.6, vel: 0.7, h: (0.7 - 0.25) / 0.65, sr, articulation: "normal", attackScale: 1 };
+    const skip = m.levelSkip ?? 0;
+    const n: NoteInfo = { midi: b, f0, dur: 0.6 + skip, vel: 0.7, h: (0.7 - 0.25) / 0.65, sr, articulation: "normal", attackScale: 1 };
     const x = m.physical!(n, { sr, f0At: () => f0, gainAt: () => 1, rng: mulberry32(1), slurred: false });
-    const N = Math.min(x.length, Math.round(0.6 * sr));
+    const i0 = Math.round(skip * sr), N = Math.max(0, Math.min(x.length, i0 + Math.round(0.6 * sr)) - i0);
     let a = 0;
-    for (let i = 0; i < N; i++) a += x[i] * x[i];
+    for (let i = i0; i < i0 + N; i++) a += x[i] * x[i];
     const rms = Math.sqrt(a / Math.max(1, N));
     g = rms > 1e-9 ? REF_RMS / rms : 1;
     mp.set(b, g);

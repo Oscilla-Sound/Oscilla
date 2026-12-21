@@ -230,6 +230,9 @@ export const TUNE: Tuning = {
   m: [-236.3, -249.3, -263.8, 38.9, 40.6, 41.7, 40.9, 39.9, 39.5, 38.6, 37.3, 34.1, 33.4, 31.4, 27.1, 26.9, 24.4, 20.9, 21.9, 20.4, 20.7, 23.8, 34.7, 39.7, 42, 40.3, 39.3, 39.3, 37.3, 34.5, 31.2, 29.3, 25.3, 21.3, 17.8, 14, 6, 73.4, 138.9, 211.5, 225, 241.1, 260.8, 298.1, 315.1, 380.9, 446, 730.8, 633.3],
   f: [-233.2, -245.8, -260, 41.1, 43.6, 44.5, 44.1, 43.2, 42.6, 41.9, 40.9, 38.1, 36.9, 35.3, 31.5, 30.9, 29.6, 25.8, 27.4, 26.9, 26.5, 29.8, 38.1, 42.5, 45.1, 43.9, 42.6, 42.5, 41.1, 38.6, 35.6, 33.4, 30.1, 26.3, 22.9, 19.4, 11.7, 92, 171, 251.5, 263.3, 286.5, 308.4, 348.9, 371, 473.4, 374.1, 280.3, 151.7],
 };
+/** dynamic (h) ceiling of the reed state in the top altissimo register (see the voice) */
+export const TOP_H = 0.7;
+
 export function tuneCents(midi: number, h: number, tb: Tuning = TUNE): number {
   const at = (row: number[]) => {
     if (!row.length) return 0;
@@ -388,7 +391,12 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
     // vocal tract resonance in series upstream of the reed (bandpass impedance, peak = vtAmt at the note)
     const vtAmt = n.midi >= c.vtFrom ? c.vt * Math.min(1, (n.midi - c.vtFrom + 1) / 3) : 0;
     // the player tunes the tract (and picks the altissimo fingering) with the note: the tuning correction applies to both
-    const vtr = new Bp(sr, n.f0 * Math.pow(2, tuneCents(n.midi, n.h, tune) / 1200), c.vtQ);
+    // top altissimo (7th resonance): above mf the reed is pushed shut and the note falls apart (measured: A6 and
+    // up lost their pitch at h = 1, then sounded with a burst on the release as the breath fell back through the
+    // working range). Players hold the embouchure there, so the reed state stops at TOP_H (design value).
+    const hMax = reg >= 7 ? TOP_H : 1;
+    const hOf = (h: number) => Math.min(hMax, h);
+    const vtr = new Bp(sr, n.f0 * Math.pow(2, tuneCents(n.midi, hOf(n.h), tune) / 1200), c.vtQ);
     let uPrev = 0;
     const nzp = Math.exp((-2 * Math.PI * 3000) / sr);
     let nz = 0;
@@ -413,7 +421,7 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
       if (blk !== ctlT) {
         ctlT = blk;
         const ta = (blk * step) / sr, tb = ((blk + 1) * step) / sr;
-        const ha = n.hAt ? n.hAt(ta) : n.h, hb = n.hAt ? n.hAt(tb) : n.h;
+        const ha = hOf(n.hAt ? n.hAt(ta) : n.h), hb = hOf(n.hAt ? n.hAt(tb) : n.h);
         g0 = gammaOf(ha) * io.gainAt(ta);
         g1 = gammaOf(hb) * io.gainAt(tb);
         z0 = zetaOf(ha);

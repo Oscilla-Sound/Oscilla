@@ -97,7 +97,7 @@ Because of decision 4, the reference proposal's "formula + parameters" approach 
 | Family (per section 3) | Instruments | Range |
 |---|---|---|
 | Air jet | flute, organ | C4–C7 / C2–C6 |
-| Single reed | clarinet | D3–C7 |
+| Single reed | clarinet | D3–A#6 |
 | Double reed | oboe | B♭3–G6 |
 | Lip (brass) | trumpet, french_horn, trombone | F#3–D6 / F2–F5 / E2–F5 |
 | Bowed | violin, cello, contrabass, string_section | G3–A6 / C2–E5 / E1–G3 / C3–A6 |

@@ -29,7 +29,7 @@ export default {
   name: "clarinet",
   description: "Clarinet: hollow, woody (odd harmonics in the low register), no vibrato. model: a physical single reed driving a cylindrical bore. Mellow melodies and inner harmony.",
   role: ["melody", "harmony"],
-  range: ["D3", "C7"],
+  range: ["D3", "A#6"],
   slideCents: 0, // no continuous slides: a glide is a slur, a bend moves in semitones (user, 2026-12-19)
   gain: 0.21,
   family: "orchestral",

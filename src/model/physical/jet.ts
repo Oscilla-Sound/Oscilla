@@ -234,6 +234,9 @@ function hole(kh: number, wr: number, sr: number): { alpha: number; beta: number
   return { alpha: (1 - e) / (1 + e), beta: kh / 2 / (1 + e) };
 }
 
+/** least dynamic (h) the flute plays at the top of the 3rd register (C7); 0 at its start */
+export const TOP_H_FLOOR = 0.15;
+
 export function fluteVoice(c: JetPhys, tune?: JetTuning): PhysicalVoice {
   return (n: NoteInfo, io: PhysIO): Float32Array => {
     // flow turbulence follows how hard the player blows: smooth when soft, rough only when loud
@@ -342,6 +345,10 @@ export function fluteVoice(c: JetPhys, tune?: JetTuning): PhysicalVoice {
     const jrOf = (h: number) => (jrP + (jrF - jrP) * clamp01(h)) * (reg >= 4 ? c.jr4 : reg === 2 ? c.jr2 : 1);
     const slitOf = (h: number) => c.slitP + (c.slitF - c.slitP) * clamp01(h);
     const xTop = clamp01((n.midi - c.reg3) / Math.max(1, LOWEST + 36 - c.reg3));
+    // the top of the 3rd register will not speak pianissimo (measured: C7 silent at h = 0 and dropping out under the
+    // tremolo's breath pulses at h ≈ 0.08); the player blows at least this hard there, rising across the register
+    // (design value: the smallest floor that made C7 speak at every dynamic)
+    const hFloor = TOP_H_FLOOR * xTop;
     const ampOf = (h: number) => (c.ampP + (c.ampF - c.ampP) * clamp01(h) * (soft ? 0.5 : 1)) * (1 + c.ampReg * (reg - 1)) * (1 + (c.ampHi - 1) * xTop) * (reg >= 4 ? c.amp4 : 1);
     const fNote = n.f0;
     // jet delay buffer (window velocity history)
@@ -357,7 +364,7 @@ export function fluteVoice(c: JetPhys, tune?: JetTuning): PhysicalVoice {
       if (blk !== ctlT) {
         ctlT = blk;
         const ta = (blk * step) / sr, tb = ((blk + 1) * step) / sr;
-        const ha = n.hAt ? n.hAt(ta) : n.h, hb = n.hAt ? n.hAt(tb) : n.h;
+        const ha = Math.max(hFloor, n.hAt ? n.hAt(ta) : n.h), hb = Math.max(hFloor, n.hAt ? n.hAt(tb) : n.h);
         const ua = uOf(ha), ub = uOf(hb);
         U0 = ua; U1 = ub;
         P0 = 0.5 * RHO * ua * ua * io.gainAt(ta);
