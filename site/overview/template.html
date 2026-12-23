@@ -172,7 +172,7 @@
   }
   .grid-4 {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
   }
   @media (max-width: 960px) {
@@ -302,7 +302,7 @@
   <section class="grid-4">
     <div class="ds-card">
       <h3 class="feat-title">32 pure-math instruments</h3>
-      <p class="feat-body">No soundfonts or audio samples. Orchestra, piano, guitars, retro synths, drums, solo vocal vowels, and 4 Korean traditional instruments.</p>
+      <p class="feat-body">No soundfonts or audio samples. Orchestra, piano, guitars, retro synths, drums, 4 Korean traditional instruments, and a singing voice (beta) with 24 singers.</p>
     </div>
     <div class="ds-card">
       <h3 class="feat-title">Deterministic offline rendering</h3>
@@ -314,7 +314,15 @@
     </div>
     <div class="ds-card">
       <h3 class="feat-title">Agent self-check feedback</h3>
-      <p class="feat-body">Since LLMs cannot hear audio, every render reports peak/RMS loudness, clipped samples, limiter reduction, and actionable warnings.</p>
+      <p class="feat-body">LLMs cannot hear audio, so <code>check_score</code> looks at density and clashes before rendering, and every render measures loudness, balance, masking and pitch.</p>
+    </div>
+    <div class="ds-card">
+      <h3 class="feat-title">Playing guides</h3>
+      <p class="feat-body">32 instrument guides and 21 guides for scenes, moods and genres teach agents phrasing, density and form, each with a short example score.</p>
+    </div>
+    <div class="ds-card">
+      <h3 class="feat-title">Groove &amp; movement</h3>
+      <p class="feat-body">Swing, sidechain ducking and filter sweeps for hip-hop and EDM, plus white-key glissandi and slurred or tongued winds.</p>
     </div>
   </section>
 
@@ -349,6 +357,8 @@ claude mcp add oscilla -- node $(pwd)/dist/mcp.js</pre>
         </div>
         <pre class="ds-code" id="cliCode">oscilla render examples/cozy_village.json -o out.wav --style model
 oscilla midi examples/frost_palace_waltz.json -o out.mid
+oscilla guide violin --mood battle
+oscilla check examples/epic_overture.json
 oscilla sfx coin -o coin.wav --seed 42</pre>
       </div>
     </div>

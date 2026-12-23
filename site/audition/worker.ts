@@ -30,10 +30,12 @@ self.onmessage = (e: MessageEvent) => {
         articulation?: string;
         vibrato?: string;
         addons?: Record<string, number>;
-        vowel?: string;
+        syllable?: string;
       }>;
       trackAddons?: Record<string, number>;
-      vowel?: string;
+      syllable?: string;
+      /** singer of the voice instrument */
+      voice?: string;
     }>;
   };
 
@@ -47,7 +49,8 @@ self.onmessage = (e: MessageEvent) => {
         notes: item.notes,
       };
       if (item.trackAddons && Object.keys(item.trackAddons).length > 0) track.addons = item.trackAddons;
-      if (item.vowel) track.vowel = item.vowel;
+      if (item.syllable) track.syllable = item.syllable;
+      if (item.voice) track.voice = item.voice;
 
       const parsed = ScoreSchema.safeParse({
         bpm: 60,

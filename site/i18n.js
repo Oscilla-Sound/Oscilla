@@ -15,7 +15,7 @@
     "Acoustic guitar": "어쿠스틱 기타", "Electric Guitar": "일렉트릭 기타", "Electric guitar": "일렉트릭 기타",
     "Bass Guitar": "베이스 기타", "Bass guitar": "베이스 기타", "Gayageum": "가야금", "Geomungo": "거문고",
     "Taepyeongso": "태평소", "Janggu": "장구", "Timpani": "팀파니", "Drum Kit": "드럼 킷", "Drum kit": "드럼 킷",
-    "Xylophone": "실로폰", "Bell": "벨", "Choir": "합창", "Female Voice": "여성 보컬", "Female voice": "여성 보컬",
+    "Xylophone": "실로폰", "Bell": "벨", "Choir": "합창", "Voice": "목소리", "Female Voice": "여성 보컬", "Female voice": "여성 보컬",
     "8-bit Lead": "8비트 리드", "8-bit lead": "8비트 리드", "Synth Brass": "신스 브라스", "Synth brass": "신스 브라스",
     "Bass Synth": "신스 베이스", "Synth bass": "신스 베이스", "String Pad": "스트링 패드", "String pad": "스트링 패드",
   };
@@ -25,7 +25,7 @@
     trombone: "트롬본", piano: "피아노", fm_ep: "FM 전자 피아노", organ: "오르간", acoustic_guitar: "어쿠스틱 기타",
     electric_guitar: "일렉트릭 기타", bass_guitar: "베이스 기타", gayageum: "가야금", geomungo: "거문고",
     taepyeongso: "태평소", janggu: "장구", timpani: "팀파니", drum_kit: "드럼 킷", xylophone: "실로폰", bell: "벨",
-    choir: "합창", female_voice: "여성 보컬", pad_strings: "스트링 패드", lead_8bit: "8비트 리드",
+    choir: "합창", voice: "목소리", pad_strings: "스트링 패드", lead_8bit: "8비트 리드",
     synth_brass: "신스 브라스", bass_synth: "신스 베이스",
   };
   const FAMILIES = { Strings: "현악기", Plucked: "발현악기", Keys: "건반", Winds: "목관", Brass: "금관", Percussion: "타악기", Synths: "신스", Voices: "목소리" };
@@ -55,8 +55,8 @@
     "Stopped.": "정지됨.",
     "Render time": "렌더 시간", "Peak dBFS": "피크 dBFS", "RMS dBFS": "RMS dBFS", "Clipped": "클리핑",
     "32 pure-math instruments": "순수 수학으로 만든 악기 32종",
-    "No soundfonts or audio samples. Orchestra, piano, guitars, retro synths, drums, solo vocal vowels, and 4 Korean traditional instruments.":
-      "사운드폰트·오디오 샘플 미사용. 오케스트라, 피아노, 기타, 레트로 신스, 드럼, 모음 솔로 보컬, 국악기 4종 포함.",
+    "No soundfonts or audio samples. Orchestra, piano, guitars, retro synths, drums, 4 Korean traditional instruments, and a singing voice (beta) with 24 singers.":
+      "사운드폰트·오디오 샘플 미사용. 오케스트라, 피아노, 기타, 레트로 신스, 드럼, 국악기 4종, 가수 24명의 노래 목소리(베타) 포함.",
     "Deterministic offline rendering": "결정론적 오프라인 렌더링",
     "The same JSON score always yields the exact same waveform sample-for-sample, making iterative editing reliable for both humans and LLMs.":
       "동일 JSON 악보는 샘플 단위까지 동일한 파형 생성. 사람과 LLM 모두 반복 수정 시 결과 재현 보장.",
@@ -65,8 +65,15 @@
     "to fold reverb and release tails cleanly back onto beat zero for game engines, plus seedable retro SFX presets.":
       "설정 시 리버브·잔향 꼬리를 0박으로 되감아 게임 엔진에서 끊김 없는 반복 재생. 시드 기반 레트로 효과음 프리셋 제공.",
     "Agent self-check feedback": "에이전트 자체 점검 피드백",
-    "Since LLMs cannot hear audio, every render reports peak/RMS loudness, clipped samples, limiter reduction, and actionable warnings.":
-      "LLM의 청취 불가를 보완하기 위해 렌더마다 피크/RMS 음량, 클리핑 샘플, 리미터 감쇠량, 조치 가능한 경고를 보고.",
+    "LLMs cannot hear audio, so": "LLM은 소리를 듣지 못하므로, 렌더 전에는",
+    "looks at density and clashes before rendering, and every render measures loudness, balance, masking and pitch.":
+      "로 밀도와 음 충돌을 살피고, 렌더할 때마다 음량, 균형, 묻히는 트랙, 음정을 측정.",
+    "Playing guides": "연주 가이드",
+    "32 instrument guides and 21 guides for scenes, moods and genres teach agents phrasing, density and form, each with a short example score.":
+      "악기 가이드 32개와 장면·분위기·장르 가이드 21개로 프레이즈, 밀도, 구성을 안내. 가이드마다 짧은 예시 악보 포함.",
+    "Groove & movement": "그루브 & 움직임",
+    "Swing, sidechain ducking and filter sweeps for hip-hop and EDM, plus white-key glissandi and slurred or tongued winds.":
+      "힙합과 EDM을 위한 스윙, 사이드체인 덕킹, 필터 스윕. 흰건반 글리산도, 관악기 슬러와 텅잉도 지원.",
     "Instrument gallery": "악기 갤러리", "Instrument lab ↗": "악기 실험실 ↗", "All 32": "전체 32",
     "02 AI COMPOSITION": "02 AI 작곡", "Quickstart for MCP & CLI": "MCP & CLI 빠른 시작",
     "Only two runtime dependencies:": "런타임 의존성 2개:", "and": "·", ", and": ",",
@@ -84,7 +91,9 @@
     "Velocity": "세기(Velocity)", "Note Length": "음 길이", "Short (0.35 s)": "짧게 (0.35초)", "Normal (1.0 s)": "보통 (1.0초)",
     "Long (2.5 s)": "길게 (2.5초)", "Sustained (4.0 s)": "지속 (4.0초)", "Articulation": "주법(Articulation)",
     "Vibrato": "비브라토", "Default": "기본", "None": "없음", "Subtle": "약하게", "Normal": "보통", "Expressive": "풍부하게",
-    "Vocal Vowel": "보컬 모음", "a (father)": "a (아)", "e (bed)": "e (에)", "i (see)": "i (이)", "o (go)": "o (오)", "u (who)": "u (우)", "m (hum)": "m (허밍)",
+    "Singer (beta)": "가수 (베타)", "Syllable": "글자", "Solo": "솔로", "Choir": "합창", "Pop": "팝", "Children & old voices": "어린이 & 노인",
+    "Type one syllable: Hangul, or Latin letters such as la, ha, byeol.": "한 글자를 입력하세요: 한글, 또는 la, ha, byeol 같은 로마자.",
+    "a (father)": "a (아)", "e (bed)": "e (에)", "i (see)": "i (이)", "o (go)": "o (오)", "u (who)": "u (우)", "m (hum)": "m (허밍)",
     "Model Add-ons": "모델 Add-on", "Reset": "초기화", "Sweep range": "음역 훑기", "Compare styles": "스타일 비교",
     "Press any key or quick action button to synthesize and play.": "건반 또는 빠른 실행 버튼 입력 시 합성 후 재생.",
     "Live Post-Processing FX": "실시간 후처리 이펙트", "Reset FX": "이펙트 초기화",
@@ -166,7 +175,7 @@
     xylophone: "FM 말렛 타악기: 나무 같은 비조화 타격, 즉각적인 어택, ~0.25초의 빠른 감쇠. 통통 튀는 오스티나토와 대선율.",
     bell: "FM 첼레스타/글로켄슈필 벨, 반짝이며 길게 남는 감쇠. 마법, 반짝임, 오르골 멜로디.",
     choir: "합창 \"아\": 모음 포먼트 필터를 거친 6성부, 스테레오. 웅장한 지속 화음, 성스럽거나 불길한 분위기.",
-    female_voice: "여성 솔로 보컬(소프라노/알토), 가사 없이 모음으로 가창. 음 또는 트랙별 모음 지정: \"vowel\": \"a\" | \"e\"(에) | \"i\" | \"o\"(오) | \"u\" | \"m\"(입 다문 허밍). model: 물리 모델(실제 성대처럼 열리는 성문, 폐가 만드는 공기 흐름과 숨소리, 벽이 부드러운 손실 있는 성도 관, 아래의 기관과 비강 분기; 녹음 없음). 약하게 = 숨소리 섞이고 어둡게, 크게 = 꽉 차게. 긴 음에는 약 0.45초 뒤부터 가벼운 비브라토 적용, 악구는 음 아래에서 살짝 올려 시작(\"vibrato\": \"none\" = 곧은 소리). 레가토 음(과 글라이드)은 한 호흡의 단일 악구로 처리: 음높이와 모음이 음에서 음으로 부드럽게 이어지는 하나의 목소리. accent/marcato = 더 단단한 시작. 자유로운 슬라이드 가능(glide_beats, pitch_bend). 고음에서는 턱을 벌려 모음이 \"a\" 쪽으로 이동. retro: 모음 포먼트를 거친 톱니파.",
+    voice: "솔로 가수 또는 작은 합창(베타). 음마다 한 음절씩: \"syllable\": \"별\", \"la\". 트랙 \"voice\"로 가수를 고릅니다(여성, 남성, 4인 합창, 팝, 어린이, 노인). model: 성대, 기관, 목, 입, 코의 물리 모델(녹음 사용 안 함). 이어진 음은 한 호흡으로 부릅니다. retro / chip: 모음만.",
     pad_strings: "따뜻한 스테레오 스트링 패드: 디튠된 톱니파/삼각파 3성부, 어택 0.4초, 릴리스 0.5초, 앙상블 코러스. 지속 화음.",
     lead_8bit: "칩튠 리드: 25% 펄스파, 빠른 피치 스쿱, 늦게 시작하는 비브라토, 또렷한 ADSR. 전형적인 NES/게임보이 멜로디.",
     synth_brass: "16비트 레트로 브라스: 어택에서 로우패스가 훑고 지나가는 '뿌왁' 소리의 두 톱니파. 영웅적인 스탭과 팡파르.",
@@ -211,6 +220,8 @@
   function tr(s) {
     if (Object.prototype.hasOwnProperty.call(KO, s)) return KO[s];
     if (Object.prototype.hasOwnProperty.call(NAMES, s)) return NAMES[s];
+    const singer = Object.values(window.OscillaStudio?.VOICE_PRESETS ?? {}).find((v) => v.label === s);
+    if (singer) return singer.ko;
     for (const [re, f] of RULES) {
       const m = re.exec(s);
       if (m) { const r = f(m); if (r != null) return r; }
@@ -219,7 +230,7 @@
   }
 
   const SKIP = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "KBD", "SAMP"]);
-  const ATTRS = ["placeholder", "title", "aria-label"];
+  const ATTRS = ["placeholder", "title", "aria-label", "label"];
   const origText = new WeakMap(); // text node → English it had before we touched it
   const origAttr = new WeakMap(); // element → { attr: English }
   let lang = "en";
@@ -278,7 +289,7 @@
     while (w.nextNode()) ns.push(w.currentNode);
     ns.forEach(doText);
     if (root.nodeType === 1) doAttrs(root);
-    root.querySelectorAll?.("[placeholder],[title],[aria-label]").forEach(doAttrs);
+    root.querySelectorAll?.("[placeholder],[title],[aria-label],optgroup[label]").forEach(doAttrs);
   }
   function translateAll() {
     busy = true;
@@ -293,7 +304,7 @@
     busy = true;
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) { const n = w.currentNode; const o = origText.get(n); if (o != null) { n.nodeValue = o; origText.delete(n); } }
-    document.querySelectorAll("[placeholder],[title],[aria-label]").forEach((el) => {
+    document.querySelectorAll("[placeholder],[title],[aria-label],optgroup[label]").forEach((el) => {
       const o = origAttr.get(el);
       if (o) { for (const a in o) el.setAttribute(a, o[a]); origAttr.delete(el); }
     });

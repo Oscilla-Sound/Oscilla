@@ -10,3 +10,5 @@ export { makeImpulseResponse } from "../../src/engine/convolver.js";
 export { MODELS } from "../../src/model/index.js";
 export { ADDONS } from "../../src/model/addons/index.js";
 export { VOWELS, VIBRATO_PRESETS } from "../../src/schema.js";
+export { VOICE_PRESETS } from "../../src/model/instruments/voice_phys.js";
+export { isSyllable } from "../../src/model/physical/syllable.js";

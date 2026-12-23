@@ -126,6 +126,11 @@
   .status-bar.err .status-dot {
     background: var(--ds-danger);
   }
+  .controls-voice {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
   .vowel-row {
     display: flex;
     flex-wrap: wrap;
@@ -434,7 +439,16 @@
       </div>
 
       <div id="vowelBox" style="margin-top:14px" hidden>
-        <span class="ds-field-row" style="font-size:12.5px;font-weight:700;color:var(--ds-sub);text-transform:uppercase;letter-spacing:0.02em">Vocal Vowel</span>
+        <div class="controls-voice">
+          <label class="ds-field">
+            Singer (beta)
+            <select class="ds-control" id="singer"></select>
+          </label>
+          <label class="ds-field">
+            Syllable
+            <input class="ds-control" id="syl" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="a" placeholder="la, 별, m">
+          </label>
+        </div>
         <div class="vowel-row" id="vowels"></div>
       </div>
 
@@ -561,7 +575,7 @@
     electric_guitar: "Electric guitar", bass_guitar: "Bass guitar", gayageum: "Gayageum",
     geomungo: "Geomungo", taepyeongso: "Taepyeongso", janggu: "Janggu", timpani: "Timpani",
     drum_kit: "Drum kit", xylophone: "Xylophone", bell: "Bell", choir: "Choir",
-    female_voice: "Female voice", pad_strings: "String pad", lead_8bit: "8-bit lead",
+    voice: "Voice", pad_strings: "String pad", lead_8bit: "8-bit lead",
     synth_brass: "Synth brass", bass_synth: "Synth bass",
   };
 
@@ -573,7 +587,7 @@
     ["Guitars", ["acoustic_guitar", "electric_guitar", "bass_guitar"]],
     ["Korean Traditional", ["gayageum", "geomungo", "taepyeongso", "janggu"]],
     ["Percussion", ["timpani", "drum_kit", "xylophone", "bell"]],
-    ["Choir & Voice", ["choir", "female_voice", "pad_strings"]],
+    ["Choir & Voice", ["choir", "voice", "pad_strings"]],
     ["Retro Synth", ["lead_8bit", "synth_brass", "bass_synth"]],
   ];
   {
@@ -605,7 +619,8 @@
   let inst = "violin";
   let style = "model";
   let pref = "model";
-  let vowel = "a";
+  let syllable = "a";
+  let singer = "clear_female";
   let addonState = {};
   let lastMidi = null;
   let octaveBase = 60;
@@ -885,7 +900,7 @@
   }
 
   function itemCacheKey(item) {
-    return JSON.stringify([item.instrument, item.style, item.notes, item.trackAddons || {}, item.vowel || ""]);
+    return JSON.stringify([item.instrument, item.style, item.notes, item.trackAddons || {}, item.syllable || "", item.voice || ""]);
   }
 
   function streamItems(items) {
@@ -920,8 +935,14 @@
     const n = { pitch: midi, start_beat: startBeat, duration_beats: durBeats, velocity: vel };
     if (art !== "normal") n.articulation = art;
     if (vib !== "default") n.vibrato = vib;
-    if (inst === "female_voice") n.vowel = vowel;
+    if (inst === "voice") n.syllable = syllable;
     return n;
+  }
+
+  /** the singer belongs to the physical model; retro and chip sing the syllable's vowel only */
+  function voiceOf(st) {
+    if (inst !== "voice") return {};
+    return { syllable, voice: st === "model" ? singer : undefined };
   }
 
   function activeAddons() {
@@ -950,12 +971,12 @@
       offsetSec: 0,
       notes: [buildNoteObj(m, 0, d)],
       trackAddons: activeAddons(),
-      vowel: inst === "female_voice" ? vowel : undefined,
+      ...voiceOf(style),
     }]);
   }
 
   function rangeOf(id) {
-    const r = S.INSTRUMENTS[id].range;
+    const r = id === "voice" ? S.VOICE_PRESETS[singer].range : S.INSTRUMENTS[id].range;
     return [S.parsePitch(r[0]), S.parsePitch(r[1])];
   }
 
@@ -982,7 +1003,7 @@
       offsetSec: i * gap,
       notes: [buildNoteObj(m, 0, d)],
       trackAddons: activeAddons(),
-      vowel: inst === "female_voice" ? vowel : undefined,
+      ...voiceOf(style),
     }));
     streamItems(items);
     ms.forEach((m, i) => later(() => flash(m), i * gap * 1000 + 35));
@@ -1001,7 +1022,7 @@
       offsetSec: i * gap,
       notes: [buildNoteObj(m, 0, d)],
       trackAddons: st === "model" ? activeAddons() : {},
-      vowel: inst === "female_voice" ? vowel : undefined,
+      ...voiceOf(st),
     }));
     streamItems(items);
     avail.forEach((_, i) => later(() => flash(m), i * gap * 1000 + 35));
@@ -1016,9 +1037,18 @@
     ).join("")}</div></div>`
   ).join("");
 
-  $("vowels").innerHTML = S.VOWELS.map((v) =>
-    `<button type="button" class="ds-chip" data-v="${v}" aria-pressed="${v === vowel}">${VOWEL_LABELS[v] || v}</button>`
+  const SYLLABLES = [...S.VOWELS, "la", "na", "ba", "ha", "별", "노"];
+  $("vowels").innerHTML = SYLLABLES.map((v) =>
+    `<button type="button" class="ds-chip" data-v="${v}" aria-pressed="${v === syllable}">${VOWEL_LABELS[v] || v}</button>`
   ).join("");
+  {
+    const groups = { solo: "Solo", choir: "Choir", pop: "Pop", character: "Children & old voices" };
+    $("singer").innerHTML = Object.entries(groups).map(([g, name]) =>
+      `<optgroup label="${name}">${Object.entries(S.VOICE_PRESETS).filter(([, v]) => v.group === g).map(([k, v]) =>
+        `<option value="${k}">${v.label}</option>`).join("")}</optgroup>`
+    ).join("");
+    $("singer").value = singer;
+  }
 
   function drawKeys() {
     let wi = 0, html = "";
@@ -1108,7 +1138,7 @@
     $("iid").textContent = id;
     $("desc").textContent = S.INSTRUMENTS[id].description;
     $("rng").textContent = isDrum ? "17 drum pads (GM map)" : isJanggu ? "6 janggu strokes" : `Range ${pitchLabel(lo)} – ${pitchLabel(hi)}`;
-    $("vowelBox").hidden = id !== "female_voice";
+    $("vowelBox").hidden = id !== "voice";
 
     document.querySelectorAll("#styles button").forEach((b) => {
       b.disabled = !avail.includes(b.dataset.s);
@@ -1146,12 +1176,27 @@
     renderAddons();
     if (lastMidi !== null) playMidi(lastMidi);
   });
+  function setSyllable(v) {
+    const t = v.trim();
+    const ok = S.isSyllable(t);
+    $("syl").setAttribute("aria-invalid", String(!ok));
+    if (!ok) { setStatus("Type one syllable: Hangul, or Latin letters such as la, ha, byeol.", "err"); return; }
+    syllable = t;
+    document.querySelectorAll("#vowels .ds-chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === t)));
+    if (lastMidi !== null) playMidi(lastMidi);
+  }
   $("vowels").addEventListener("click", (e) => {
     const b = e.target.closest("[data-v]");
     if (!b) return;
-    vowel = b.dataset.v;
-    document.querySelectorAll("#vowels .ds-chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    if (lastMidi !== null) playMidi(lastMidi);
+    $("syl").value = b.dataset.v;
+    setSyllable(b.dataset.v);
+  });
+  $("syl").addEventListener("change", () => setSyllable($("syl").value));
+  $("singer").addEventListener("change", () => {
+    singer = $("singer").value;
+    select("voice"); // a new singer: new range, add-ons back to the singer's own
+    const [lo, hi] = rangeOf("voice");
+    playMidi(Math.round((lo + hi) / 2));
   });
   function setAddonControl(id, val) {
     addonState[id] = val;
