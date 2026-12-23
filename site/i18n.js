@@ -15,7 +15,7 @@
     "Acoustic guitar": "어쿠스틱 기타", "Electric Guitar": "일렉트릭 기타", "Electric guitar": "일렉트릭 기타",
     "Bass Guitar": "베이스 기타", "Bass guitar": "베이스 기타", "Gayageum": "가야금", "Geomungo": "거문고",
     "Taepyeongso": "태평소", "Janggu": "장구", "Timpani": "팀파니", "Drum Kit": "드럼 킷", "Drum kit": "드럼 킷",
-    "Xylophone": "실로폰", "Bell": "벨", "Choir": "합창", "Voice": "목소리", "Female Voice": "여성 보컬", "Female voice": "여성 보컬",
+    "Xylophone": "실로폰", "Bell": "벨", "Choir": "합창", "Voice": "목소리", "Voice (beta)": "목소리 (베타)", "Female Voice": "여성 보컬", "Female voice": "여성 보컬",
     "8-bit Lead": "8비트 리드", "8-bit lead": "8비트 리드", "Synth Brass": "신스 브라스", "Synth brass": "신스 브라스",
     "Bass Synth": "신스 베이스", "Synth bass": "신스 베이스", "String Pad": "스트링 패드", "String pad": "스트링 패드",
   };
@@ -91,7 +91,7 @@
     "Velocity": "세기(Velocity)", "Note Length": "음 길이", "Short (0.35 s)": "짧게 (0.35초)", "Normal (1.0 s)": "보통 (1.0초)",
     "Long (2.5 s)": "길게 (2.5초)", "Sustained (4.0 s)": "지속 (4.0초)", "Articulation": "주법(Articulation)",
     "Vibrato": "비브라토", "Default": "기본", "None": "없음", "Subtle": "약하게", "Normal": "보통", "Expressive": "풍부하게",
-    "Singer (beta)": "가수 (베타)", "Syllable": "글자", "Solo": "솔로", "Choir": "합창", "Pop": "팝", "Children & old voices": "어린이 & 노인",
+    "Singer (beta)": "가수 (베타)", "Syllable (beta)": "글자 (베타)", "Apply": "적용", "Solo": "솔로", "Choir": "합창", "Pop": "팝", "Children & old voices": "어린이 & 노인",
     "Type one syllable: Hangul, or Latin letters such as la, ha, byeol.": "한 글자를 입력하세요: 한글, 또는 la, ha, byeol 같은 로마자.",
     "a (father)": "a (아)", "e (bed)": "e (에)", "i (see)": "i (이)", "o (go)": "o (오)", "u (who)": "u (우)", "m (hum)": "m (허밍)",
     "Model Add-ons": "모델 Add-on", "Reset": "초기화", "Sweep range": "음역 훑기", "Compare styles": "스타일 비교",

@@ -34,7 +34,7 @@ const instruments=[
   {id:'bass_synth', name:'Bass Synth', family:'Synths', range:'E1 – G3'},
   {id:'pad_strings', name:'String Pad', family:'Synths', range:'C3 – C6'},
   {id:'choir', name:'Choir', family:'Voices', range:'C3 – C6'},
-  {id:'voice', name:'Voice', family:'Voices', range:'F2 – A5'},
+  {id:'voice', name:'Voice (beta)', family:'Voices', range:'F2 – A5'},
 ].map(item=>({...item,tone:tones[item.family]}))
 // Rasterize instrument silhouettes onto a fixed-size character grid.
 function paint(canvas,i){

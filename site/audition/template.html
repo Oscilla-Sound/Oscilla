@@ -131,6 +131,20 @@
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
   }
+  .syl-wrap {
+    position: relative;
+    display: block;
+  }
+  .syl-wrap input {
+    width: 100%;
+    padding-right: 76px;
+  }
+  .syl-wrap button {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
   .vowel-row {
     display: flex;
     flex-wrap: wrap;
@@ -445,8 +459,11 @@
             <select class="ds-control" id="singer"></select>
           </label>
           <label class="ds-field">
-            Syllable
+            Syllable (beta)
+            <span class="syl-wrap">
             <input class="ds-control" id="syl" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="a" placeholder="la, 별, m">
+              <button class="ds-btn is-sm" type="button" id="sylApply">Apply</button>
+            </span>
           </label>
         </div>
         <div class="vowel-row" id="vowels"></div>
@@ -575,7 +592,7 @@
     electric_guitar: "Electric guitar", bass_guitar: "Bass guitar", gayageum: "Gayageum",
     geomungo: "Geomungo", taepyeongso: "Taepyeongso", janggu: "Janggu", timpani: "Timpani",
     drum_kit: "Drum kit", xylophone: "Xylophone", bell: "Bell", choir: "Choir",
-    voice: "Voice", pad_strings: "String pad", lead_8bit: "8-bit lead",
+    voice: "Voice (beta)", pad_strings: "String pad", lead_8bit: "8-bit lead",
     synth_brass: "Synth brass", bass_synth: "Synth bass",
   };
 
@@ -1201,6 +1218,7 @@
     playSyllable();
   });
   $("syl").addEventListener("input", readSyllable);
+  $("sylApply").addEventListener("click", () => { readSyllable(); playSyllable(); });
   $("syl").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.isComposing) playSyllable();
   });
