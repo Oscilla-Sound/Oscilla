@@ -17,6 +17,7 @@ interface BowedParams extends BowedPhys {
   /** player variation (0 = solo instrument) */
   vary: number;
   hairNoise: number;
+  armHz: number;
   [k: string]: number;
 }
 
@@ -37,17 +38,18 @@ const META: { [K in keyof BowedParams]: ParamMeta } = {
   hill: { min: -6, max: 12, step: 0.5, effect: "bridge hill boost dB (presence around 2–3 kHz on a violin)" },
   direct: { min: 0, max: 1, step: 0.05, effect: "unfiltered string in the output: more = thinner, rawer" },
   seed: { min: 1, max: 999, step: 1, effect: "which body (mode layout)" },
-  hairNoise: { min: 0, max: 0.4, step: 0.01, effect: "horsehair/rosin friction noise level" },
+  hairNoise: { min: 0, max: 0.4, step: 0.01, effect: "horsehair/rosin friction noise level (added outside the string: reads as breath on a solo violin)" },
+  armHz: { min: 0, max: 12, step: 0.5, effect: "speed of the arm's bow wobble, Hz (0 = the older fast jitter, noisier)" },
   vary: { min: 0, max: 1, step: 0.05, effect: "section: how different the players' instruments and bows are (0 = identical copies)" },
   vibDepth: { min: 0, max: 40, step: 1, effect: "vibrato depth, cents" },
   vibRate: { min: 3, max: 8, step: 0.1, effect: "vibrato speed, Hz" },
 };
 
-const VIOLIN: BowedParams = { vary: 0, scale: 1, beta: 0.118, loss: 0.9958, lp: 0.24, speed0: 0.075, speed1: 0.23, force0: 0.50, force1: 0.34, bite: 0.65, biteTau: 0.032, attack: 0.012, ring: 0.35, body: 1, hill: 2.5, direct: 0.09, hairNoise: 0.10, seed: 11, vibDepth: 16, vibRate: 5.7 };
-const CELLO: BowedParams = { ...VIOLIN, scale: 0.45, beta: 0.11, loss: 0.9968, lp: 0.34, attack: 0.025, bite: 0.45, ring: 0.5, hairNoise: 0.08, seed: 23, vibDepth: 16, vibRate: 5.4 };
-const BASS: BowedParams = { ...VIOLIN, scale: 0.24, beta: 0.10, loss: 0.997, lp: 0.44, attack: 0.04, bite: 0.35, ring: 0.6, hairNoise: 0.06, seed: 37, vibDepth: 14, vibRate: 5.0 };
+const VIOLIN: BowedParams = { vary: 0, scale: 1, beta: 0.118, loss: 0.9958, lp: 0.24, speed0: 0.075, speed1: 0.23, force0: 0.50, force1: 0.34, bite: 0.65, biteTau: 0.032, attack: 0.012, ring: 0.35, body: 1, hill: 2.5, direct: 0.09, hairNoise: 0, armHz: 6, seed: 11, vibDepth: 16, vibRate: 5.7 };
+const CELLO: BowedParams = { ...VIOLIN, scale: 0.45, beta: 0.11, loss: 0.9968, lp: 0.34, attack: 0.025, bite: 0.45, ring: 0.5, hairNoise: 0.08, armHz: 0, seed: 23, vibDepth: 16, vibRate: 5.4 };
+const BASS: BowedParams = { ...VIOLIN, scale: 0.24, beta: 0.10, loss: 0.997, lp: 0.44, attack: 0.04, bite: 0.35, ring: 0.6, hairNoise: 0.06, armHz: 0, seed: 37, vibDepth: 14, vibRate: 5.0 };
 // section players blend rather than project: slower, lighter strokes, less grit at ff, less raw string (설계값)
-const SECTION: BowedParams = { ...VIOLIN, attack: 0.045, bite: 0.12, force1: 0.22, speed1: 0.18, direct: 0.08, hill: 2.2, hairNoise: 0.05, seed: 11, vibDepth: 12, vibRate: 5.6, vary: 1 };
+const SECTION: BowedParams = { ...VIOLIN, attack: 0.045, bite: 0.12, force1: 0.22, speed1: 0.18, direct: 0.08, hill: 2.2, hairNoise: 0.05, armHz: 0, seed: 11, vibDepth: 12, vibRate: 5.6, vary: 1 };
 
 /** the additive model's twin techniques (pizzicato, col legno) for the same instrument */
 function additiveTwin(name: string): ModelSpec | null {
