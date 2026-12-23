@@ -20,7 +20,7 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
 - **Three sound styles.** One score renders as `chip` (NES 8-bit), `retro` (16-bit synth) or `model` (acoustic instruments as physical models, with playing techniques and add-ons; see below). Each style is calibrated against the others for loudness, so switching style keeps the mix balanced. Set the style per score, per track, or with `--style` when rendering.
 - **32 instruments built from synthesis code** (no samples):
   - **Retro and keys:** 25% pulse chiptune lead, swept synth brass, retro bass, stereo pad, DX7-style FM electric piano, drawbar organ, FM bell, FM xylophone, and a drum kit mapped to General MIDI pitches.
-  - **Orchestra:** violin, cello, contrabass and a string section (bowed waveguide strings), French horn, trumpet and trombone (lips driving a bore), flute (air jet), oboe and clarinet (reeds), concert harp, pizzicato strings, timpani, and a choir.
+  - **Orchestra:** violin, cello, contrabass and a string section (bowed waveguide strings), French horn, trumpet and trombone (lips driving a bore), flute (air jet), oboe and clarinet (reeds), concert harp, pizzicato strings, timpani, and a choir pad.
   - **Piano:** an acoustic piano model (inharmonic strings, hammer, damper, soundboard).
   - **Band:** acoustic, electric (pickups, tube amp, speaker) and bass guitar, with palm mute, pick, drive, fret buzz and slap/pop.
   - **Korean:** gayageum (가야금), geomungo (거문고, with 술대 stick strokes), taepyeongso (태평소, a double-reed shawm) and janggu (장구).

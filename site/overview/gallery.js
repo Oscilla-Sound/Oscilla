@@ -33,7 +33,7 @@ const instruments=[
   {id:'synth_brass', name:'Synth Brass', family:'Synths', range:'F3 – C6'},
   {id:'bass_synth', name:'Bass Synth', family:'Synths', range:'E1 – G3'},
   {id:'pad_strings', name:'String Pad', family:'Synths', range:'C3 – C6'},
-  {id:'choir', name:'Choir', family:'Voices', range:'C3 – C6'},
+  {id:'choir', name:'Choir Pad', family:'Synths', range:'C3 – C6'},
   {id:'voice', name:'Voice (beta)', family:'Voices', range:'F2 – A5'},
 ].map(item=>({...item,tone:tones[item.family]}))
 // Rasterize instrument silhouettes onto a fixed-size character grid.
@@ -369,6 +369,7 @@ const CUSTOM_ARTS = {
  timpani: ['accent','marcato','tremolo'],
  xylophone: ['staccato','accent','tremolo'],
  bell: ['staccato','accent'],
+ choir: ['staccato','legato','accent','marcato'],
 }
 // Plain names for the add-ons; the id an agent writes is the button's tooltip. geomungo.sweep needs a chord, so the
 // popup's single notes cannot show it; flutter is already a technique.

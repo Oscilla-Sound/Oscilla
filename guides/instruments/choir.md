@@ -1,9 +1,11 @@
-# choir — how to sing it
+# choir — how to play the choir pad
 
 General playing guidance, tuned to how Oscilla's `model` style responds. Copy the ideas, not the notes.
 
 Range C3–C6, best D3–A5. A choir pad singing "aah": every note is sung by 8 slightly detuned singers spread across the stereo field in `model` (6 voices in `retro`, one pulse voice in `chip`).
 There is no physical model yet (additive formant voices): the vowel is always "aah" (`vowel` works only on `voice`), and each chord swells in over about a third of a second.
+
+**`choir` or `voice`?** `choir` is a background pad: long "aah" chords, a whole chord on one track. For words, or a choir that is heard as singers, use `voice` with one track per part (`choir_soprano`, `choir_alto`, `choir_tenor`, `choir_bass`).
 
 ## Chords
 - Write one note per chord with `"pitch": [...]`, bass to soprano, 3–4 notes.

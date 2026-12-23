@@ -39,6 +39,7 @@ Set it on the track: `"voice": "warm_male"` (default `clear_female`). Adjust wit
 | firmer onset | `"articulation": "accent"` or `"marcato"` |
 
 ## Choir
+- For a background "aah" pad under other instruments, the `choir` instrument is simpler: a whole chord on one track, C3–C6.
 - One track per part: `choir_soprano`, `choir_alto`, `choir_tenor`, `choir_bass`, with the same syllables at the same beats. Give each its own `dynamics`; keep the parts within about an octave of their neighbours.
 - Children: `choir_kids`, or three `kid_*` tracks with different `voice.age` and `voice.depth`. Let them differ in when notes end and how loud they are. Two copies of one voice a fixed moment apart sound like an echo, not like two children.
 

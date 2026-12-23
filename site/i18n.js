@@ -15,7 +15,7 @@
     "Acoustic guitar": "어쿠스틱 기타", "Electric Guitar": "일렉트릭 기타", "Electric guitar": "일렉트릭 기타",
     "Bass Guitar": "베이스 기타", "Bass guitar": "베이스 기타", "Gayageum": "가야금", "Geomungo": "거문고",
     "Taepyeongso": "태평소", "Janggu": "장구", "Timpani": "팀파니", "Drum Kit": "드럼 킷", "Drum kit": "드럼 킷",
-    "Xylophone": "실로폰", "Bell": "벨", "Choir": "합창", "Voice": "목소리", "Voice (beta)": "목소리 (베타)", "Female Voice": "여성 보컬", "Female voice": "여성 보컬",
+    "Xylophone": "실로폰", "Bell": "벨", "Choir Pad": "합창 패드", "Choir pad": "합창 패드", "Voice": "목소리", "Voice (beta)": "목소리 (베타)", "Female Voice": "여성 보컬", "Female voice": "여성 보컬",
     "8-bit Lead": "8비트 리드", "8-bit lead": "8비트 리드", "Synth Brass": "신스 브라스", "Synth brass": "신스 브라스",
     "Bass Synth": "신스 베이스", "Synth bass": "신스 베이스", "String Pad": "스트링 패드", "String pad": "스트링 패드",
   };
@@ -25,7 +25,7 @@
     trombone: "트롬본", piano: "피아노", fm_ep: "FM 전자 피아노", organ: "오르간", acoustic_guitar: "어쿠스틱 기타",
     electric_guitar: "일렉트릭 기타", bass_guitar: "베이스 기타", gayageum: "가야금", geomungo: "거문고",
     taepyeongso: "태평소", janggu: "장구", timpani: "팀파니", drum_kit: "드럼 킷", xylophone: "실로폰", bell: "벨",
-    choir: "합창", voice: "목소리", pad_strings: "스트링 패드", lead_8bit: "8비트 리드",
+    choir: "합창 패드", voice: "목소리", pad_strings: "스트링 패드", lead_8bit: "8비트 리드",
     synth_brass: "신스 브라스", bass_synth: "신스 베이스",
   };
   const FAMILIES = { Strings: "현악기", Plucked: "발현악기", Keys: "건반", Winds: "목관", Brass: "금관", Percussion: "타악기", Synths: "신스", Voices: "목소리" };
@@ -104,7 +104,7 @@
     "Instrument Test Studio": "악기 테스트 스튜디오",
     "Pick any of the 32 pure-math instruments, choose techniques and add-ons, render clean dry buffers off the main thread, and shape reverb, delay, tone, and pan live.":
       "순수 수학 기반 악기 32종 중 선택 후 주법·add-on 지정 시 메인 스레드 외부에서 원음 렌더링. 리버브, 딜레이, 톤, 팬은 실시간 조정 가능.",
-    "Woodwinds": "목관", "Guitars": "기타", "Korean Traditional": "국악기", "Choir & Voice": "합창 & 보컬", "Retro Synth": "레트로 신스",
+    "Woodwinds": "목관", "Guitars": "기타", "Korean Traditional": "국악기", "Pads": "패드", "Retro Synth": "레트로 신스",
     "Velocity": "세기(Velocity)", "Note Length": "음 길이", "Short (0.35 s)": "짧게 (0.35초)", "Normal (1.0 s)": "보통 (1.0초)",
     "Long (2.5 s)": "길게 (2.5초)", "Sustained (4.0 s)": "지속 (4.0초)", "Articulation": "주법(Articulation)",
     "Vibrato": "비브라토", "Default": "기본", "None": "없음", "Subtle": "약하게", "Normal": "보통", "Expressive": "풍부하게",
@@ -191,7 +191,7 @@
     drum_kit: "음높이로 나뉜 합성 드럼 킷(GM 방식): C2 킥, D2 스네어, D#2 클랩, F#2 클로즈드 하이햇, G#2 페달 하이햇, A#2 오픈 하이햇, G2/A2/C3 탐, C#3 크래시, D#3 라이드. model: 물리 킷(공기·셸과 결합한 드럼 막, 심벌 판; 녹음 없음), hat.open, snare.off, drum.flam 같은 add-on.",
     xylophone: "FM 말렛 타악기: 나무 같은 비조화 타격, 즉각적인 어택, ~0.25초의 빠른 감쇠. 통통 튀는 오스티나토와 대선율.",
     bell: "FM 첼레스타/글로켄슈필 벨, 반짝이며 길게 남는 감쇠. 마법, 반짝임, 오르골 멜로디.",
-    choir: "합창 \"아\": 모음 포먼트 필터를 거친 6성부, 스테레오. 웅장한 지속 화음, 성스럽거나 불길한 분위기.",
+    choir: "합창 패드 \"아\", 스테레오: 배경에 까는 지속 화음용, 트랙 하나로 화음 전체 연주. 가사나 진짜 합창은 voice를 사용. 웅장하거나 성스럽거나 불길한 분위기.",
     voice: "솔로 가수 또는 작은 합창(베타). 음마다 한 음절씩: \"syllable\": \"별\", \"la\". 트랙 \"voice\"로 가수를 고릅니다(여성, 남성, 4인 합창, 팝, 어린이, 노인). model: 성대, 기관, 목, 입, 코의 물리 모델(녹음 사용 안 함). 이어진 음은 한 호흡으로 부릅니다. retro / chip: 모음만.",
     pad_strings: "따뜻한 스테레오 스트링 패드: 디튠된 톱니파/삼각파 3성부, 어택 0.4초, 릴리스 0.5초, 앙상블 코러스. 지속 화음.",
     lead_8bit: "칩튠 리드: 25% 펄스파, 빠른 피치 스쿱, 늦게 시작하는 비브라토, 또렷한 ADSR. 전형적인 NES/게임보이 멜로디.",

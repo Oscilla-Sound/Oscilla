@@ -49,7 +49,7 @@ function choir(ctx: NoteContext): Rendered {
 
 export default {
   name: "choir",
-  description: "Choir \"aah\", stereo: retro = 6 voices through vowel formant filters; model = 8 detuned additive singers with vowel formants (no physical model yet); chip = one pulse voice. Epic sustained chords, sacred or ominous moods.",
+  description: "Choir pad \"aah\", stereo: a bed of held chords, a whole chord on one track. For words or a real choir use voice (choir_soprano, choir_alto, choir_tenor, choir_bass). retro = 6 voices through vowel formant filters; model = 8 detuned additive singers with vowel formants (no physical model yet); chip = one pulse voice. Epic sustained chords, sacred or ominous moods.",
   role: ["pad", "harmony"],
   range: ["C3", "C6"],
   gain: 0.4,

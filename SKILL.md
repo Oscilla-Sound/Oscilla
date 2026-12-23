@@ -158,7 +158,7 @@ Every instrument has three sound styles. The same score can be rendered in any o
 | `oboe` | pastoral solo | Bb3–G6 (best D4–D6) | Nasal and singing, with vibrato |
 | `clarinet` | mellow melody / inner voice | D3–A#6 (best D3–F#6) | Hollow, no vibrato |
 | `timpani` | percussion | D2–C4 (tune to tonic and dominant) | Hits on downbeats. `tremolo` plus a `dynamics` crescendo gives the classic roll. |
-| `choir` | pad | C3–C6 (best D3–A5) | "Aah". Use for epic or sacred moments in long chords. |
+| `choir` | pad | C3–C6 (best D3–A5) | Choir pad, always "aah": background chords for epic or sacred moments, a whole chord on one track. For words or a real choir, use `voice` with one track per part. |
 
 **Guitars** (style `model`, physical models, no recordings are used):
 
