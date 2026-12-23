@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>목소리 (베타) — 청취 & 발음 확인</title>
+<style>
+:root{--bg:#f5f7f6;--card:#fff;--ink:#1b2420;--dim:#5b6761;--line:#d8dfdb;--on:#12664f;--onink:#fff;--chip:#edf2ef}
+@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b221f;--ink:#e7ede9;--dim:#98a7a0;--line:#303a35;--on:#5cc6a3;--onink:#0b1411;--chip:#252f2a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Apple SD Gothic Neo",sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 128px}
+h1{font-size:25px;margin:0}
+h2{font-size:16px;margin:30px 0 10px;letter-spacing:-.01em}
+h3{font-size:13px;margin:14px 0 6px;color:var(--dim);font-weight:600}
+p{color:var(--dim);margin:5px 0}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--on)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:8px}
+.grid-p button{text-align:left;padding:9px 12px}
+.grid-p small{display:block;opacity:.72;font-size:12px}
+.set{display:grid;grid-template-columns:138px 1fr 112px;gap:3px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.set input{width:100%;accent-color:var(--on)}
+.set output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.set.edited label::after{content:" ●";color:var(--on)}
+.set .ends{grid-column:2;display:flex;justify-content:space-between;color:var(--dim);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:4px}
+th{color:var(--dim);font-weight:600;padding:0 6px;font-size:13px}
+td button{width:56px;padding:7px 0;font-size:13px}
+td button.active{background:var(--on);color:var(--onink);border-color:var(--on)}
+#ko{border-spacing:3px}
+#ko .active{background:var(--on);color:var(--onink);border-color:var(--on)}
+#ko td button{width:52px;padding:8px 0;font-size:17px}
+#ko th button{width:44px;padding:8px 0;font-size:13px;color:var(--dim)}
+summary{cursor:pointer;margin:28px 0 8px;color:var(--dim)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 18px}
+footer .row{max-width:944px;margin:auto}
+#status{color:var(--dim);flex:1;min-width:120px;font-size:14px}
+@media(max-width:560px){.set{grid-template-columns:1fr auto}.set input,.set .ends{grid-column:1/-1}}
+</style>
+<main>
+  <h1>목소리 (베타) — 청취 & 발음 확인</h1>
+  <p>단일 물리 모델(고정 후두개관 + 이상와 측강 + 6개 임계감쇠 조음기, 후처리 EQ 없음). 프리셋·슬라이더·한 음절 버튼을 누르면 바로 소리를 만듭니다.</p>
+
+  <h2>가 ~ 찌 눌러 듣기</h2>
+  <p>글자를 누르면 지금 고른 목소리로 바로 들려요. 왼쪽 ▶는 그 줄을 이어서 읽어요.</p>
+  <div class="row" id="quick"></div>
+  <div class="wrap"><table id="ko"></table></div>
+
+  <h2>프리셋</h2>
+  <div id="presets"></div>
+
+  <h2>세부 설정 (13개)</h2>
+  <div id="sets"></div>
+
+  <h2>부를 내용</h2>
+  <div class="row" id="phrases"></div>
+  <div class="row" style="margin-top:10px">
+    <label>음높이 <select id="pitch"></select></label>
+    <label>세기 <select id="vel"><option value=".42">여리게</option><option value=".70" selected>보통</option><option value=".92">세게</option></select></label>
+    <label><input type="checkbox" id="rev"> 공간 울림 (청취용)</label>
+  </div>
+
+  <details>
+    <summary>영어식 발음판 (ZA, FA, VA, 허밍 등)</summary>
+    <div class="wrap"><table id="grid"></table></div>
+  </details>
+</main>
+<footer>
+  <div class="row">
+    <button id="play">다시 듣기</button>
+    <button id="orig">프리셋 원래 소리</button>
+    <button id="reset">설정 되돌리기</button>
+    <span id="status" role="status">준비 중</span>
+    <button id="copy">설정 JSON 복사</button>
+  </div>
+</footer>
+<script id="w" type="text/plain">/*WORKER*/</script>
+<script>
+const $ = q => document.querySelector(q);
+const W = URL.createObjectURL(new Blob([$('#w').textContent], { type: 'text/javascript' }));
+
+const META = {
+  gender:     ['성별',          '남성',         '여성',         0,    1,   .01, v => v <= .05 ? '남성' : v >= .95 ? '여성' : `여성 ${Math.round(v*100)}%`],
+  age:        ['나이',          '유치원 (5세)', '노인 (85세)',  .05,  .85, .01, v => Math.round(v*100) + '세'],
+  depth:      ['울림 깊이',     '밝고 가볍게',  '깊고 웅장하게', 0,   1,   .01, v => Math.round(v*100) + '%'],
+  breath:     ['숨소리',        '또렷함',       '숨 많이',       0,   1,   .01, v => Math.round(v*100) + '%'],
+  firmness:   ['단단함',        '부드럽고 둥글게','힘 있고 선명',0,   1,   .01, v => Math.round(v*100) + '%'],
+  nasal:      ['콧소리',        '없음',         '강함',          0,   1,   .01, v => Math.round(v*100) + '%'],
+  vibrato:    ['비브라토 깊이', '스트레이트',   '풍부함',        0,   1,   .01, v => `±${Math.round(v*60)}센트`],
+  vibRate:    ['비브라토 속도', '느림',         '빠름',          3.5, 7.5, .1,  v => v.toFixed(1) + ' Hz'],
+  pitchDrift: ['음이탈/흔들림', '정확',         '불안정',        0,   1,   .01, v => Math.round(v*100) + '%'],
+  glide:      ['음 연결',       '또렷한 도약',  '부드러운 연결', 0,   1,   .01, v => Math.round(v*100) + '%'],
+  falsetto:   ['가성 전환',     '진성 유지',    '일찍 가성',     0,   1,   .01, v => Math.round(v*100) + '%'],
+  diction:    ['발음 또렷함',   '또렷하게',     '부드럽게',      0,   1,   .01, v => Math.round(v*100) + '%'],
+  ensemble:   ['인원 (합창)',   '솔로 (1명)',   '합창 (6명)',    1,   6,   1,   v => v === 1 ? '솔로 (1명)' : `합창 ${v}명`],
+};
+
+const PHRASES = {
+  '아·에·이·오·우': { notes: [[0, .95, 'a'], [0, .95, 'e'], [0, .95, 'i'], [0, .95, 'o'], [0, 1.35, 'u']] },
+  '루나미라': { notes: [[5, .8, 'lu'], [4, .7, 'na'], [2, .8, 'mi'], [0, 1.15, 'la'], [2, .7, 'o'], [4, .7, 'no'], [5, .8, 'ni'], [2, 1.4, 'la']] },
+  '니나노': { notes: [[2, .85, 'no'], [4, .25, 'ni', 1.15], [2, .32, 'na'], [-1, 1.25, 'no'], [2, .42, 'no'], [4, .22, 'li', 1.2], [2, .26, 'la', 1.15], [-1, .58, 'no'], [-3, .22, 'a', 1.1], [-1, .26, 'a', 1.1], [2, 1.5, 'o']] },
+  '바나나 자장가': { notes: [[7, .55, 'ba'], [4, .55, 'na'], [4, 1.0, 'na'], [5, .55, 'mo'], [2, .55, 'ri'], [2, 1.0, 'na'], [0, .55, 'sa'], [2, .55, 'ra'], [4, .55, 'ma'], [7, .55, 'yo'], [0, 1.6, 'ne']] },
+  '합창 화음 (도-미-솔)': { chord: [0, 4, 7], syl: 'a' },
+  'K-POP 후렴': { notes: [[0, .38, 'na'], [4, .38, 'ra'], [7, .55, 'la'], [7, .35, 'ya'], [5, .38, 'ni'], [4, .38, 'na'], [2, .55, 'no'], [0, .35, 'o'], [4, .38, 'sa'], [7, .38, 'ra'], [9, .75, 'ha'], [7, .95, 'a']] },
+  '한국어 가창 (별빛 사랑해)': { notes: [[0, .48, '밤'], [3, .34, '하'], [5, .48, '늘'], [7, .56, '별'], [5, .42, '빛'], [3, .40, '사'], [0, .50, '랑'], [-2, .88, '해']] },
+  '한국어 받침 (안암앙알악)': { notes: [[0, .50, '안'], [0, .50, '암'], [0, .50, '앙'], [0, .50, '알'], [0, .50, '악'], [0, .50, '앋'], [0, .55, '압']] },
+};
+
+let cat, cur, vals = {}, phrase = '루나미라', lastReq = null, token = 0, worker, ctx, src, busy = false;
+const nn = m => ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][((m%12)+12)%12] + (Math.floor(m/12) - 1);
+
+function boot() {
+  worker = new Worker(W);
+  worker.onmessage = ({ data }) => {
+    if (data.catalog) {
+      if (!cat) { cat = data.catalog; init(); }
+      return;
+    }
+    if (data.token !== token) return;
+    busy = false;
+    if (data.error) { $('#status').textContent = '오류: ' + data.error; return; }
+    start(data.channels, data.token);
+  };
+}
+
+function start(ch) {
+  ctx ??= new AudioContext();
+  ctx.resume();
+  if (src) try { src.stop(); } catch {}
+  const buf = ctx.createBuffer(ch.length, ch[0].length, 44100);
+  ch.forEach((c, i) => buf.copyToChannel(c, i));
+  src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(ctx.destination);
+  src.start();
+  $('#status').textContent = `재생 중: ${cur.ko} (${vals.ensemble > 1 ? `합창 ${vals.ensemble}명` : '솔로'})`;
+}
+
+function send(req) {
+  lastReq = req;
+  ctx ??= new AudioContext();
+  ctx.resume();
+  if (busy) { worker.terminate(); boot(); }
+  busy = true;
+  $('#status').textContent = '소리 만드는 중…';
+  worker.postMessage({ ...req, token: ++token, reverb: $('#rev').checked });
+}
+
+function buildPhraseReq(settings = vals) {
+  const base = +$('#pitch').value;
+  const vel = +$('#vel').value;
+  const p = PHRASES[phrase];
+  if (p.chord) return { settings, chord: p.chord.map(d => base + d), chordSyl: p.syl };
+  return {
+    settings,
+    notes: p.notes.map(([d, dur, syl, glide]) => ({ midi: base + d, dur, vel, syl, ...(glide ? { glide } : {}) })),
+  };
+}
+
+function oneReq(syl, settings = vals) {
+  const base = +$('#pitch').value;
+  const vel = +$('#vel').value;
+  return { settings, notes: [{ midi: base + 2, dur: 0.95, vel, syl }] };
+}
+
+function pick(p) {
+  cur = p;
+  vals = { ...p.set };
+  document.querySelectorAll('#presets button, #quick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === p.name));
+  const [a, b] = p.midiRange;
+  $('#pitch').innerHTML = '';
+  for (let m = a; m <= Math.max(a, b - 5); m++) $('#pitch').add(new Option(nn(m), m));
+  $('#pitch').value = Math.round(a + (b - a) * 0.22);
+  draw();
+}
+
+function draw() {
+  for (const id in META) {
+    const row = document.getElementById('s-' + id);
+    const v = vals[id];
+    row.querySelector('input').value = v;
+    row.querySelector('output').textContent = META[id][6](v);
+    row.classList.toggle('edited', Math.abs(v - cur.set[id]) > 0.004);
+  }
+}
+
+function init() {
+  const groups = { solo: '솔로', choir: '합창', pop: 'K-POP', character: '어린이·노인' };
+  for (const [grp, name] of Object.entries(groups)) {
+    const h = document.createElement('h3');
+    h.textContent = name;
+    $('#presets').append(h);
+    const box = document.createElement('div');
+    box.className = 'grid-p';
+    for (const p of cat.presets.filter(x => x.group === grp)) {
+      const b = document.createElement('button');
+      b.dataset.n = p.name;
+      b.innerHTML = `${p.ko}<small>${p.range.join(' – ')}${p.set.ensemble > 1 ? ` · ${p.set.ensemble}명` : ''}</small>`;
+      b.onclick = () => { pick(p); send(buildPhraseReq()); };
+      box.append(b);
+    }
+    $('#presets').append(box);
+  }
+
+  for (const id in META) {
+    const [label, loTxt, hiTxt, lo, hi, step] = META[id];
+    const d = document.createElement('div');
+    d.className = 'set';
+    d.id = 's-' + id;
+    d.innerHTML = `<label for="i-${id}">${label}</label><input id="i-${id}" type="range" min="${lo}" max="${hi}" step="${step}"><output></output><div class="ends"><span>${loTxt}</span><span>${hiTxt}</span></div>`;
+    const inp = d.querySelector('input');
+    inp.oninput = () => { vals[id] = id === 'ensemble' ? Math.round(+inp.value) : +inp.value; draw(); };
+    inp.onchange = () => send(lastReq ? { ...lastReq, settings: vals } : buildPhraseReq());
+    $('#sets').append(d);
+  }
+
+  for (const k in PHRASES) {
+    const b = document.createElement('button');
+    b.textContent = k;
+    b.setAttribute('aria-pressed', k === phrase);
+    b.onclick = () => {
+      phrase = k;
+      document.querySelectorAll('#phrases button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      send(buildPhraseReq());
+    };
+    $('#phrases').append(b);
+  }
+
+  // Syllable grid: pure vowels + hum + all 18 consonants × 5 vowels
+  let html = '<tr><th></th>' + cat.vowels.map(v => `<th>${v.toUpperCase()}</th>`).join('') + '</tr>';
+  html += '<tr><th>모음</th>' + cat.vowels.map(v => `<td><button data-s="${v}">${v.toUpperCase()}</button></td>`).join('') + '</tr>';
+  html += '<tr><th>허밍</th><td colspan="5"><button data-s="m" style="width:120px">M (허밍)</button></td></tr>';
+  for (const c of cat.consonants) {
+    html += `<tr><th>${c.toUpperCase()}</th>` + cat.vowels.map(v => `<td><button data-s="${c+v}">${(c+v).toUpperCase()}</button></td>`).join('') + '</tr>';
+  }
+  $('#grid').innerHTML = html;
+  $('#grid').onclick = e => {
+    const s = e.target.dataset?.s;
+    if (!s) return;
+    document.querySelectorAll('#grid button').forEach(b => b.classList.toggle('active', b === e.target));
+    send(oneReq(s));
+  };
+
+  // Korean board: 19 first sounds × 8 vowels, 가 … 찌
+  const FIRST = [0, 2, 3, 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 1, 4, 8, 10, 13], VOW = [0, 1, 4, 5, 8, 13, 18, 20];
+  const ko = (c, v) => String.fromCharCode(0xac00 + c * 588 + v * 28);
+  $('#ko').innerHTML = FIRST.map(c => `<tr><th><button data-row="${VOW.map(v => ko(c, v)).join('')}" aria-label="${ko(c, 0)} 줄 이어 듣기">▶</button></th>` +
+    VOW.map(v => `<td><button data-s="${ko(c, v)}">${ko(c, v)}</button></td>`).join('') + '</tr>').join('');
+  for (const n of ['clear_female', 'clear_male', 'kid_elementary']) {
+    const p = cat.presets.find(x => x.name === n), b = document.createElement('button');
+    b.dataset.n = n; b.textContent = p.ko; b.onclick = () => pick(p);
+    $('#quick').append(b);
+  }
+  $('#ko').onclick = e => {
+    const { s, row } = e.target.dataset ?? {};
+    if (!s && !row) return;
+    document.querySelectorAll('#ko button').forEach(b => b.classList.toggle('active', b === e.target));
+    if (s) return send(oneReq(s));
+    const midi = +$('#pitch').value + 2, vel = +$('#vel').value;
+    send({ settings: vals, notes: [...row].flatMap(syl => [{ midi, dur: .5, vel, syl }, { midi, dur: .25, vel, syl: 'a', rest: true }]) });
+  };
+
+  $('#play').onclick = () => send(lastReq ? { ...lastReq, settings: vals } : buildPhraseReq());
+  $('#pitch').onchange = $('#vel').onchange = $('#rev').onchange = () => send(buildPhraseReq());
+  $('#orig').onclick = () => send(lastReq ? { ...lastReq, settings: cur.set } : buildPhraseReq(cur.set));
+  $('#reset').onclick = () => { vals = { ...cur.set }; draw(); send(buildPhraseReq()); };
+  $('#copy').onclick = async () => {
+    const diff = {};
+    for (const id in vals) if (Math.abs(vals[id] - cur.set[id]) > 0.004) diff[id] = vals[id];
+    const txt = JSON.stringify({ preset: cur.name, settings: vals, ...(Object.keys(diff).length ? { changed: diff } : {}) }, null, 2);
+    try { await navigator.clipboard.writeText(txt); $('#status').textContent = '설정 JSON을 복사했습니다'; }
+    catch { prompt('복사하세요', txt); }
+  };
+
+  pick(cat.presets.find(p => p.name === 'clear_female') || cat.presets[0]);
+  $('#status').textContent = '프리셋이나 한 음절 버튼을 눌러 들어보세요';
+}
+
+boot();
+</script>
+</html>

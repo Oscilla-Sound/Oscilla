@@ -5,7 +5,7 @@ import fs from "node:fs";
 
 const N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const nm = (m) => N[m % 12] + (Math.floor(m / 12) - 1);
-const RANGE = { violin: [55, 93], flute: [60, 96], xylophone: [65, 96], fm_ep: [48, 84], harp: [36, 96], lead_8bit: [60, 96], synth_brass: [53, 84], bass_synth: [28, 55], pad_strings: [48, 84], bell: [72, 108], organ: [36, 84], pizzicato: [43, 81], cello: [36, 76], contrabass: [28, 55], string_section: [48, 93], french_horn: [41, 77], trumpet: [54, 86], trombone: [40, 77], oboe: [58, 91], clarinet: [50, 96], timpani: [38, 60], piano: [21, 108], acoustic_guitar: [40, 83], electric_guitar: [40, 86], bass_guitar: [28, 60], gayageum: [45, 77], geomungo: [39, 68], taepyeongso: [60, 86], female_voice: [53, 84] };
+const RANGE = { violin: [55, 93], flute: [60, 96], xylophone: [65, 96], fm_ep: [48, 84], harp: [36, 96], lead_8bit: [60, 96], synth_brass: [53, 84], bass_synth: [28, 55], pad_strings: [48, 84], bell: [72, 108], organ: [36, 84], pizzicato: [43, 81], cello: [36, 76], contrabass: [28, 55], string_section: [48, 93], french_horn: [41, 77], trumpet: [54, 86], trombone: [40, 77], oboe: [58, 91], clarinet: [50, 96], timpani: [38, 60], piano: [21, 108], acoustic_guitar: [40, 83], electric_guitar: [40, 86], bass_guitar: [28, 60], gayageum: [45, 77], geomungo: [39, 68], taepyeongso: [60, 86], voice: [53, 84] };
 
 // D minor. Theme in semitones above D4 (62): [beat, dur, semitone]
 const THEME = [
@@ -175,7 +175,7 @@ feature("geomungo", (a) => lyric("geomungo", a, 0.8, "normal"), (a) => rootBed("
 // taepyeongso (physical model): the theme over a geomungo bed
 feature("taepyeongso", (a) => lyric("taepyeongso", a, 0.72, "normal"), (a) => rootBed("geomungo", a, 0.5, 4, [[0, 2], [2, 2]]));
 // VIII. voice (physical model): the theme sung on "a", slurred
-feature("female_voice", (a) => lyric("female_voice", a, 0.7), (a) => { padBed("string_section", a, 0.26); harpBed(a, 0.3); });
+feature("voice", (a) => lyric("voice", a, 0.7), (a) => { padBed("string_section", a, 0.26); harpBed(a, 0.3); });
 
 // finale: tutti, theme twice, then D major
 mark("Finale (tutti)");
@@ -213,7 +213,7 @@ add("timpani", [note(38, END - 2, 2, 0.7, "tremolo"), note(38, END, 2, 1, "accen
 t = END + 8;
 
 // ---- score -----------------------------------------------------------------
-const PAN = { violin: -0.35, string_section: -0.2, cello: 0.25, contrabass: 0.35, pizzicato: -0.1, harp: -0.45, flute: -0.15, oboe: 0.1, clarinet: 0.2, french_horn: -0.3, trumpet: 0.15, trombone: 0.35, timpani: 0, piano: 0, xylophone: 0.3, bell: -0.25, organ: 0, pad_strings: 0, fm_ep: -0.2, lead_8bit: 0.25, synth_brass: 0.1, bass_synth: 0, acoustic_guitar: -0.3, electric_guitar: 0.3, bass_guitar: 0, gayageum: -0.25, geomungo: 0.25, taepyeongso: 0, female_voice: 0 };
+const PAN = { violin: -0.35, string_section: -0.2, cello: 0.25, contrabass: 0.35, pizzicato: -0.1, harp: -0.45, flute: -0.15, oboe: 0.1, clarinet: 0.2, french_horn: -0.3, trumpet: 0.15, trombone: 0.35, timpani: 0, piano: 0, xylophone: 0.3, bell: -0.25, organ: 0, pad_strings: 0, fm_ep: -0.2, lead_8bit: 0.25, synth_brass: 0.1, bass_synth: 0, acoustic_guitar: -0.3, electric_guitar: 0.3, bass_guitar: 0, gayageum: -0.25, geomungo: 0.25, taepyeongso: 0, voice: 0 };
 const VOL = { acoustic_guitar: 0.7, electric_guitar: 0.7, bass_guitar: 0.9, contrabass: 0.75, bass_synth: 0.7, timpani: 0.55, organ: 0.6, pad_strings: 0.6, lead_8bit: 0.75, xylophone: 0.7, bell: 0.95 };
 // physical guitar settings for the whole track (a light overdrive on the electric's lead)
 const ADDONS = { electric_guitar: { "guitar.drive": 0.3 } };

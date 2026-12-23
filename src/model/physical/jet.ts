@@ -65,7 +65,7 @@
  *  - The pitch-correction table TUNE is measured by rendering this model itself (not recordings). Other levels and times
  *    are design values tuned by ear.
  */
-import type { NoteInfo, PhysIO, PhysicalVoice } from "../types.js";
+import { TONGUE_STOP, type NoteInfo, type PhysIO, type PhysicalVoice } from "../types.js";
 import { turbulence } from "./dsp.js";
 
 export interface JetPhys {
@@ -381,7 +381,7 @@ export function fluteVoice(c: JetPhys, tune?: JetTuning): PhysicalVoice {
       return (i - blk * step) / step;
     };
     const attack = io.slurred ? 0.008 : c.attack * (1.3 - 0.6 * n.h) * Math.max(0.3, n.attackScale);
-    const rel = art === "choke" ? 0.006 : art === "staccato" ? 0.025 : c.release;
+    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.025 : c.release;
     const durS = Math.round(n.dur * sr);
     const relS = Math.max(1, Math.round(rel * sr));
     const tremolo = art === "tremolo";

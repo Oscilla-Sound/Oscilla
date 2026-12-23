@@ -74,7 +74,10 @@ export function chipTone(ctx: NoteContext, c: ChipCfg): Rendered {
     if (fi !== frame) {
       frame = fi;
       const tf = fi / 60;
-      level = Math.round(envAt(tf, dur, c) * volScale * 15) / 15;
+      // during the attack a frame takes the level the ramp reaches by its end: read at its start, the first frame
+      // of every attacked voice was silent and its notes started a frame (~17 ms) late
+      const te = tf < c.a ? Math.min(c.a, tf + 1 / 60) : tf;
+      level = Math.round(envAt(te, dur, c) * volScale * 15) / 15;
       let f = freq;
       if (c.slide) f *= cents(-c.slide * Math.max(0, 1 - tf / 0.05));
       if (c.sweep) f *= 1 + (c.sweep[0] - 1) * Math.exp(-tf / c.sweep[1]);

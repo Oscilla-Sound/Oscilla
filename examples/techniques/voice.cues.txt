@@ -1,0 +1,21 @@
+voice: technique tour (2:18.7)
+0:00.5  Vowels a e i o u m (one note each)
+0:09.3  Phrase (each note a new onset)
+0:18.9  Syllables ba na da la sa za ga ma
+0:26.5  Korean syllables 나 의 노 래 하 나 별 강
+0:34.2  Legato phrase in one breath, vowels gliding
+0:43.7  Staccato
+0:49.7  Accent / marcato (firmer onset)
+0:55.2  Velocity pp → ff (soft = breathy, loud = full)
+1:03.8  Crescendo pp → ff on one note (dynamics)
+1:09.3  Messa di voce pp → ff → pp
+1:16.8  Vibrato "none" (straight tone)
+1:21.3  Vibrato: the instrument's own
+1:25.8  Vibrato "expressive"
+1:30.3  Breathy voice: voice.breath 0 → 0.5 → 1
+1:39.0  Hum (m) legato line
+1:48.5  Trill
+1:53.0  Glide (portamento between notes)
+2:01.0  Pitch bend: scoop up into the note, then fall off
+2:07.0  Melisma (fast legato run)
+2:12.7  Range: lowest → highest (A3–F#5)

@@ -1,15 +1,15 @@
 {
- "title": "female_voice: technique tour",
+ "title": "voice: technique tour",
  "bpm": 60,
  "time_signature": "4/4",
  "style": "model",
  "reverb": 0.2,
  "seating": "none",
- "length_beats": 125,
+ "length_beats": 139,
  "tracks": [
   {
-   "name": "female_voice",
-   "instrument": "female_voice",
+   "name": "voice",
+   "instrument": "voice",
    "pan": 0,
    "vowel": "a",
    "dynamics": [
@@ -18,47 +18,47 @@
      "level": "f"
     },
     {
-     "beat": 48.45,
+     "beat": 63.79,
      "level": "f"
     },
     {
-     "beat": 48.45,
+     "beat": 63.79,
      "level": "pp"
     },
     {
-     "beat": 52.45,
+     "beat": 67.79,
      "level": "ff"
     },
     {
-     "beat": 52.95,
+     "beat": 68.29,
      "level": "ff"
     },
     {
-     "beat": 52.95,
+     "beat": 68.29,
      "level": "f"
     },
     {
-     "beat": 53.95,
+     "beat": 69.29,
      "level": "f"
     },
     {
-     "beat": 53.95,
+     "beat": 69.29,
      "level": "pp"
     },
     {
-     "beat": 56.95,
+     "beat": 72.29,
      "level": "ff"
     },
     {
-     "beat": 59.95,
+     "beat": 75.29,
      "level": "pp"
     },
     {
-     "beat": 60.45,
+     "beat": 75.79,
      "level": "pp"
     },
     {
-     "beat": 60.45,
+     "beat": 75.79,
      "level": "f"
     }
    ],
@@ -178,15 +178,127 @@
      "velocity": 0.72
     },
     {
+     "pitch": "F#4",
+     "start_beat": 19.05,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "ba"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 19.8,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "na"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 20.55,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "da"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 21.3,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "la"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 22.05,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "sa"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 22.8,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "za"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 23.55,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "ga"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 24.3,
+     "duration_beats": 0.7,
+     "velocity": 0.7,
+     "syllable": "ma"
+    },
+    {
      "pitch": "D4",
-     "start_beat": 18.85,
+     "start_beat": 26.7,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "나"
+    },
+    {
+     "pitch": "E4",
+     "start_beat": 27.45,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "의"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 28.2,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "노"
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 28.95,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "래"
+    },
+    {
+     "pitch": "A4",
+     "start_beat": 29.7,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "하"
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 30.45,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "나"
+    },
+    {
+     "pitch": "F#4",
+     "start_beat": 31.2,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "별"
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 31.95,
+     "duration_beats": 0.74,
+     "velocity": 0.7,
+     "syllable": "강"
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 34.19,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "vowel": "a"
     },
     {
      "pitch": "E4",
-     "start_beat": 19.35,
+     "start_beat": 34.69,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "articulation": "legato",
@@ -194,7 +306,7 @@
     },
     {
      "pitch": "F#4",
-     "start_beat": 19.85,
+     "start_beat": 35.19,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "articulation": "legato",
@@ -202,7 +314,7 @@
     },
     {
      "pitch": "G4",
-     "start_beat": 20.35,
+     "start_beat": 35.69,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "articulation": "legato",
@@ -210,7 +322,7 @@
     },
     {
      "pitch": "A4",
-     "start_beat": 20.85,
+     "start_beat": 36.19,
      "duration_beats": 1,
      "velocity": 0.7799999999999999,
      "articulation": "legato",
@@ -218,7 +330,7 @@
     },
     {
      "pitch": "B4",
-     "start_beat": 21.85,
+     "start_beat": 37.19,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "articulation": "legato",
@@ -226,7 +338,7 @@
     },
     {
      "pitch": "A4",
-     "start_beat": 22.35,
+     "start_beat": 37.69,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "articulation": "legato",
@@ -234,7 +346,7 @@
     },
     {
      "pitch": "G4",
-     "start_beat": 22.85,
+     "start_beat": 38.19,
      "duration_beats": 1,
      "velocity": 0.7,
      "articulation": "legato",
@@ -242,7 +354,7 @@
     },
     {
      "pitch": "F#4",
-     "start_beat": 23.85,
+     "start_beat": 39.19,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "articulation": "legato",
@@ -250,7 +362,7 @@
     },
     {
      "pitch": "E4",
-     "start_beat": 24.35,
+     "start_beat": 39.69,
      "duration_beats": 0.5,
      "velocity": 0.7,
      "articulation": "legato",
@@ -258,7 +370,7 @@
     },
     {
      "pitch": "D4",
-     "start_beat": 24.85,
+     "start_beat": 40.19,
      "duration_beats": 2,
      "velocity": 0.7,
      "articulation": "legato",
@@ -266,172 +378,172 @@
     },
     {
      "pitch": "D4",
-     "start_beat": 28.35,
+     "start_beat": 43.69,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "E4",
-     "start_beat": 28.85,
+     "start_beat": 44.19,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "F#4",
-     "start_beat": 29.35,
+     "start_beat": 44.69,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "G4",
-     "start_beat": 29.85,
+     "start_beat": 45.19,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "A4",
-     "start_beat": 30.35,
+     "start_beat": 45.69,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "G4",
-     "start_beat": 30.85,
+     "start_beat": 46.19,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "F#4",
-     "start_beat": 31.35,
+     "start_beat": 46.69,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "E4",
-     "start_beat": 31.85,
+     "start_beat": 47.19,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "D4",
-     "start_beat": 32.35,
+     "start_beat": 47.69,
      "duration_beats": 0.5,
      "velocity": 0.75,
      "articulation": "staccato"
     },
     {
      "pitch": "D4",
-     "start_beat": 34.35,
+     "start_beat": 49.69,
      "duration_beats": 1,
      "velocity": 0.75,
      "articulation": "accent"
     },
     {
      "pitch": "F#4",
-     "start_beat": 35.35,
+     "start_beat": 50.69,
      "duration_beats": 1,
      "velocity": 0.75,
      "articulation": "accent"
     },
     {
      "pitch": "A4",
-     "start_beat": 36.35,
+     "start_beat": 51.69,
      "duration_beats": 1,
      "velocity": 0.75,
      "articulation": "marcato"
     },
     {
      "pitch": "D5",
-     "start_beat": 37.35,
+     "start_beat": 52.69,
      "duration_beats": 1,
      "velocity": 0.75,
      "articulation": "marcato"
     },
     {
      "pitch": "A4",
-     "start_beat": 39.85,
+     "start_beat": 55.19,
      "duration_beats": 1.1,
      "velocity": 0.2
     },
     {
      "pitch": "A4",
-     "start_beat": 41.05,
+     "start_beat": 56.39,
      "duration_beats": 1.1,
      "velocity": 0.35
     },
     {
      "pitch": "A4",
-     "start_beat": 42.25,
+     "start_beat": 57.59,
      "duration_beats": 1.1,
      "velocity": 0.5
     },
     {
      "pitch": "A4",
-     "start_beat": 43.45,
+     "start_beat": 58.79,
      "duration_beats": 1.1,
      "velocity": 0.65
     },
     {
      "pitch": "A4",
-     "start_beat": 44.65,
+     "start_beat": 59.99,
      "duration_beats": 1.1,
      "velocity": 0.8
     },
     {
      "pitch": "A4",
-     "start_beat": 45.85,
+     "start_beat": 61.19,
      "duration_beats": 1.1,
      "velocity": 0.95
     },
     {
      "pitch": "F#4",
-     "start_beat": 48.45,
+     "start_beat": 63.79,
      "duration_beats": 4,
      "velocity": 0.75
     },
     {
      "pitch": "A4",
-     "start_beat": 53.95,
+     "start_beat": 69.29,
      "duration_beats": 6,
      "velocity": 0.75
     },
     {
      "pitch": "G4",
-     "start_beat": 61.45,
+     "start_beat": 76.79,
      "duration_beats": 3,
      "velocity": 0.72,
      "vibrato": "none"
     },
     {
      "pitch": "G4",
-     "start_beat": 65.95,
+     "start_beat": 81.29,
      "duration_beats": 3,
      "velocity": 0.72
     },
     {
      "pitch": "G4",
-     "start_beat": 70.45,
+     "start_beat": 85.79,
      "duration_beats": 3,
      "velocity": 0.75,
      "vibrato": "expressive"
     },
     {
      "pitch": "F#4",
-     "start_beat": 74.95,
+     "start_beat": 90.29,
      "duration_beats": 2.2,
      "velocity": 0.65
     },
     {
      "pitch": "F#4",
-     "start_beat": 77.45,
+     "start_beat": 92.79,
      "duration_beats": 2.2,
      "velocity": 0.65,
      "addons": {
@@ -440,7 +552,7 @@
     },
     {
      "pitch": "F#4",
-     "start_beat": 79.95,
+     "start_beat": 95.29,
      "duration_beats": 2.2,
      "velocity": 0.65,
      "addons": {
@@ -449,14 +561,14 @@
     },
     {
      "pitch": "D4",
-     "start_beat": 83.65,
+     "start_beat": 98.99,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m"
     },
     {
      "pitch": "E4",
-     "start_beat": 84.15,
+     "start_beat": 99.49,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m",
@@ -464,7 +576,7 @@
     },
     {
      "pitch": "F#4",
-     "start_beat": 84.65,
+     "start_beat": 99.99,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m",
@@ -472,7 +584,7 @@
     },
     {
      "pitch": "G4",
-     "start_beat": 85.15,
+     "start_beat": 100.49,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m",
@@ -480,7 +592,7 @@
     },
     {
      "pitch": "A4",
-     "start_beat": 85.65,
+     "start_beat": 100.99,
      "duration_beats": 1,
      "velocity": 0.73,
      "vowel": "m",
@@ -488,7 +600,7 @@
     },
     {
      "pitch": "B4",
-     "start_beat": 86.65,
+     "start_beat": 101.99,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m",
@@ -496,7 +608,7 @@
     },
     {
      "pitch": "A4",
-     "start_beat": 87.15,
+     "start_beat": 102.49,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m",
@@ -504,7 +616,7 @@
     },
     {
      "pitch": "G4",
-     "start_beat": 87.65,
+     "start_beat": 102.99,
      "duration_beats": 1,
      "velocity": 0.65,
      "vowel": "m",
@@ -512,7 +624,7 @@
     },
     {
      "pitch": "F#4",
-     "start_beat": 88.65,
+     "start_beat": 103.99,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m",
@@ -520,7 +632,7 @@
     },
     {
      "pitch": "E4",
-     "start_beat": 89.15,
+     "start_beat": 104.49,
      "duration_beats": 0.5,
      "velocity": 0.65,
      "vowel": "m",
@@ -528,7 +640,7 @@
     },
     {
      "pitch": "D4",
-     "start_beat": 89.65,
+     "start_beat": 104.99,
      "duration_beats": 2,
      "velocity": 0.65,
      "vowel": "m",
@@ -536,41 +648,41 @@
     },
     {
      "pitch": "F#4",
-     "start_beat": 93.15,
+     "start_beat": 108.49,
      "duration_beats": 3,
      "velocity": 0.72,
      "articulation": "trill"
     },
     {
      "pitch": "D4",
-     "start_beat": 97.65,
+     "start_beat": 112.99,
      "duration_beats": 1.5,
      "velocity": 0.72
     },
     {
      "pitch": "A4",
-     "start_beat": 99.15,
+     "start_beat": 114.49,
      "duration_beats": 1.5,
      "velocity": 0.75,
      "glide_beats": 0.5
     },
     {
      "pitch": "F#4",
-     "start_beat": 100.65,
+     "start_beat": 115.99,
      "duration_beats": 1.5,
      "velocity": 0.72,
      "glide_beats": 0.5
     },
     {
      "pitch": "D4",
-     "start_beat": 102.15,
+     "start_beat": 117.49,
      "duration_beats": 2,
      "velocity": 0.7,
      "glide_beats": 1
     },
     {
      "pitch": "F#4",
-     "start_beat": 105.65,
+     "start_beat": 120.99,
      "duration_beats": 2,
      "velocity": 0.75,
      "pitch_bend": [
@@ -586,7 +698,7 @@
     },
     {
      "pitch": "A4",
-     "start_beat": 108.15,
+     "start_beat": 123.49,
      "duration_beats": 2,
      "velocity": 0.75,
      "pitch_bend": [
@@ -606,181 +718,169 @@
     },
     {
      "pitch": "D4",
-     "start_beat": 111.65,
+     "start_beat": 126.99,
      "duration_beats": 0.15,
      "velocity": 0.7799999999999999
     },
     {
      "pitch": "E4",
-     "start_beat": 111.8,
+     "start_beat": 127.14,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "F#4",
-     "start_beat": 111.95,
+     "start_beat": 127.29,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "G4",
-     "start_beat": 112.1,
+     "start_beat": 127.44,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "A4",
-     "start_beat": 112.25,
+     "start_beat": 127.59,
      "duration_beats": 0.15,
      "velocity": 0.7799999999999999,
      "articulation": "legato"
     },
     {
      "pitch": "B4",
-     "start_beat": 112.4,
+     "start_beat": 127.74,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "C#5",
-     "start_beat": 112.55,
+     "start_beat": 127.89,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "D5",
-     "start_beat": 112.7,
+     "start_beat": 128.04,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "E5",
-     "start_beat": 112.85,
+     "start_beat": 128.19,
      "duration_beats": 0.15,
      "velocity": 0.7799999999999999,
      "articulation": "legato"
     },
     {
      "pitch": "F#5",
-     "start_beat": 113,
+     "start_beat": 128.34,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "E5",
-     "start_beat": 113.15,
+     "start_beat": 128.49,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "D5",
-     "start_beat": 113.3,
+     "start_beat": 128.64,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "C#5",
-     "start_beat": 113.45,
+     "start_beat": 128.79,
      "duration_beats": 0.15,
      "velocity": 0.7799999999999999,
      "articulation": "legato"
     },
     {
      "pitch": "B4",
-     "start_beat": 113.6,
+     "start_beat": 128.94,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "A4",
-     "start_beat": 113.75,
+     "start_beat": 129.09,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "G4",
-     "start_beat": 113.9,
+     "start_beat": 129.24,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "F#4",
-     "start_beat": 114.05,
+     "start_beat": 129.39,
      "duration_beats": 0.15,
      "velocity": 0.7799999999999999,
      "articulation": "legato"
     },
     {
      "pitch": "E4",
-     "start_beat": 114.2,
+     "start_beat": 129.54,
      "duration_beats": 0.15,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
      "pitch": "D4",
-     "start_beat": 114.35,
+     "start_beat": 129.69,
      "duration_beats": 1.5,
      "velocity": 0.7,
      "articulation": "legato"
     },
     {
-     "pitch": "F#3",
-     "start_beat": 117.35,
-     "duration_beats": 0.5,
-     "velocity": 0.72
-    },
-    {
      "pitch": "A3",
-     "start_beat": 117.85,
+     "start_beat": 132.69,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D4",
-     "start_beat": 118.35,
+     "start_beat": 133.19,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#4",
-     "start_beat": 118.85,
+     "start_beat": 133.69,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A4",
-     "start_beat": 119.35,
+     "start_beat": 134.19,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D5",
-     "start_beat": 119.85,
+     "start_beat": 134.69,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#5",
-     "start_beat": 120.35,
-     "duration_beats": 0.5,
-     "velocity": 0.72
-    },
-    {
-     "pitch": "A5",
-     "start_beat": 120.85,
+     "start_beat": 135.19,
      "duration_beats": 2,
      "velocity": 0.72
     }

@@ -4,7 +4,9 @@
  *
  * Tools:
  *   list_instruments  – catalog of instruments, ranges, drum map, SFX presets
+ *   get_guide         – how to play an instrument / write for a mood
  *   generate_sfx      – procedural retro sound effect → .wav
+ *   check_score       – density and suspect notes of a Score JSON, without rendering
  *   render_music      – Score JSON → mixed, limited stereo .wav
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -12,8 +14,18 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { instrumentCatalog, loadScoreFile, renderMusicToFile, renderSfxToFile } from "./engine/index.js";
 import { ScoreSchema, SfxRequestSchema } from "./schema.js";
+import { getGuides } from "./guides.js";
+import { checkScore } from "./check.js";
 
-const server = new McpServer({ name: "oscilla-mcp", version: "0.1.3" });
+const INSTRUCTIONS = [
+  "Oscilla renders JSON scores to WAV. Before writing notes: call list_instruments, pick the mood and instruments, then call get_guide with them and follow it (it starts with the arranging basics).",
+  "Plan which tracks play in which bars first: usually one melody, one harmony bed per register, one or two busy layers, one bass; save the full ensemble for one climax.",
+  "Call check_score after each section: it is instant and shows density per section and suspect notes by bar (information, not errors).",
+  "After rendering, read audio_check: is the melody's heard_pct high in every section (low is normal for accompaniment and percussion: don't turn them up for it), are notes off pitch or barely sounding, does the climax measure louder?",
+  "Render at milestones, fix what the render reports, render once more at most, then report each goal as achieved, missed or unverified (you cannot hear the result).",
+].join(" ");
+
+const server = new McpServer({ name: "oscilla-mcp", version: "0.1.4" }, { instructions: INSTRUCTIONS });
 
 const ok = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 const fail = (e: unknown) => ({
@@ -30,6 +42,22 @@ server.registerTool(
     inputSchema: {},
   },
   async () => ok(instrumentCatalog()),
+);
+
+server.registerTool(
+  "get_guide",
+  {
+    title: "Get playing guides",
+    description:
+      "Returns guides (Markdown): the arranging basics (roles, density, planning — included by default), playing guides for the instruments you picked (phrasing, note changes, register, speed limits in seconds, exceptions, mapped to score JSON, with a short example score) and an optional mood guide. " +
+      "Call it after choosing the instruments and mood and before writing notes. Instruments with a guide have has_guide: true in list_instruments. Call with no arguments to list the guides.",
+    inputSchema: {
+      instruments: z.array(z.string()).optional().describe('Instrument names, e.g. ["flute", "gayageum"].'),
+      mood: z.string().optional().describe("Optional mood guide name (call with no arguments to list them)."),
+      basics: z.boolean().optional().describe("Include the arranging basics (default true). Set false if you already read them this session."),
+    },
+  },
+  async (args) => ok(getGuides(args)),
 );
 
 server.registerTool(
@@ -50,13 +78,38 @@ server.registerTool(
 );
 
 server.registerTool(
+  "check_score",
+  {
+    title: "Check score without rendering",
+    description:
+      "Analyzes a Score JSON instantly, without rendering. Per track: notes per bar, % of time sounding, rest bars, range. Per section: average active tracks, busy tracks (≥ 4 onsets in a bar), sustained layers per register band; and how often the whole ensemble is silent. " +
+      "Also lists suspects with bar numbers: semitone clashes, notes outside the recommended range, notes past length_beats, and `bar` tags that don't match start_beat. " +
+      "Information, not pass/fail: compare the density with the mood guide's targets, and look at suspects before changing them. It cannot judge how the music sounds.",
+    inputSchema: {
+      score: ScoreSchema.optional().describe("The score object. See SKILL.md for the format."),
+      score_path: z.string().optional().describe("Alternative to `score`: path to a Score JSON file."),
+      section_bars: z.number().int().min(1).default(8).describe("Bars per section in the density table (default 8; use 4 for short loops)."),
+    },
+  },
+  async (args) => {
+    try {
+      const score = args.score ?? (args.score_path ? loadScoreFile(args.score_path) : undefined);
+      if (!score) throw new Error("Provide either `score` or `score_path`.");
+      return ok(checkScore(score, { section_bars: args.section_bars }));
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+server.registerTool(
   "render_music",
   {
     title: "Render music score",
     description:
       "Renders a multi-track Score JSON into a stereo 44.1 kHz 16-bit .wav with reverb, optional delay, and a master soft limiter (never clips). " +
       "Every instrument has sound styles: chip (8-bit), retro (16-bit synth, default) and model (acoustic instruments as physical models) — set score.style, track.style, or the `style` argument. " +
-      "Provide either `score` (object) or `score_path` (path to a .json file). Returns duration, loudness stats and warnings (e.g. notes outside an instrument's range). " +
+      "Provide either `score` (object) or `score_path` (path to a .json file). Returns duration, loudness stats and warnings (e.g. notes outside an instrument's range), plus `audio_check`, measured from the sound itself: how well each track is heard per section and what covers it, notes that sound off pitch or barely sound, loudness per section, tonal balance, silent gaps and the loop seam. " +
       "Timing is in beats: start_beat is absolute from song start; one beat = the time signature's denominator note.",
     inputSchema: {
       score: ScoreSchema.optional().describe("The score object. See SKILL.md for the format."),
@@ -66,13 +119,15 @@ server.registerTool(
         .enum(["chip", "retro", "model", "real"])
         .optional()
         .describe('Optional: force every track to one style — "chip" (NES 8-bit), "retro" (16-bit synth), "model" (acoustic instruments as physical models, with techniques/add-ons; "real" is an old alias of it). Handy for rendering the same score in several styles.'),
+      check_audio: z.boolean().default(true).describe("Measure the rendered sound and return `audio_check` (adds little time, never changes the sound). Set false for a shorter result."),
+      section_bars: z.number().int().min(1).default(8).describe("Bars per section in `audio_check` (default 8; use 4 for short loops)."),
     },
   },
   async (args) => {
     try {
       const score = args.score ?? (args.score_path ? loadScoreFile(args.score_path) : undefined);
       if (!score) throw new Error("Provide either `score` or `score_path`.");
-      return ok(renderMusicToFile(score, args.output_path, { style: args.style }));
+      return ok(renderMusicToFile(score, args.output_path, { style: args.style, audit: args.check_audio && { section_bars: args.section_bars } }));
     } catch (e) {
       return fail(e);
     }

@@ -30,6 +30,7 @@ export default {
   role: ["harmony", "melody"],
   range: ["A0", "C8"],
   slideCents: 0, // fixed pitches: a glissando is a run of notes
+  gliss: "white", // a glide is a glissando over the white keys (renderer.ts glissRun)
   gain: 0.45,
   family: "keys",
   percussive: true,

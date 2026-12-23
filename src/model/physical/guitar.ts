@@ -419,8 +419,8 @@ export function guitarVoice(c: GuitarCfg, key: string): PhysicalVoice {
     const ad = n.addons ?? {};
     const vel = Math.max(0.02, Math.min(1, n.vel));
     const harm = art === "harmonics";
-    const mult = harm ? 2 : 1; // touched at the 12th-fret node: two halves, an octave up (written = sounding pitch)
-    const F = n.f0; // sounding pitch
+    const mult = harm ? 2 : 1; // touched at the 12th-fret node: two halves, an octave up (sounds an octave above the written pitch, like the harp)
+    const F = n.f0; // written pitch (the harmonic sounds at F * mult)
     const pickW = Math.max(0, Math.min(1, ad["guitar.pick"] ?? c.pick));
     const palm = Math.max(0, Math.min(1, ad["guitar.palm_mute"] ?? 0));
 

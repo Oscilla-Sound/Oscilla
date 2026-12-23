@@ -153,6 +153,10 @@ export function taepyeongsoSpec(p: TpsParams, tune: OboeTuning = TPS_TUNE): Mode
       staccato: {},
       sul_ponticello: {},
       harmonics: {},
+      // the voice plays accents itself (breath swell in h, harder tongue push): the generic "accent" add-on's gain
+      // would multiply the breath pressure (gainAt) and shut the reed, so accented high notes started late
+      accent: { remove: ["accent"] },
+      marcato: { remove: ["accent"] },
     },
   };
 }

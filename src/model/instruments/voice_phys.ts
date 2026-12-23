@@ -1,185 +1,336 @@
 /**
- * Physical singing voice: female_voice (soprano / alto, vowels only, no words). Voice: physical/voice.ts — a later
- * male_voice reuses it with its own numbers (longer, heavier folds; a longer tract and trachea).
+ * The singers of `voice`: a handful of settings (VOICE_DEFAULTS) turned into the sizes of one body by voiceParams, and named
+ * singers and choirs as points in that space (VOICE_PRESETS). The sound itself: physical/voice.ts; syllables: physical/syllable.ts.
  *
- * Design values; sources:
- *  - Glottis (geometric model): female vocal folds L0 = 12 mm, thickness T0 = 4 mm, f_nat = 200 Hz (Birkholz, Drechsel & Stone,
- *    Interspeech 2019, female setting). Length grows as (f0/200)^0.5 but within 0.9–1.5 × L0 (design value; Birkholz 2019 is proportional to f0).
- *    Upper-edge phase lag 50°, amplitude 1 mm at 800 Pa (same paper). Above 330 Hz the amplitude shrinks as (330/f0)^0.35
- *    (folds get thinner and tighter on high notes, design value). Posterior chink length 4 mm (A_chink = 2·x_rest·4 mm, same paper).
- *  - Dynamics (h = 0 / 0.5 / 1): lung pressure 350 / 750 / 1500 Pa × (f0/330)^0.6 (within the common range for singing, design value); fold rest
- *    position x_rest and pulse skew s are set so that Rd (Fant 1995) measured in renders is ≈ 1.6–2.0 soft, ≈ 1.0–1.3 normal, ≈ 0.5–0.7 loud
- *    (the Rd assignment is an estimate): x_rest 0.55 / 0.35 / 0.15 mm, s 0 / 0.2 / 0.4 (v3–v6; changed in v7 as below). Double pulse d is 0: trying 0.05
- *    gave a −35 dB component at subharmonic positions (half the f0 spacing). In Birkholz 2019 too, d = 0 and 0.05 were
- *    preferred over 0.1 (the top-rated female setting is d = 0.05).
- *  - Breath add-on 1: opens both edges 0.6 mm wider (the posterior chink grows with it, design value).
- *  - Contact width of the fold cover 0.15 mm (design value; v4 0.15, v5–v6 0.25, back to 0.15 in v7 — to reduce the 'megaphone' sound).
- *    v7: rest position 0.70 / 0.50 / 0.30 mm, skew 0 / 0.1 / 0.25 (less pressed, source H1–H2 ≈ 9–10 dB at C4 normal): rounds the closure to reduce the highs of loud high notes.
- *  - Aspiration: Re_c 1200, gain 7 and low-pass (v5: 3-pole 2 kHz; v4 3-pole 2.5 kHz, v3 2-pole 3 kHz) are design values set so that voiced ÷ aspiration
- *    at 2–4 kHz above the glottis is roughly 10–20 dB at normal level (Klatt & Klatt 1990: aspiration is common in the F3 band of female voices — the numeric
- *    target is an estimate).
- *  - Vocal tract: 37 sections × 3.97 mm = 14.7 cm (female tract ≈ 14–15 cm, Fitch & Giedd 1999 — to be verified). Loss constants and wall values are
- *    in the physical/voice.ts header (female measurements of Hanna, Smith & Wolfe 2016). Velum junction after section 16 (estimate).
- *  - Below the glottis: trachea 1.8 cm² × 11 cm, bronchi widening toward the lungs 2.4 cm, lung-end reflection −0.8 (all estimates; female subglottal
- *    resonance values to be verified). The first subglottal resonance lands near 600–700 Hz.
- *  - Vowel area functions: not MRI data, but fitted so this tube (with walls and losses) gives published female mean F1/F2/F3 (7-term cosine
- *    of log area, 0.15–9 cm²). a = /ɑ/ 850/1220/2810, i = /i/ 310/2790/3310, u = /u/ 370/950/2670 Hz
- *    (Peterson & Barney, JASA 24(2), 1952). e·o are Korean ㅔ·ㅗ: mean F1/F2 of 5 Seoul women 575/2520, 494/811 Hz
- *    (Seong Cheoljae (성철재), "Acoustic analysis of eight Korean monophthongs" (한국어 단모음 8개에 대한 음향분석), Journal of the Acoustical Society of Korea (한국음향학회지) 23(6), 2004, 454–461, Table 3; speech, citation form).
- *    F3 is not in that paper, so e 3000, o 2700 Hz are estimates. (In v2, e·o were English /ɛ/·/ɔ/.)
- *  - Humming "m": an even 2.5 cm² tube with closed lips (0.005 cm²), velum open 1 cm². Nasal tract: 28 sections (11 cm, estimate), 0.6 →
- *    2.8 → 0.5 cm², nostrils 0.7 cm² (all estimates, to be verified).
- *  - Formant tuning on high notes: blend log areas toward an "open" jaw-dropped shape (the front of the a shape widened, mouth area up to 15 cm²)
- *    to keep F1 ≥ 1.08·f0; if still short, raise the larynx and pull the lips back to shorten the tube by up to 6 sections (2.4 cm, estimate).
- *    FEMALE_JAW_F1 was measured by rendering this tube (not a recording).
- *  - Wobble: Klatt flutter FL 25 % (Klatt & Klatt 1990: 25 % is "fairly realistic"; by formula rms ≈ 10.6 cents; slow wobble measured
- *    low-passed in renders ≈ 6 cents rms), per-period pitch 0.5 % and amplitude 5 % standard deviation (design value; measured jitter
- *    0.4–0.6 %, shimmer 0.1–0.5 dB), lung pressure rms 2 % (below 2 Hz).
- *  - Vibrato: 60 cents, 5.8 Hz, starts after 0.35 s over 0.4 s, rate and depth wobble slightly (trained singers 5.5–6.7 Hz,
- *    extent ±34–123 cents, mean ±71 — Prame, JASA 96(4), 1994 / JASA 102(1), 1997, checked via secondary sources, original to be verified;
- *    the values themselves are design values).
- *  - No numbers measured from recordings are used.
+ * Design values. Tract length by age and sex: order of magnitude of Fitch & Giedd 1999; fold length: Titze 1989; ageing (tremor,
+ * leak, weaker lungs): direction from the voice-ageing literature, amounts by ear. No numbers measured from recordings.
  */
 import type { InstrumentModel, ModelSpec, ParamMeta } from "../types.js";
-import { voiceVoice, type VoiceCfg, type VoiceProbe } from "../physical/voice.js";
+import { renderPhrase, type SungInput, type VoiceParams } from "../physical/voice.js";
+import { mulberry32 } from "../../engine/oscillators.js";
 
-const N = 37;
-
-export const FEMALE_VOWELS: Record<string, number[]> = {
-  a: [2.693, 2.375, 1.882, 1.388, 0.995, 0.728, 0.565, 0.481, 0.457, 0.482, 0.559, 0.695, 0.901, 1.188, 1.556, 1.998, 2.499, 3.049, 3.642, 4.286, 4.988, 5.748, 6.546, 7.332, 8.038, 8.593, 8.947, 9, 9, 8.963, 8.818, 8.7, 8.639, 8.638, 8.679, 8.733, 8.769],
-  e: [0.786, 0.773, 0.757, 0.761, 0.808, 0.929, 1.17, 1.601, 2.321, 3.423, 4.901, 6.519, 7.801, 8.287, 7.869, 6.848, 5.661, 4.621, 3.846, 3.327, 3.002, 2.795, 2.637, 2.469, 2.265, 2.035, 1.816, 1.653, 1.582, 1.64, 1.872, 2.352, 3.18, 4.448, 6.112, 7.834, 8.976],
-  i: [3.213, 3.212, 3.252, 3.406, 3.772, 4.482, 5.715, 7.672, 9, 9, 9, 9, 9, 9, 9, 5.964, 3.7, 2.337, 1.565, 1.137, 0.899, 0.762, 0.673, 0.605, 0.544, 0.486, 0.44, 0.414, 0.421, 0.475, 0.607, 0.871, 1.36, 2.193, 3.413, 4.801, 5.78],
-  o: [7.85, 6.987, 5.549, 3.963, 2.584, 1.581, 0.944, 0.579, 0.386, 0.295, 0.271, 0.303, 0.413, 0.663, 1.179, 2.164, 3.801, 5.986, 8.105, 9, 9, 8.222, 6.951, 5.895, 5.239, 4.99, 5.084, 5.409, 5.781, 5.956, 5.723, 5.055, 4.139, 3.236, 2.526, 2.068, 1.849],
-  u: [4.577, 5.384, 7.084, 9, 9, 9, 9, 6.899, 3.819, 1.94, 1.018, 0.619, 0.475, 0.478, 0.621, 0.969, 1.647, 2.724, 3.995, 4.902, 4.981, 4.338, 3.466, 2.752, 2.33, 2.195, 2.306, 2.613, 2.998, 3.25, 3.139, 2.625, 1.921, 1.291, 0.859, 0.616, 0.511],
-  m: Array.from({ length: N }, (_, k) => (k >= N - 2 ? 0.005 : 2.5)),
+const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const clamp = (x: number, lo: number, hi: number): number => (x < lo ? lo : x > hi ? hi : x);
+const smooth = (x: number, a: number, b: number): number => {
+  const u = clamp((x - a) / (b - a), 0, 1);
+  return u * u * (3 - 2 * u);
 };
 
-/** open-jaw shape for formant tuning (the 'a' shape with the jaw dropped further) and F1 along the blend toward it */
-export const FEMALE_OPEN = [1.676, 1.572, 1.389, 1.166, 0.943, 0.75, 0.6, 0.498, 0.44, 0.423, 0.447, 0.519, 0.656, 0.879, 1.215, 1.679, 2.261, 3.058, 4.17, 5.537, 7.146, 9.022, 11.245, 13.928, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15];
-export const FEMALE_JAW_B = [0, 0.2, 0.4, 0.6, 0.8, 1];
-export const FEMALE_JAW_F1: Record<string, number[]> = {
-  a: [850, 870, 889, 906, 923, 937],
-  e: [575, 713, 840, 929, 962, 937],
-  i: [310, 448, 622, 799, 914, 937],
-  o: [493, 572, 657, 748, 842, 937],
-  u: [370, 473, 588, 709, 828, 937],
-  m: [0, 0, 0, 0, 0, 0],
+/** A singer. 0..1 unless noted. */
+export const VOICE_DEFAULTS = {
+  gender: 1, // 0 = man, 1 = woman
+  age: 0.26, // years / 100
+  depth: 0.5, // 0 = small and bright, 1 = big and dark: length of the tract, ± 11 %
+  breath: 0.15,
+  firmness: 0.45, // 0 = soft and round, 1 = firm, carries
+  nasal: 0,
+  vibrato: 0.38, // depth, × 60 cents
+  vibRate: 5.5, // Hz
+  pitchDrift: 0.1, // spread of the pitch miss per note, × 35 cents
+  glide: 0.3, // time to the next pitch: 0 = 10 ms, 0.3 = 64 ms, 1 = 300 ms (stepTime)
+  falsetto: 0.45, // 0 = stays in chest voice, 1 = head voice early
+  diction: 0.25, // 0 = crisp, 1 = sounds melt into each other
+  ensemble: 1, // singers, 1 .. 6
 };
+export type VoiceSettings = typeof VOICE_DEFAULTS & Record<string, number>;
 
-/** subglottal areas, cm², lungs → glottis: bronchi widening toward the lungs, then the trachea (estimates) */
-export const FEMALE_SUB = [5, 4, 3.2, 2.6, 2.2, 2.0, ...Array.from({ length: 28 }, () => 1.8)];
+const META = {
+  gender: { min: 0, max: 1, step: 0.05, effect: "0 = man … 1 = woman: length of the vocal tract and folds, size of the windpipe" },
+  age: { min: 0.05, max: 0.85, step: 0.01, effect: "age ÷ 100: a child's small tract and folds grow up by 18; from about 55 the voice trembles, leaks and weakens" },
+  depth: { min: 0, max: 1, step: 0.05, effect: "a longer tract: bigger and darker" },
+  breath: { min: 0, max: 1, step: 0.05, effect: "folds stay apart: air leaks and hisses, softer harmonics" },
+  firmness: { min: 0, max: 1, step: 0.05, effect: "folds close faster and more fully, tighter tube above them: brighter, carries further" },
+  nasal: { min: 0, max: 1, step: 0.05, effect: "soft palate left open: part of the sound goes through the nose" },
+  vibrato: { min: 0, max: 1, step: 0.05, effect: "vibrato depth, × 60 cents (0 = straight tone); deeper also starts sooner" },
+  vibRate: { min: 3.5, max: 7.5, step: 0.1, effect: "vibrato rate, Hz" },
+  pitchDrift: { min: 0, max: 1, step: 0.05, effect: "how far notes miss their pitch by chance, and how unsteady they are" },
+  glide: { min: 0, max: 1, step: 0.05, effect: "how long the pitch takes to the next note: 0 = 10 ms, 0.3 = 64 ms, 1 = 300 ms" },
+  falsetto: { min: 0, max: 1, step: 0.05, effect: "register change: 0 = chest voice stays longer (belting), 1 = light head voice early" },
+  diction: { min: 0, max: 1, step: 0.05, effect: "how slowly jaw, tongue and lips move" },
+  ensemble: { min: 1, max: 6, step: 1, effect: "number of singers, each with their own body, timing and tuning" },
+} satisfies Record<keyof typeof VOICE_DEFAULTS, ParamMeta>;
 
-export function femaleCfg(p: Record<string, number>, vowels = FEMALE_VOWELS, jawF1 = FEMALE_JAW_F1): VoiceCfg {
-  const mm = 1e-3;
+/** score add-on id → setting it replaces */
+export const VOICE_SETTING_IDS: Record<string, keyof typeof VOICE_DEFAULTS> = {
+  "voice.gender": "gender",
+  "voice.age": "age",
+  "voice.depth": "depth",
+  "voice.breath": "breath",
+  "voice.firmness": "firmness",
+  "voice.nasal": "nasal",
+  "voice.vibrato": "vibrato",
+  "voice.drift": "pitchDrift",
+  "voice.glide": "glide",
+  "voice.falsetto": "falsetto",
+  "voice.diction": "diction",
+  "voice.singers": "ensemble",
+};
+/** add-on weights are 0..1: voice.singers 0 = one singer, 0.2 = two … 1 = six */
+const fromWeight = (key: keyof typeof VOICE_DEFAULTS, w: number): number => (key === "ensemble" ? 1 + Math.round(5 * w) : w);
+
+export interface VoicePreset {
+  group: "solo" | "choir" | "pop" | "character";
+  label: string;
+  /** Korean name, for the listening page */
+  ko: string;
+  /** comfortable range */
+  range: [string, string];
+  set: Partial<typeof VOICE_DEFAULTS>;
+}
+export const VOICE_PRESETS = {
+  clear_female: { group: "solo", label: "clear woman", ko: "맑은 여성 솔로", range: ["A3", "G5"], set: { gender: 1.0, age: 0.26, depth: 0.50, breath: 0.12, firmness: 0.46, vibrato: 0.36, vibRate: 5.5, pitchDrift: 0.08, glide: 0.28, falsetto: 0.45, diction: 0.22, ensemble: 1 } },
+  clear_soprano: { group: "solo", label: "clear soprano", ko: "맑은 소프라노", range: ["C4", "A5"], set: { gender: 1.0, age: 0.24, depth: 0.40, breath: 0.08, firmness: 0.56, vibrato: 0.42, vibRate: 5.8, pitchDrift: 0.05, glide: 0.22, falsetto: 0.48, diction: 0.18, ensemble: 1 } },
+  warm_female: { group: "solo", label: "warm alto", ko: "따뜻한 여성 (알토)", range: ["F3", "E5"], set: { gender: 0.85, age: 0.4, depth: 0.7, breath: 0.12, firmness: 0.45, vibrato: 0.4, vibRate: 5.3, pitchDrift: 0.08, glide: 0.28, falsetto: 0.45, diction: 0.24, ensemble: 1 } },
+  powerful_female: { group: "solo", label: "strong woman", ko: "힘 있는 여성", range: ["A3", "A5"], set: { gender: 0.95, age: 0.30, depth: 0.56, breath: 0.05, firmness: 0.72, vibrato: 0.48, vibRate: 5.8, pitchDrift: 0.06, glide: 0.22, falsetto: 0.20, diction: 0.16, ensemble: 1 } },
+  breathy_female: { group: "solo", label: "breathy, intimate woman", ko: "숨 섞인 여성", range: ["G3", "D5"], set: { gender: 1.0, age: 0.25, depth: 0.48, breath: 0.52, firmness: 0.24, vibrato: 0.24, vibRate: 5.4, pitchDrift: 0.12, glide: 0.36, falsetto: 0.62, diction: 0.34, ensemble: 1 } },
+  husky_middle_female: { group: "solo", label: "husky middle-aged woman", ko: "허스키한 중년 여성", range: ["F3", "C5"], set: { gender: 0.88, age: 0.48, depth: 0.72, breath: 0.32, firmness: 0.36, vibrato: 0.32, vibRate: 5.1, pitchDrift: 0.12, glide: 0.36, falsetto: 0.40, diction: 0.32, ensemble: 1 } },
+  clear_male: { group: "solo", label: "clear tenor", ko: "맑은 테너", range: ["C3", "A4"], set: { gender: 0.10, age: 0.26, depth: 0.46, breath: 0.08, firmness: 0.56, vibrato: 0.36, vibRate: 5.5, pitchDrift: 0.07, glide: 0.26, falsetto: 0.40, diction: 0.20, ensemble: 1 } },
+  warm_male: { group: "solo", label: "warm baritone", ko: "따뜻한 바리톤", range: ["G2", "E4"], set: { gender: 0.00, age: 0.35, depth: 0.68, breath: 0.14, firmness: 0.48, vibrato: 0.34, vibRate: 5.2, pitchDrift: 0.08, glide: 0.30, falsetto: 0.42, diction: 0.24, ensemble: 1 } },
+  husky_male: { group: "solo", label: "husky man", ko: "허스키한 남성", range: ["A2", "F4"], set: { gender: 0.05, age: 0.42, depth: 0.6, breath: 0.42, firmness: 0.36, vibrato: 0.2, vibRate: 5.2, pitchDrift: 0.12, glide: 0.32, falsetto: 0.45, diction: 0.3, ensemble: 1 } },
+  neutral: { group: "solo", label: "between man and woman", ko: "중성적인 목소리", range: ["C3", "C5"], set: { gender: 0.5, age: 0.25, depth: 0.5, breath: 0.12, firmness: 0.46, vibrato: 0.3, vibRate: 5.5, pitchDrift: 0.08, glide: 0.26, falsetto: 0.45, diction: 0.22, ensemble: 1 } },
+  choir_soprano: { group: "choir", label: "soprano choir", ko: "소프라노 합창", range: ["C4", "A5"], set: { gender: 1.0, age: 0.24, depth: 0.42, breath: 0.12, firmness: 0.48, vibrato: 0.28, vibRate: 5.6, pitchDrift: 0.14, glide: 0.28, falsetto: 0.45, diction: 0.28, ensemble: 4 } },
+  choir_alto: { group: "choir", label: "alto choir", ko: "알토 합창", range: ["G3", "E5"], set: { gender: 0.85, age: 0.34, depth: 0.68, breath: 0.14, firmness: 0.42, vibrato: 0.26, vibRate: 5.3, pitchDrift: 0.14, glide: 0.30, falsetto: 0.50, diction: 0.30, ensemble: 4 } },
+  choir_tenor: { group: "choir", label: "tenor choir", ko: "테너 합창", range: ["C3", "A4"], set: { gender: 0.10, age: 0.28, depth: 0.44, breath: 0.10, firmness: 0.54, vibrato: 0.28, vibRate: 5.4, pitchDrift: 0.14, glide: 0.26, falsetto: 0.42, diction: 0.26, ensemble: 4 } },
+  choir_bass: { group: "choir", label: "bass choir", ko: "베이스 합창", range: ["F2", "D4"], set: { gender: 0.00, age: 0.36, depth: 0.78, breath: 0.12, firmness: 0.50, vibrato: 0.22, vibRate: 5.0, pitchDrift: 0.14, glide: 0.30, falsetto: 0.35, diction: 0.30, ensemble: 4 } },
+  choir_kids: { group: "choir", label: "children's choir", ko: "어린이 합창", range: ["B3", "F5"], set: { gender: 0.60, age: 0.10, depth: 0.45, breath: 0.16, firmness: 0.38, vibrato: 0.06, vibRate: 5.8, pitchDrift: 0.22, glide: 0.22, falsetto: 0.55, diction: 0.20, ensemble: 4 } },
+  kpop_girl_clear: { group: "pop", label: "bright K-pop girl", ko: "걸그룹 메인보컬", range: ["A3", "G5"], set: { gender: 1.0, age: 0.16, depth: 0.30, breath: 0.10, firmness: 0.62, vibrato: 0.16, vibRate: 5.8, pitchDrift: 0.04, glide: 0.16, falsetto: 0.36, diction: 0.10, ensemble: 1 } },
+  kpop_girl_dreamy: { group: "pop", label: "airy, dreamy K-pop girl", ko: "몽환·음색 보컬 (여)", range: ["G3", "E5"], set: { gender: 1.0, age: 0.16, depth: 0.36, breath: 0.42, firmness: 0.26, vibrato: 0.10, vibRate: 5.4, pitchDrift: 0.05, glide: 0.30, falsetto: 0.64, diction: 0.22, ensemble: 1 } },
+  kpop_boy_tenor: { group: "pop", label: "bright K-pop boy", ko: "보이그룹 메인보컬", range: ["C3", "A4"], set: { gender: 0.18, age: 0.17, depth: 0.32, breath: 0.09, firmness: 0.62, vibrato: 0.18, vibRate: 5.7, pitchDrift: 0.04, glide: 0.16, falsetto: 0.38, diction: 0.10, ensemble: 1 } },
+  kpop_boy_soft: { group: "pop", label: "soft, sweet K-pop boy", ko: "감성 미성 보컬 (남)", range: ["B2", "G4"], set: { gender: 0.24, age: 0.16, depth: 0.38, breath: 0.32, firmness: 0.32, vibrato: 0.14, vibRate: 5.4, pitchDrift: 0.05, glide: 0.28, falsetto: 0.60, diction: 0.20, ensemble: 1 } },
+  kid_kindergarten: { group: "character", label: "child of 6", ko: "어린이 · 유치원 (6세)", range: ["C4", "G5"], set: { gender: 0.58, age: 0.06, depth: 0.34, breath: 0.14, firmness: 0.32, vibrato: 0.04, vibRate: 6.0, pitchDrift: 0.12, glide: 0.22, falsetto: 0.55, diction: 0.22, ensemble: 1 } },
+  kid_elementary: { group: "character", label: "child of 11", ko: "어린이 · 초등 (11세)", range: ["A3", "F5"], set: { gender: 0.62, age: 0.11, depth: 0.42, breath: 0.14, firmness: 0.42, vibrato: 0.08, vibRate: 5.8, pitchDrift: 0.14, glide: 0.20, falsetto: 0.50, diction: 0.16, ensemble: 1 } },
+  child_sprite: { group: "character", label: "small child or sprite", ko: "어린이 / 정령", range: ["B3", "F5"], set: { gender: 0.65, age: 0.09, depth: 0.38, breath: 0.18, firmness: 0.35, vibrato: 0.05, vibRate: 5.8, pitchDrift: 0.20, glide: 0.20, falsetto: 0.55, diction: 0.18, ensemble: 1 } },
+  elder_female: { group: "character", label: "old woman", ko: "할머니", range: ["F3", "C5"], set: { gender: 0.85, age: 0.78, depth: 0.62, breath: 0.32, firmness: 0.30, vibrato: 0.42, vibRate: 4.7, pitchDrift: 0.35, glide: 0.42, falsetto: 0.55, diction: 0.45, ensemble: 1 } },
+  elder_male: { group: "character", label: "old man", ko: "할아버지", range: ["A2", "D4"], set: { gender: 0.08, age: 0.80, depth: 0.72, breath: 0.30, firmness: 0.32, vibrato: 0.38, vibRate: 4.5, pitchDrift: 0.35, glide: 0.42, falsetto: 0.45, diction: 0.45, ensemble: 1 } },
+} satisfies Record<string, VoicePreset>;
+export type VoicePresetName = keyof typeof VOICE_PRESETS;
+export const VOICE_PRESET_NAMES = Object.keys(VOICE_PRESETS) as [VoicePresetName, ...VoicePresetName[]];
+
+/** the settings of a preset with the score's add-ons on top */
+export function voiceSettings(preset?: string, addons?: Record<string, number>): VoiceSettings {
+  const s: Record<string, number> = { ...VOICE_DEFAULTS, ...(VOICE_PRESETS as Record<string, VoicePreset>)[preset ?? "clear_female"]?.set };
+  for (const [id, key] of Object.entries(VOICE_SETTING_IDS)) if (addons?.[id] !== undefined) s[key] = fromWeight(key, addons[id]);
+  return s as VoiceSettings;
+}
+
+/** Settings → the sizes of the body; safe over the whole range of every setting. */
+export function voiceParams(s: VoiceSettings): VoiceParams {
+  const g = clamp(s.gender, 0, 1);
+  const age = clamp(s.age, 0.05, 0.85);
+  const years = age * 100;
+  const grown = smooth(years, 5, 18); // 0 = kindergarten child (5y), 1 = adult
+  const old = smooth(years, 55, 85); // 0 = young/middle, 1 = elder
+  const depth = clamp(s.depth, 0, 1);
+  const breath = clamp(s.breath, 0, 1);
+  const firm = clamp(s.firmness, 0, 1);
+  const nasal = clamp(s.nasal, 0, 1);
+  const vib = clamp(s.vibrato, 0, 1);
+  const vibRate = clamp(s.vibRate, 3.5, 7.5);
+  const drift = clamp(s.pitchDrift, 0, 1);
+  const glide = clamp(s.glide, 0, 1);
+  const falsetto = clamp(s.falsetto, 0, 1);
+  const diction = clamp(s.diction, 0, 1);
+  const husky = smooth(years, 35, 55) * smooth(breath, 0.25, 0.65);
+
+  const body = (child: number, man: number, woman: number) => lerp(child, lerp(man, woman, g), grown);
+
+  // Tract length in sections (dx ≈ 3.97 mm) scaled by age, gender, and depth (±11%)
+  const baseN = body(28, 43, 37) * (1 + 0.02 * smooth(years, 20, 60)) * (1 + 0.22 * (depth - 0.5));
+  const N = Math.round(clamp(baseN, 26, 52));
+  const sizeScale = N / 37;
+
+  // Fixed per-speaker epilarynx (shared across ALL vowels!)
+  const epiN = Math.round(clamp(N * 0.165, 4, 9));
+  // Higher firmness slightly narrows the epilarynx for cleaner singer's ring (never per vowel)
+  const epiFirm = 1 - 0.26 * (firm - 0.45);
+  const epiAreaCm2 = clamp(body(0.44, 0.72, 0.62) * (1 + 0.08 * (depth - 0.5)) * epiFirm, 0.34, 1.05);
+
+  // Closed-end piriform fossae side branch coupled right after the epilarynx
+  const pfN = Math.round(clamp(Math.round(5 * sizeScale), 3, 8));
+  const pfAreaCm2 = clamp(body(0.80, 1.65, 1.35) * (1 + 0.12 * (depth - 0.5)), 0.6, 2.2);
+
+  const velumJ = Math.min(N - 6, Math.max(epiN + 2, Math.round(N * 0.44)));
+
+  // Subglottal trachea area scales with body size squared
+  const subScale = clamp(sizeScale * sizeScale, 0.55, 1.45);
+  const subLen = Math.round(clamp(34 * sizeScale, 24, 42));
+  const subBase = [5.0, 4.0, 3.2, 2.6, 2.2, 2.0];
+  const subAreasCm2 = Array.from({ length: subLen }, (_, k) => (k < subBase.length ? subBase[k] : 1.8) * subScale);
+
+  // Vocal fold geometry (child anchored at 5y so kindergarten & elementary separate cleanly)
+  const L0 = body(6.2, 15.8, 10.5) * 1e-3;
+  const T0 = body(2.0, 5.1, 3.2) * 1e-3;
+  const fNat = body(325, 118, 210);
+  const fRef = body(410, 165, 330);
+  const kFold = Math.sqrt(L0 / 10.5e-3);
+
+  // Lung pressure (weakens slightly with age)
+  const weak = 1 - 0.18 * old;
+  const ps = [375 * weak, 810 * weak, 1540 * weak];
+
+  // Glottal pulse shape: controlled by breath, firmness, and natural child softness (NEVER by vowel!)
+  const fOff = firm - 0.45;
+  const bOff = breath - 0.15;
+  const kid = 1 - grown; // 1 = young child, 0 = adult
+  const oq = [
+    clamp(0.81 + 0.11 * bOff - 0.08 * fOff + 0.05 * kid, 0.48, 0.93),
+    clamp(0.69 + 0.12 * bOff - 0.10 * fOff + 0.06 * kid, 0.44, 0.90),
+    clamp(0.59 + 0.11 * bOff - 0.10 * fOff + 0.06 * kid, 0.40, 0.86),
+  ];
+  const skew = [
+    clamp(0.19 - 0.12 * bOff + 0.16 * fOff - 0.08 * kid, 0.05, 0.72),
+    clamp(0.35 - 0.14 * bOff + 0.20 * fOff - 0.10 * kid, 0.08, 0.74),
+    clamp(0.49 - 0.14 * bOff + 0.18 * fOff - 0.10 * kid, 0.12, 0.76),
+  ];
+  const returnSmooth = [
+    clamp(0.175 + 0.075 * bOff - 0.065 * fOff + 0.030 * kid, 0.04, 0.28),
+    clamp(0.132 + 0.065 * bOff - 0.055 * fOff + 0.035 * kid, 0.035, 0.26),
+    clamp(0.102 + 0.055 * bOff - 0.045 * fOff + 0.035 * kid, 0.03, 0.24),
+  ];
+  const chinkRest = [
+    Math.max(0.02e-3, (0.38e-3 + 0.10e-3 * old) * kFold),
+    Math.max(0.01e-3, (0.20e-3 + 0.08e-3 * old) * kFold),
+    Math.max(0.0, (0.06e-3 + 0.05e-3 * old) * kFold),
+  ];
+
+  // Register transition (chest → head)
+  const headF = body(480, 330, 520) * Math.pow(2, 2.0 * (0.45 - falsetto));
+
+  // Diction controls articulator speeds (0 = crisp fast, 1 = soft slow)
+  const artSpeedScale = lerp(1.28, 0.58, diction);
+
   return {
-    glottis: { L0: p.foldLen * mm, T0: p.foldThick * mm, fNat: 200, lenExp: 0.5, lenMin: 0.9, lenMax: 1.5, phase: p.phaseLag, xmax800: 1e-3, fHigh: 330, relExp: 0.35, chinkLen: 4 * mm, contact: p.contact * mm, softMin: 8 },
-    effort: {
-      ps: [p.psSoft, p.psMid, p.psLoud],
-      xRest1: [p.restSoft * mm, p.restMid * mm, p.restLoud * mm],
-      xRest2: [p.restSoft * mm, p.restMid * mm, p.restLoud * mm],
-      skew: [p.skewSoft, p.skewMid, p.skewLoud],
-      xRel: [1, 1, 1],
-      dPulse: [p.dPulse, p.dPulse, 0],
-    },
-    psExp: p.psExp,
-    fRef: 330,
-    breathRest: 0.6 * mm,
-    reC: 1200,
-    noise: p.noise,
-    noiseHz: p.noiseHz,
-    noisePoles: p.noisePoles,
-    noiseAt: 1,
-    tractN: N,
-    velum: 16,
-    loss0: p.loss0,
-    loss1: p.loss1,
-    walls: { m: 15, k: 2.1e5, r: 1e4 },
-    nasal: Array.from({ length: 28 }, (_, k) => { const x = k / 27; return 0.6 + 2.2 * Math.sin(Math.PI * Math.min(1, x * 1.15)) + (x > 0.9 ? -0.3 : 0); }),
-    nostril: 0.7,
-    velumOpen: 1.0e-4,
-    sub: FEMALE_SUB,
-    lungRefl: -0.8,
-    vowels,
-    open: FEMALE_OPEN,
-    jawJ: FEMALE_JAW_B,
-    jawF1,
-    tuneRatio: p.tuneRatio,
-    jawMax: 1,
-    raiseMax: 6,
-    shorten: p.tractShorten,
-    wobble: { flutter: p.flutter, jitter: p.jitter, shimmer: p.shimmer, psDrift: p.psDrift, psDriftHz: 2 },
-    rise: [0.06, 0.012],
-    release: 0.07,
-    vowelGlide: 0.08,
-    slurGlide: 0.05,
+    N,
+    epiN,
+    epiAreaCm2,
+    pfN,
+    pfAreaCm2,
+    velumJ,
+    nostrilCm2: 0.7 * Math.sqrt(sizeScale),
+    velumRestCm2: nasal * 0.55, // resting velum opening for nasal voice (cm²)
+    loss0: 0.0021 + 0.00015 * g,
+    loss1: 0.00078 + 0.00004 * g,
+    lossHf: 0.052 * (37 / N),
+    subAreasCm2,
+    L0,
+    T0,
+    fNat,
+    fRef,
+    xmax800: 1.05e-3 * kFold,
+    chinkLen: body(3.0, 2.8, 3.8) * 1e-3,
+    ps,
+    psExp: 0.55,
+    oq,
+    skew,
+    returnSmooth,
+    chinkRest,
+    breath,
+    headF,
+    headOqAdd: (0.04 + 0.05 * falsetto) * (1 - 0.35 * firm),
+    headSkewDrop: (0.08 + 0.10 * falsetto) * (1 - 0.45 * firm),
+    reC: lerp(1280, 740, Math.pow(breath, 0.85)) * (1 - 0.16 * kid),
+    noiseGain: lerp(1.1, 10.2, Math.pow(breath, 1.35)) * (1 + 0.22 * kid),
+    noiseHz: lerp(3000, 4800, breath) * (1 + 0.08 * kid),
+    vibratoDepthCents: vib * 60,
+    vibratoRate: vibRate,
+    vibratoDelay: lerp(0.36, 0.15, vib),
+    flutter: 1.8 + 6.5 * drift + 5.5 * old + 2.0 * husky,
+    jitter: 0.00018 + 0.00045 * drift + 0.0018 * old + 0.0005 * husky,
+    shimmer: 0.0025 + 0.005 * drift + 0.018 * old + 0.007 * husky,
+    tremor: 0.0095 * old,
+    missCents: drift * 35,
+    psDrift: 0.026 + 0.018 * old + 0.012 * drift,
+    psDriftHz: 1.5,
+    tractDrift: 0.022 + 0.010 * old,
+    glide,
+    artSpeedScale,
   };
 }
 
-const FEMALE = {
-  foldLen: 11, foldThick: 3.4, phaseLag: 50,
-  psSoft: 350, psMid: 750, psLoud: 1500, psExp: 0.6,
-  restSoft: 0.7, restMid: 0.55, restLoud: 0.35, skewSoft: 0, skewMid: 0.05, skewLoud: 0.15, dPulse: 0,
-  noise: 7, noiseHz: 2000, noisePoles: 3, contact: 0.2, loss0: 0.0022, loss1: 0.0008,
-  flutter: 25, jitter: 0.004, shimmer: 0.04, psDrift: 0.035,
-  vibDepth: 40, vibRate: 5.8, vibDelay: 0.45, tuneRatio: 1.08, tractShorten: 2, scoopCents: 35, scoopTau: 0.05,
-};
-type FP = typeof FEMALE & Record<string, number>;
+/** middle of a body's singing range, midi: where its level is set */
+const middleOf = (p: VoiceParams): number => Math.round(72 + 12 * Math.log2(p.fRef / 440));
+/**
+ * A voice gets about 0.9 dB louder per semitone at the same effort. Half of that stays; the rest is evened out note by note, as
+ * the other instruments are calibrated per register, so a low line is not lost in a mix.
+ */
+const EVEN_DB = 0.45;
 
-const META = {
-  foldLen: { min: 8, max: 20, step: 0.5, effect: "vocal-fold length at the natural pitch, mm (a male voice ≈ 16): longer = more flow, a bigger, darker voice" },
-  foldThick: { min: 2, max: 8, step: 0.1, effect: "fold thickness, mm: more air mass in the glottis, a more skewed flow pulse" },
-  phaseLag: { min: 0, max: 120, step: 1, effect: "how far (degrees) the upper fold edge lags the lower one (the wave travelling up the folds)" },
-  psSoft: { min: 150, max: 1500, step: 10, effect: "lung pressure for the softest notes, Pa" },
-  psMid: { min: 300, max: 2500, step: 10, effect: "lung pressure for medium notes, Pa" },
-  psLoud: { min: 500, max: 4000, step: 10, effect: "lung pressure for the loudest notes, Pa" },
-  psExp: { min: 0, max: 1.5, step: 0.05, effect: "how much the pressure rises with pitch: × (f0 / 330 Hz)^psExp" },
-  restSoft: { min: -0.3, max: 2, step: 0.05, effect: "rest opening of the folds when soft, mm (larger = breathier, longer open phase)" },
-  restMid: { min: -0.3, max: 2, step: 0.05, effect: "rest opening at medium loudness, mm" },
-  restLoud: { min: -0.5, max: 2, step: 0.05, effect: "rest opening when loud, mm (below 0 = pressed together: short open phase, bright)" },
-  skewSoft: { min: -0.5, max: 0.6, step: 0.05, effect: "flow-pulse skew when soft (slow opening, quick closing = brighter)" },
-  skewMid: { min: -0.5, max: 0.6, step: 0.05, effect: "flow-pulse skew at medium loudness" },
-  skewLoud: { min: -0.5, max: 0.6, step: 0.05, effect: "flow-pulse skew when loud" },
-  dPulse: { min: 0, max: 0.3, step: 0.01, effect: "double pulsing (every 2nd cycle slightly weaker): a touch of roughness" },
-  noise: { min: 0, max: 20, step: 0.1, effect: "turbulence strength of the glottal jet (aspiration; made by the flow, nothing mixed in)" },
-  noiseHz: { min: 1000, max: 12000, step: 100, effect: "upper corner of the turbulence spectrum, Hz" },
-  noisePoles: { min: 1, max: 4, step: 1, effect: "order of the turbulence spectrum's fall above noiseHz (each pole −6 dB/oct; the lips add +6)" },
-  contact: { min: 0, max: 0.3, step: 0.005, effect: "soft contact of the fold covers, mm: the folds meet gradually instead of slapping shut (rounder, less fizzy highs)" },
-  loss0: { min: 0, max: 0.01, step: 0.0001, effect: "tract wall/viscous loss per section (wider formant bandwidths)" },
-  loss1: { min: 0, max: 0.01, step: 0.0001, effect: "extra loss in narrow parts of the tract (÷ √area)" },
-  flutter: { min: 0, max: 60, step: 1, effect: "slow pitch flutter, Klatt FL percent (25 ≈ natural sustained vowel)" },
-  jitter: { min: 0, max: 0.02, step: 0.0005, effect: "cycle-to-cycle pitch variation (rms share)" },
-  shimmer: { min: 0, max: 0.2, step: 0.005, effect: "cycle-to-cycle fold-amplitude variation (rms share)" },
-  psDrift: { min: 0, max: 0.1, step: 0.005, effect: "slow lung-pressure wander, rms share (below ≈ 2 Hz)" },
-  vibDepth: { min: 0, max: 150, step: 1, effect: "default vibrato depth, cents" },
-  vibRate: { min: 3, max: 8, step: 0.1, effect: "default vibrato rate, Hz" },
-  vibDelay: { min: 0, max: 1.5, step: 0.05, effect: "seconds before the vibrato starts" },
-  tuneRatio: { min: 0, max: 1.5, step: 0.01, effect: "formant tuning: keep F1 above f0 × this on high notes (0 = off)" },
-  scoopCents: { min: 0, max: 100, step: 1, effect: "a phrase starts this many cents below the note and slides up (0 = straight onto the pitch)" },
-  scoopTau: { min: 0.01, max: 0.2, step: 0.005, effect: "time constant of that slide up, s" },
-  tractShorten: { min: 0, max: 4, step: 1, effect: "vocal tract shorter by this many sections (3.97 mm each) at every pitch: all formants up by 37/(37 − n) — a smaller, younger-sounding singer" },
-} satisfies Record<string, ParamMeta>;
+/** the level: a fairly loud "a" in the middle of this body's range has rms 1 */
+function levelOf(p: VoiceParams): number {
+  const midi = middleOf(p);
+  const x = renderPhrase({ ...p, missCents: 0, vibratoDepthCents: 0 }, [{ syl: "a", midi, dur: 0.6, vel: 0.7 }], { seed: 1 });
+  let a = 0;
+  const n = Math.round(0.6 * 44100);
+  for (let i = 0; i < n; i++) a += x[i] * x[i];
+  return 1 / Math.max(1e-12, Math.sqrt(a / n));
+}
 
-export function femaleSpec(p: FP, probe?: VoiceProbe): ModelSpec {
+export function voiceSpec(set: VoiceSettings): ModelSpec {
+  const solo = voiceParams(set);
+  const players = Math.round(clamp(set.ensemble, 1, 6));
+  let level = 0;
   return {
-    name: "female_voice",
+    name: "voice",
     family: "voice",
     mono: true,
     source: () => ({ ratio: [1], db: [0] }),
     phase: { rule: "random", align: () => 0 },
-    physical: voiceVoice(femaleCfg(p), probe),
-    addons: [
-      { id: "vibrato", params: { depth: p.vibDepth, rate: p.vibRate, delay: p.vibDelay, fade: 0.4, ampDb: 0.3, jitter: 0.2 } },
-      // a phrase starts from a little below the note and settles (a singer finding the pitch)
-      ...(p.scoopCents ? [{ id: "onset_pitch", params: { cents: -p.scoopCents, tau: p.scoopTau, spread: 0.4, velScale: 0.3 } }] : []),
-    ],
+    ownLevel: true,
+    physical: (n, io) => {
+      const seed = Math.floor(io.rng() * 4294967296);
+      let p = solo;
+      if (players > 1) {
+        // every singer of a choir has a slightly different body
+        const r = mulberry32(seed);
+        const near = (x: number, d: number) => x + (r() * 2 - 1) * d;
+        p = voiceParams({ ...set, depth: near(set.depth, 0.06), vibRate: near(set.vibRate, 0.35), breath: near(set.breath, 0.03) });
+      }
+      const segs = n.segs ?? [{ t: 0, midi: n.midi, vowel: n.vowel }];
+      const notes = segs.map((s, k): SungInput => ({
+        midi: s.midi,
+        dur: (k + 1 < segs.length ? segs[k + 1].t : n.dur) - s.t,
+        vel: s.vel ?? n.vel,
+        syl: s.vowel,
+        slide: s.slide,
+        bend: s.bend,
+        held: s.held,
+      }));
+      const v = n.scoreVibrato;
+      const x = renderPhrase(p, notes, {
+        seed,
+        leadIn: segs[0].t,
+        attackScale: n.attackScale,
+        // the tuning of this singer inside a choir
+        pitchOffsetCents: 1200 * Math.log2(n.f0 / (440 * Math.pow(2, (n.midi - 69) / 12))),
+        vibrato: v && { depth: v.depth, rate: v.rate, delay: v.delay },
+        velAt: n.velAt,
+        gainAt: io.gainAt,
+        centsAt: io.centsAt,
+      });
+      level ||= levelOf(solo);
+      const mid = middleOf(solo);
+      const move = 0.06 * 44100;
+      const db = segs.map((s) => -EVEN_DB * (s.midi - mid));
+      for (let i = 0, k = 0; i < x.length; i++) {
+        while (k + 1 < segs.length && i >= segs[k + 1].t * 44100) k++;
+        const u = k ? Math.min(1, (i - segs[k].t * 44100) / move) : 1;
+        const d = k ? db[k - 1] + (db[k] - db[k - 1]) * (0.5 - 0.5 * Math.cos(Math.PI * u)) : db[0];
+        x[i] *= level * Math.pow(10, d / 20);
+      }
+      return x;
+    },
+    addons: [],
+    builtIn: Object.keys(VOICE_SETTING_IDS),
     techniques: {},
+    ...(players > 1 ? { ensemble: { players, detuneCents: 12, spreadSec: 0.022, width: 0.55 } } : {}),
   };
 }
 
-export const FEMALE_VOICE_PHYS: InstrumentModel<FP> = {
-  name: "female_voice",
+export const VOICE_PHYS: InstrumentModel<VoiceSettings> = {
+  name: "voice",
   family: "voice",
-  params: FEMALE as FP,
-  meta: META,
-  build: (p) => femaleSpec(p),
+  params: VOICE_DEFAULTS as VoiceSettings,
+  meta: META as InstrumentModel<VoiceSettings>["meta"],
+  build: voiceSpec,
+  variant: (ctx) => voiceSettings(ctx.voice, ctx.addons),
 };

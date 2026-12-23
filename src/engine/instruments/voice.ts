@@ -1,4 +1,5 @@
 import { adsr, type ADSR, Biquad, Osc, TAU } from "../oscillators.js";
+import { parseSyllable, syllableLead } from "../../model/physical/syllable.js";
 import type { InstrumentDef, NoteContext, Rendered } from "../types.js";
 import { chip } from "../voices/chip.js";
 import { att, buffer, velAmp, vibRamp } from "../voices/common.js";
@@ -10,17 +11,21 @@ const RETRO_FORMANTS: Record<string, [number, number, number]> = {
   e: [575, 2520, 3000],
   i: [310, 2790, 3310],
   o: [494, 811, 2700],
+  // rounded values for the Korean ㅓ ㅡ ㅐ (design)
+  eo: [650, 1050, 2800],
+  eu: [400, 1450, 2800],
+  ae: [700, 2150, 2950],
   u: [370, 950, 2670],
   m: [280, 1030, 2490],
 };
 
-function femaleVoice(ctx: NoteContext): Rendered {
+function retroVoice(ctx: NoteContext): Rendered {
   const { freq, dur, vel, sampleRate: sr, rng } = ctx;
   const env: ADSR = { attack: att(0.05, ctx), decay: 0.1, sustain: 0.95, release: 0.08 };
   const out = buffer(dur + env.release + 0.04, sr);
   const amp = adsr(out.length, sr, dur, env);
   const osc = new Osc("saw", sr, rng());
-  const [f1, f2, f3] = RETRO_FORMANTS[ctx.vowel ?? "a"] ?? RETRO_FORMANTS.a;
+  const [f1, f2, f3] = RETRO_FORMANTS[parseSyllable(ctx.vowel).vowel] ?? RETRO_FORMANTS.a;
   const b1 = new Biquad("bandpass", sr, Math.max(f1, freq * 1.1), 5);
   const b2 = new Biquad("bandpass", sr, f2, 8);
   const b3 = new Biquad("bandpass", sr, f3, 12);
@@ -36,17 +41,18 @@ function femaleVoice(ctx: NoteContext): Rendered {
 }
 
 export default {
-  name: "female_voice",
+  name: "voice",
   description:
-    'Solo female voice (soprano / alto), sung on vowels — no words. Set the vowel per note or per track: "vowel": "a" | "e" (Korean 에) | "i" | "o" (Korean 오) | "u" | "m" (hum, mouth closed). model: a physical model (vocal-fold opening shaped like real folds, airflow and breath noise driven by the lungs, a lossy vocal-tract tube with soft walls, a windpipe below and a nasal branch; no recordings). Soft = breathy and darker, loud = fuller; held notes get a light vibrato after about 0.45 s; a phrase starts with a small slide up into the note ("vibrato": "none" = straight tone). Legato notes (and glides) are one phrase in one breath: one continuous voice whose pitch and vowel move smoothly from note to note; accent/marcato = firmer onset. Slides freely (glide_beats, pitch_bend). On high notes the singer opens the jaw (vowels move toward "a"). retro: saw through vowel formants.',
+    'Singer or small choir (beta), one melody line, one syllable per note. model: a physical model of the vocal folds, windpipe, throat, mouth and nose, no recordings. Pick the singer with track "voice": solo women, men and in between ("clear_female" default, "warm_male"…), choirs of four ("choir_soprano", "choir_alto", "choir_tenor", "choir_bass", "choir_kids"), pop, children and old voices; each has its own comfortable range (see the schema of `voice`). Set the syllable per note or track with "syllable": a Hangul syllable ("별"), or Latin letters: consonant + vowel + final ("la", "ha", "byeol"); "m" hums. Consonants are sung just before the beat, the vowel lands on it; notes that touch are sung in one breath. Words are only partly understandable: simple open syllables work best. Fine-tune with addons voice.gender, voice.age, voice.depth, voice.breath, voice.firmness, voice.nasal, voice.vibrato, voice.drift, voice.glide, voice.falsetto, voice.diction, voice.singers (0..1). Slides freely. retro / chip: vowels only, no singers.',
   role: ["melody"],
-  range: ["F3", "C6"],
-  // legato steps take 0.1 s and start 40 ms before the beat (design value, v11: slower, more human than 60 ms / 25 ms)
-  phrase: { step: 0.1, lead: 0.04 },
+  range: ["F2", "A5"],
+  calNotes: [70],
+  leadIn: syllableLead,
+  phrase: true,
   gain: 0.5,
   family: "vocal",
   styles: {
-    retro: femaleVoice,
+    retro: retroVoice,
     chip: chip({ wave: "pulse25", a: 0.03, d: 0.1, s: 0.9, r: 0.08, vib: [0.35, 18, 5.6] }),
   },
 } satisfies InstrumentDef;

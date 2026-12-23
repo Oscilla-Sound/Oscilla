@@ -40,7 +40,7 @@ import bass_guitar from "./bass_guitar.js";
 import gayageum from "./gayageum.js";
 import geomungo from "./geomungo.js";
 import taepyeongso from "./taepyeongso.js";
-import female_voice from "./female_voice.js";
+import voice from "./voice.js";
 import janggu from "./janggu.js";
 
 export const INSTRUMENTS = {
@@ -75,7 +75,7 @@ export const INSTRUMENTS = {
   geomungo,
   taepyeongso,
   janggu,
-  female_voice,
+  voice,
 } satisfies Record<string, InstrumentDef>;
 
 // "model" style: attach the designed models (src/model). Choir has none yet and sets its own "model" voice.

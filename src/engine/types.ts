@@ -3,6 +3,21 @@
  */
 import type { Rng } from "./oscillators.js";
 
+/** one note of a sung phrase */
+export interface SungNote {
+  /** its beat (where the vowel starts), seconds from the start of the phrase */
+  t: number;
+  midi: number;
+  /** syllable: "a", "ba", "별", "m"… */
+  vowel?: string;
+  vel?: number;
+  /** the note's own `voice.glide` */
+  slide?: number;
+  /** the score's pitch bend or glide on this note: frequency multiplier at t s into it; held = it starts from the note before */
+  bend?: (t: number) => number;
+  held?: boolean;
+}
+
 export interface NoteContext {
   midi: number;
   freq: number;
@@ -39,14 +54,19 @@ export interface NoteContext {
   /** the sounding pitches (midi) of the chord this note belongs to; absent for a single note. Voices that play a chord
    * as one stroke (geomungo suldae (술대) sweep) read it to find their place in the stroke. */
   chord?: number[];
-  /** sung vowel (voices): "a" | "e" | "i" | "o" | "u" | "m" (hum); the previous note's vowel and pitch when this note is
+  /** sung syllable (voices): a vowel, consonant + vowel ("ba"), or "m" (hum); the previous note's vowel and pitch when this note is
    * slurred from it (legato), so the voice can glide its tract shape and pitch */
   vowel?: string;
   prevVowel?: string;
   prevMidi?: number;
-  /** a sung phrase: connected legato notes rendered as one voice (instruments with `phrase`). One entry per note,
-   * t = seconds from the phrase start (the first is 0); pitch, dynamics and level already follow them */
-  segments?: { t: number; midi: number; vowel?: string }[];
+  /** a sung phrase: connected notes rendered as one voice (instruments with `phrase`), one entry per note. The voice moves
+   * the pitch from note to note itself (no `pitchAt`); `dynAt` follows the notes */
+  segments?: SungNote[];
+  /** singer preset of the track (voice) */
+  voice?: string;
+  /** winds and brass ("model"): the next note is tongued, so the tongue stops this one at the end of `dur` (a fast
+   * stop of the breath instead of the breath release) */
+  tongueStop?: boolean;
 }
 
 /** Score-level vibrato, resolved from a preset or an object. */
@@ -130,11 +150,19 @@ export interface InstrumentDef {
    */
   slideRuns?: boolean;
   /**
-   * Connected legato notes (and glides) are one phrase sung in one breath: rendered as a single voice whose pitch,
+   * Fixed-pitch instrument (keys, mallets, harp, pizzicato): a glide is played as a glissando, fast re-struck steps
+   * over the white keys between the previous note and this one, then this note at the end of the glide time.
+   * Absent = `slideCents` / `slideRuns` decide.
+   */
+  gliss?: "white";
+  /**
+   * Connected notes are one phrase sung in one breath: rendered as a single voice whose pitch,
    * vowel and dynamics move from note to note (NoteContext.segments), instead of a new voice per note cross-faded
    * into the last (which clicks). Only in the "model" style. Absent = one voice per note.
    */
-  phrase?: boolean | { step: number; lead: number };
+  phrase?: boolean;
+  /** seconds the note's syllable needs before its beat (consonants are sung ahead, the vowel lands on the beat) */
+  leadIn?: (syllable: string | undefined, articulation?: string) => number;
   /**
    * A chord is one stroke of the stick / hand across the strings (geomungo suldae, 술대): its pitches share one humanize
    * timing, and the voice staggers them itself in string order (NoteContext.chord). Absent = chord pitches are

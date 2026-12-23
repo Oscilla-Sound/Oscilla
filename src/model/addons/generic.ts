@@ -114,7 +114,7 @@ export const vibrato: AddOnDef<{ depth: number; rate: number; delay: number; fad
     const phase = (t: number) => ph.at(t);
     const fade = Math.max(0.01, p.fade);
     // a sung phrase: each note starts its own vibrato; the last note's vibrato dies away over 0.12 s (no jump)
-    const segT = n.segs && n.segs.length > 1 ? n.segs.map((s) => s.t) : [0];
+    const segT = n.segs?.length ? n.segs.map((s) => s.t) : [0];
     const atStart: number[] = [0];
     for (let k = 1; k < segT.length; k++) {
       const d = segT[k] - segT[k - 1];

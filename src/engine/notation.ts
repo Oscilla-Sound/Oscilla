@@ -56,7 +56,7 @@ export const PART_NAMES: Record<string, string> = {
   geomungo: "Geomungo",
   taepyeongso: "Taepyeongso",
   janggu: "Janggu",
-  female_voice: "Voice",
+  voice: "Voice",
 };
 
 /** drum MIDI note → [staff note, x notehead] on a percussion staff */

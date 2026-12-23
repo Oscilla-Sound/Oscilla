@@ -59,7 +59,7 @@
  *  - The pitch-correction table TUNE is measured by rendering this model itself (not recordings). Other levels and times
  *    are design values tuned by ear.
  */
-import type { NoteInfo, PhysIO, PhysicalVoice } from "../types.js";
+import { TONGUE_STOP, type NoteInfo, type PhysIO, type PhysicalVoice } from "../types.js";
 import { turbulence } from "./dsp.js";
 
 export interface ReedPhys {
@@ -410,6 +410,12 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
     if (art === "sul_ponticello") { zp *= 1.25; zf *= 1.25; } // more reed in the mouth: brighter
     if (art === "accent" || art === "marcato") bite *= art === "marcato" ? 2.4 : 1.8;
     if (io.slurred) bite = 0;
+    // accent / marcato: a breath swell at the start, added to the dynamic (h) and so never past the pressure the
+    // voice uses at ff. (Multiplying γ instead, as the generic accent gain did, pressed the reed shut: the note
+    // started 0.1–0.5 s late.) Size and decay are design values, the decay follows the generic accent technique.
+    const accH = art === "marcato" ? 0.45 : art === "accent" ? 0.3 : 0;
+    const accTau = art === "marcato" ? 0.12 : 0.15;
+    const hAcc = (t: number) => (accH > 0 ? accH * Math.exp(-t / accTau) : 0);
     const clamp01 = (h: number) => Math.max(0, Math.min(1, h));
     const gammaOf = (h: number) => gp + (gf - gp) * clamp01(h);
     const zetaOf = (h: number) => zp + (zf - zp) * clamp01(h);
@@ -421,7 +427,7 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
       if (blk !== ctlT) {
         ctlT = blk;
         const ta = (blk * step) / sr, tb = ((blk + 1) * step) / sr;
-        const ha = hOf(n.hAt ? n.hAt(ta) : n.h), hb = hOf(n.hAt ? n.hAt(tb) : n.h);
+        const ha = hOf((n.hAt ? n.hAt(ta) : n.h) + hAcc(ta)), hb = hOf((n.hAt ? n.hAt(tb) : n.h) + hAcc(tb));
         g0 = gammaOf(ha) * io.gainAt(ta);
         g1 = gammaOf(hb) * io.gainAt(tb);
         z0 = zetaOf(ha);
@@ -433,7 +439,7 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
       return (i - blk * step) / step;
     };
     const attack = io.slurred ? 0.006 : c.attack * (1.4 - 0.8 * n.h) * Math.max(0.3, n.attackScale);
-    const rel = art === "choke" ? 0.006 : art === "staccato" ? 0.02 : c.release;
+    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.02 : c.release;
     const durS = Math.round(n.dur * sr);
     const relS = Math.max(1, Math.round(rel * sr));
     const tremolo = art === "tremolo";

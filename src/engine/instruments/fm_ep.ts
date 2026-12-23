@@ -40,6 +40,7 @@ export default {
   role: ["harmony", "melody"],
   range: ["C3", "C6"],
   slideCents: 0, // fixed pitches: a glissando is a run of notes
+  gliss: "white", // a glide is a glissando over the white keys (renderer.ts glissRun)
   gain: 0.3,
   styles: {
     retro: fmEp,

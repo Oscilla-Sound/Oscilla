@@ -66,7 +66,7 @@
  *    have a window near the exact pitch where they jump an octave, so the value on the non-jumping side was chosen (see
  *    the report below). The rest are design values tuned by ear.
  */
-import type { NoteInfo, PhysIO, PhysicalVoice } from "../types.js";
+import { TONGUE_STOP, type NoteInfo, type PhysIO, type PhysicalVoice } from "../types.js";
 import { turbulence } from "./dsp.js";
 
 export interface OboePhys {
@@ -439,6 +439,12 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
     if (art === "sul_ponticello") { zp *= 1.25; zf *= 1.25; }
     if (art === "accent" || art === "marcato") bite *= art === "marcato" ? 2.4 : 1.8;
     if (io.slurred) bite = 0;
+    // accent / marcato: a breath swell at the start, added to the dynamic (h, capped at 1) and so never past the
+    // pressure the voice uses at ff (multiplying γ, as the generic accent gain did, shut the reed in the upper
+    // registers: notes started 0.05–0.45 s late). Design values; the decay follows the generic accent technique.
+    const accH = art === "marcato" ? 0.45 : art === "accent" ? 0.3 : 0;
+    const accTau = art === "marcato" ? 0.12 : 0.15;
+    const hAcc = (t: number) => (accH > 0 ? Math.min(1, accH * Math.exp(-t / accTau)) : 0);
     const clamp01 = (h: number) => Math.max(0, Math.min(1, h));
     const gammaOf = (h: number) => gp + (gf - gp) * clamp01(h);
     const zetaOf = (h: number) => zp + (zf - zp) * clamp01(h);
@@ -451,7 +457,7 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
       if (blk !== ctlT) {
         ctlT = blk;
         const ta = (blk * step) / sr, tb = ((blk + 1) * step) / sr;
-        const ha = n.hAt ? n.hAt(ta) : n.h, hb = n.hAt ? n.hAt(tb) : n.h;
+        const ha = Math.min(1, (n.hAt ? n.hAt(ta) : n.h) + hAcc(ta)), hb = Math.min(1, (n.hAt ? n.hAt(tb) : n.h) + hAcc(tb));
         g0 = gammaOf(ha) * io.gainAt(ta);
         g1 = gammaOf(hb) * io.gainAt(tb);
         z0 = zetaOf(ha);
@@ -463,7 +469,7 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
       return (i - blk * step) / step;
     };
     const attack = io.slurred ? 0.006 : c.attack * (1.4 - 0.8 * n.h) * Math.max(0.3, n.attackScale);
-    const rel = art === "choke" ? 0.006 : art === "staccato" ? 0.02 : c.release;
+    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.02 : c.release;
     const durS = Math.round(n.dur * sr);
     const relS = Math.max(1, Math.round(rel * sr));
     const tremolo = art === "tremolo";

@@ -52,7 +52,7 @@ const SEATS: Partial<Record<InstrumentName, Seat>> = {
   organ: { pan: 0, depth: 0.8 },
   choir: { pan: 0, depth: 1 },
   // solo voice: centre front
-  female_voice: { pan: 0, depth: 0.05 },
+  voice: { pan: 0, depth: 0.05 },
   // band
   drum_kit: { pan: 0, depth: 0.45 },
   bass_guitar: { pan: 0, depth: 0.3 },

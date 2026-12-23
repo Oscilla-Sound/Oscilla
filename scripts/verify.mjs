@@ -7,7 +7,7 @@
  *  4. asserts deterministic output and readable validation errors
  *  5. drives the real MCP server over stdio with the official client
  */
-import { readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -114,6 +114,96 @@ console.log("\nengine behaviour");
     msg = e.message;
   }
   check(/instrument/.test(msg) && /pitch/.test(msg), "invalid score → readable error listing each problem");
+}
+
+// ---- 4a. check_score: density and suspects without rendering ----
+console.log("\ncheck_score");
+{
+  const { checkScore, formatCheck } = await import("../dist/check.js");
+  const long = (pitch, start_beat, duration_beats = 4, extra = {}) => ({ pitch, start_beat, duration_beats, ...extra });
+  const c = checkScore(
+    {
+      bpm: 120,
+      length_beats: 16,
+      tracks: [
+        { name: "tune", instrument: "flute", transpose: 12, notes: [long("C4", 0, 4, { bar: 1 }), long("E4", 4, 4, { bar: 3 }), long("G4", 14, 4)] },
+        { name: "bed", instrument: "pad_strings", notes: [long(["B3", "C4"], 0), long("D#5", 4), long("F5", 6, 0.25)] },
+        { name: "low", instrument: "violin", notes: [long("C2", 0, 1)] },
+        { name: "beat", instrument: "drum_kit", repeat: { times: 2, every_beats: 4 }, notes: [0, 1, 2, 3].map((b) => long("C2", b, 0.5, { bar: 1 })) },
+      ],
+    },
+    { section_bars: 2 },
+  );
+  const [tune, , , beat] = c.tracks;
+  check(c.bars === 4 && tune.range === "C5–G5" && tune.rest_bars === "3", "bars, transposed range and rest bars");
+  check(beat.notes_per_bar === 2 && beat.rest_bars === "3-4" && beat.sounding_pct === 25, "track repeat is expanded");
+  // bars 1-2: flute 8 + pad 8 + violin 1 + drums 4 of 8 beats; bars 3-4: flute 2 of 8
+  check(c.sections[0].avg_active === 2.6 && c.sections[1].avg_active === 0.3 && c.sections[0].max_busy === 1 && c.sections[1].max_busy === 0, `sections: avg active ${c.sections.map((s) => s.avg_active)}, busy ${c.sections.map((s) => s.max_busy)}`);
+  check(c.ensemble_silent_pct === 37.5 && c.sections[0].max_sustained["low(<C3)"] === 1 && c.sections[0].max_sustained["high(>=C5)"] === 2, "ensemble silence and sustained layers per band");
+  const s = c.suspects;
+  check(s.semitone_clashes.total === 2 && s.semitone_clashes.items.some((x) => x.notes.join() === "D#,E" && x.bar === 2), "clash E5/D#5 found in bar 2; a short passing F5 and the written B3+C4 chord are not reported");
+  check(s.out_of_range.items.some((x) => x.pitch === "C2" && x.track.includes("low") && x.bars === "1"), "note outside the range reported with its bar");
+  const sung = (voice) => checkScore({ bpm: 90, tracks: [{ instrument: "voice", voice, notes: [long("F2", 0)] }] }).suspects.out_of_range;
+  check(sung("choir_bass").total === 0 && sung(undefined).items[0]?.recommended === "A3–G5", "a voice track is checked against its singer's range");
+  check(s.past_length.total === 1 && s.past_length.items[0].end_beat === 18, "note past length_beats reported");
+  check(s.bar_tag_mismatches.total === 1 && s.bar_tag_mismatches.items[0].actual_bar === 2, "wrong bar tag reported once; repeats of a tagged bar are fine");
+  check(formatCheck(c).includes("D# / E"), "text report lists the clash");
+  // the numbers quoted in guides/moods/battle.md
+  const epic = checkScore(loadScoreFile(join(root, "examples", "epic_overture.json")));
+  const act = epic.sections.map((x) => x.avg_active);
+  check(Math.min(...act) === 6.4 && Math.max(...act) === 8.6 && Math.max(...epic.sections.map((x) => x.max_busy)) === 3, `epic_overture matches the battle guide: active ${act.join(" → ")}, busy 3`);
+  // counted in seconds: four notes in a slow 12/8 bar are busy but not fast, a short beat is not a held layer
+  const slow = checkScore({ bpm: 132, time_signature: "12/8", tracks: [{ instrument: "gayageum", notes: [0, 3, 6, 9].map((b) => long("D4", b, 3)) }] }).sections[0];
+  const quick = checkScore({ bpm: 208, time_signature: "6/8", tracks: [{ instrument: "piano", notes: [0, 1, 2, 3, 4, 5].map((b) => long("D4", b, 1)) }] }).sections[0];
+  check(slow.max_busy === 1 && slow.max_fast === 0 && quick.max_fast === 1 && quick.max_sustained["mid(C3-C5)"] === 0, "fast and sustained follow seconds, not the time signature");
+  const guides = readdirSync(join(root, "guides", "moods")).map((f) => readFileSync(join(root, "guides", "moods", f), "utf8")).join("");
+  check(!/density tool/i.test(guides) && guides.includes("check_score"), "mood guides point to check_score");
+}
+
+// ---- 4a2. audio check: planted faults must be found, a clean render must stay clean ----
+console.log("\naudio check");
+{
+  const { RenderAudit } = await import("../dist/engine/audit.js");
+  const { renderScore } = await import("../dist/engine/renderer.js");
+  const { parseScore } = await import("../dist/engine/index.js");
+  const sr = 44100;
+  const tone = (hz, sec, amp) => Float32Array.from({ length: Math.round(sec * sr) }, (_, i) => amp * Math.sin((2 * Math.PI * hz * i) / sr));
+  const listen = (loop = false) => {
+    const a = new RenderAudit(1);
+    a.begin({ tracks: [{ name: "x", instrument: "flute", unpitched: false }], sampleRate: sr, beatsPerBar: 4, endBeats: 8, sec: (b) => b / 2, loop });
+    return a;
+  };
+  const a = listen();
+  const n = (start, x) => a.note({ track: 0, midi: 69, start, dur: 1, steady: true }, x);
+  n(0, tone(440, 1, 0.3));
+  n(1, tone(440, 1, 0.3));
+  n(4, tone(440 * 2 ** (60 / 1200), 1, 0.3));
+  n(6, tone(440, 1, 0.003));
+  n(7, new Float32Array(sr));
+  // 1 kHz stereo sine at -23 dBFS peak = -23 LUFS (EBU Tech 3341), with 1 s of silence in bar 2
+  const ref = tone(1000, 4, 10 ** (-23 / 20));
+  ref.fill(0, 2.5 * sr, 3.5 * sr);
+  const r = a.report([ref, ref]);
+  check(r.sections[0].loudness_lufs === -23, `loudness: reference tone at ${r.sections[0].loudness_lufs} LUFS (expected -23)`);
+  check(r.notes.off_pitch.total === 1 && Math.abs(r.notes.off_pitch.items[0].cents - 60) <= 2 && r.notes.off_pitch.items[0].bars[0] === 2, `a note 60 cents sharp is found (${r.notes.off_pitch.items[0]?.cents} cents, bar 2)`);
+  check(r.notes.barely_sounding.total === 2 && r.notes.barely_sounding.items[1].db_below_usual === null, "a very weak and a silent note are found");
+  check(r.silent_gaps.length === 1 && r.silent_gaps[0].bar === 2 && r.silent_gaps[0].seconds === 1, "a 1 s hole is found in bar 2");
+  const seam = (x) => listen(true).report([x, x]).loop_seam;
+  check(seam(tone(441.1, 4 - 0.0006, 0.5)).click && !seam(tone(440, 4, 0.5)).click, "loop seam: a cut wave clicks, a whole number of waves does not");
+
+  const score = loadScoreFile(join(root, "examples", "cozy_village.json"));
+  const plain = renderScore(parseScore(score));
+  const heard = renderScore(parseScore(score), sr, undefined, new RenderAudit(4));
+  check(plain.channels.every((ch, i) => Buffer.from(ch.buffer).equals(Buffer.from(heard.channels[i].buffer))), "the audit does not change the sound");
+  check(heard.audit.tracks[0].heard_pct >= 90 && heard.audit.notes.off_pitch.total === 0 && heard.audit.notes.barely_sounding.total === 0, `cozy_village: flute melody heard ${heard.audit.tracks[0].heard_pct}% of the time, no bad notes`);
+  const seamOf = (sc) => renderScore(parseScore(sc), sr, undefined, new RenderAudit(4)).audit.loop_seam;
+  const holed = seamOf({ ...score, length_beats: 36 }); // an empty bar before the loop point
+  check(!heard.audit.loop_seam.level_step_unusual && !heard.audit.loop_seam.click, `cozy_village: its ${heard.audit.loop_seam.level_step_db} dB seam step is normal (other barlines ${heard.audit.loop_seam.other_barlines_db})`);
+  check(holed.level_step_unusual, `an empty bar before the loop point is flagged (${holed.level_step_db} dB)`);
+  const buried = structuredClone(score);
+  buried.tracks[0].volume = 0.02;
+  const b = renderScore(parseScore(buried), sr, undefined, new RenderAudit(4)).audit.tracks[0];
+  check(b.heard_pct <= heard.audit.tracks[0].heard_pct - 40 && b.covered_in?.length > 0, `the same melody turned down to 0.02: heard ${b.heard_pct}%, covered by ${b.covered_in?.[0]?.covered_by.join(", ")}`);
 }
 
 // ---- 4b. orchestral features: tempo map, dynamics, articulations ----
@@ -363,6 +453,102 @@ console.log("\nexpression");
     `flute_expression_demo.wav: ${demo.stats.duration_sec}s, warnings ${demo.warnings.length}, clipped ${demo.stats.clipped_samples}, limiter ${demo.stats.limiter_max_reduction_db} dB`);
 }
 
+// ---- 4c3. score features: glissando, tonguing, swing, sidechain ducking, filter automation ----
+console.log("\nscore features");
+{
+  const { parseScore } = await import("../dist/engine/index.js");
+  const { renderScore, glissRun, TempoMap } = await import("../dist/engine/renderer.js");
+  const sr = 44100;
+  const render = (sc) => renderScore(parseScore({ bpm: 60, humanize: 0, reverb: 0, normalize: false, ...sc }));
+  /** onsets: 4 ms frames of the first difference (strikes), a frame ≥ 4 dB above the quietest of the previous 20 ms */
+  const onsets = (x, t0, t1) => {
+    const w = Math.round(0.004 * sr), a = Math.round(t0 * sr), b = Math.round(t1 * sr), e = [];
+    for (let i = a; i + w <= b; i += w) { let q = 0; for (let j = i; j < i + w; j++) q += (x[j] - x[j - 1]) ** 2; e.push(10 * Math.log10(q / w + 1e-20)); }
+    let n = 0, last = -1e9;
+    for (let k = 5; k < e.length; k++) if (e[k] - Math.min(...e.slice(k - 5, k)) >= 4 && k - last > 6) { n++; last = k; }
+    return n;
+  };
+  const rmsDb = (x, t0, t1) => { const a = Math.round(t0 * sr), b = Math.round(t1 * sr); let q = 0; for (let i = a; i < b; i++) q += x[i] * x[i]; return 10 * Math.log10(q / Math.max(1, b - a) + 1e-20); };
+
+  // glissando: a glide on a fixed-pitch instrument is a run of re-struck white keys, then the note
+  {
+    const run = glissRun(60, 72, 1, 0.5, 2, new TempoMap(60));
+    check(run.steps.map((x) => x.midi).join() === "62,64,65,67,69,71" && Math.abs(run.shift - 0.5) < 1e-9 && run.steps.every((x, i) => i === 0 || x.start - run.steps[i - 1].start >= 1 / 24 - 1e-9),
+      `glissRun C4→C5 in 0.5 s: ${run.steps.map((x) => x.midi).join(" ")}, note struck ${run.shift} beat later`);
+    const down = glissRun(72, 48, 0, 0.25, 1, new TempoMap(60));
+    check(down.steps.length === 6 && down.steps[0].midi < 72 && down.steps.at(-1).midi > 48, `glissRun C5→C3 in 0.25 s: thinned to ${down.steps.length} steps (24/s cap)`);
+    for (const inst of ["piano", "harp"]) {
+      const mk = (glide) => render({ style: "model", tracks: [{ instrument: inst, notes: [{ pitch: "C4", start_beat: 0 }, { pitch: "C5", start_beat: 1, duration_beats: 2, ...(glide ? { glide_beats: 0.5 } : {}) }] }] });
+      const g = mk(true), p = mk(false);
+      const a = onsets(g.channels[0], 0.9, 1.7), b = onsets(p.channels[0], 0.9, 1.7);
+      check(a >= 5 && b <= 2 && g.warnings.length === 0, `${inst} glide C4→C5: ${a} onsets in the glide (plain note: ${b})`);
+    }
+  }
+
+  // tonguing: a tongued note stops the one before it (a dip at the boundary); a slurred run has none
+  {
+    const dip = (x, bounds, step) => {
+      const w = Math.round(0.003 * sr), v = [];
+      for (const t of bounds) {
+        const ref = Math.sqrt(10 ** (rmsDb(x, t - step * 0.7, t - step * 0.3) / 10) * 10 ** (rmsDb(x, t + step * 0.3, t + step * 0.7) / 10));
+        let mn = Infinity;
+        for (let q = Math.round((t - 0.04) * sr); q < Math.round((t + 0.04) * sr); q += w) mn = Math.min(mn, rmsDb(x, q / sr, (q + w) / sr));
+        v.push(mn - 10 * Math.log10(ref + 1e-20));
+      }
+      return v.reduce((a, b) => a + b, 0) / v.length;
+    };
+    for (const [inst, run, want] of [["flute", ["D5", "E5", "F#5", "G5", "A5", "B5", "C#6", "D6"], -12], ["clarinet", ["G4", "A4", "B4", "C5", "D5", "E5", "F#5", "G5"], -20], ["trumpet", ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"], -10]]) {
+      const step = 0.25;
+      const mk = (slur) => render({ style: "model", seating: "none", tracks: [{ instrument: inst, notes: run.map((p, i) => ({ pitch: p, start_beat: 0.5 + i * step, duration_beats: step, velocity: 0.75, ...(slur && i ? { articulation: "legato" } : {}) })) }] });
+      const bounds = run.slice(1).map((_, i) => 0.5 + (i + 1) * step);
+      const t = dip(mk(false).channels[0], bounds, step), l = dip(mk(true).channels[0], bounds, step);
+      check(t < want && l > -11, `${inst} tongued run dips ${t.toFixed(1)} dB at the note boundaries (slurred ${l.toFixed(1)} dB)`);
+    }
+  }
+
+  // swing: the off-beat eighth moves to the swing position, on-beats stay; MIDI export moves it too
+  {
+    const { swingWarp } = await import("../dist/engine/swing.js");
+    const { scoreToMidi } = await import("../dist/engine/index.js");
+    const w = swingWarp(2 / 3, 0.5);
+    check(w(0) === 0 && Math.abs(w(0.5) - 2 / 3) < 1e-9 && Math.abs(w(1) - 1) < 1e-9 && Math.abs(w(1.75) - (1 + 2 / 3 + 1 / 6)) < 1e-9 && swingWarp(undefined)(0.5) === 0.5, "swingWarp: off-beat 0.5 → 0.667, on-beats fixed, straight without swing");
+    const sc = (swing) => ({ style: "chip", swing, tracks: [{ instrument: "lead_8bit", notes: [0, 0.5, 1, 1.5].map((b) => ({ pitch: "A4", start_beat: b, duration_beats: 0.2 })) }] });
+    const first = (x, t0) => { for (let i = Math.round(t0 * sr); i < x.length; i++) if (Math.abs(x[i]) > 0.02) return i / sr; return NaN; };
+    const st = render(sc(undefined)).channels[0], sw = render(sc(2 / 3));
+    const a = first(st, 0.35), b = first(sw.channels[0], 0.35), c = first(sw.channels[0], 0.9);
+    check(Math.abs(a - 0.5) < 0.01 && Math.abs(b - 2 / 3) < 0.01 && Math.abs(c - 1) < 0.01 && sw.warnings.length === 0, `swing 0.67 at 60 bpm: off-beat note at ${b.toFixed(3)} s (straight ${a.toFixed(3)} s), next on-beat at ${c.toFixed(3)} s`);
+    const mid = scoreToMidi(parseScore({ bpm: 60, ...sc(2 / 3) })), mst = scoreToMidi(parseScore({ bpm: 60, ...sc(undefined) }));
+    check(mid.notes === 4 && !Buffer.from(mid.bytes).equals(Buffer.from(mst.bytes)), "swung score exports to MIDI with moved notes");
+    check(/swing/.test(JSON.stringify((() => { try { parseScore({ bpm: 60, swing: 0.9, tracks: sc().tracks }); return ""; } catch (e) { return String(e.message); } })())), "swing outside 0.5–0.75 → readable error");
+  }
+
+  // sidechain ducking: the pad drops on each kick (C2) of a silent drum track, not on the hats, and recovers
+  {
+    const sc = (duck) => ({ style: "retro", tracks: [
+      { name: "drums", instrument: "drum_kit", volume: 0, notes: [0, 1, 2, 3].flatMap((b) => [{ pitch: "C2", start_beat: b }, { pitch: "F#2", start_beat: b + 0.5, duration_beats: 0.25 }]) },
+      { instrument: "pad_strings", notes: [{ pitch: ["C4", "E4", "G4"], start_beat: 0, duration_beats: 4.5 }], ...(duck ? { duck } : {}) }] });
+    const plain = render(sc()).channels[0], ducked = render(sc({ source: "drums", pitch: "C2", amount_db: 8 })).channels[0];
+    const at = (x, t) => rmsDb(x, t, t + 0.03);
+    const dHit = at(ducked, 2.005) - at(plain, 2.005), dHat = at(ducked, 2.5) - at(plain, 2.5), dLate = at(ducked, 2.4) - at(plain, 2.4);
+    check(dHit < -6.5 && dHit > -9 && Math.abs(dHat) < 0.5 && Math.abs(dLate) < 0.5, `duck by the kick, 8 dB: ${dHit.toFixed(1)} dB on the kick, ${dLate.toFixed(1)} dB 0.4 s later, ${dHat.toFixed(1)} dB on a hat`);
+    const err = (() => { try { parseScore({ bpm: 60, ...sc({ source: "nope" }) }); return ""; } catch (e) { return e.message; } })();
+    check(/duck\.source: no track named "nope"/.test(err) && /"drums"/.test(err), "duck source that isn't a track → readable error listing the names");
+  }
+
+  // filter automation: a low-pass sweep from closed to open on a held synth chord
+  {
+    const sc = (filter) => ({ style: "retro", tracks: [{ instrument: "synth_brass", notes: [{ pitch: ["C3", "G3", "E4"], start_beat: 0, duration_beats: 4 }], ...(filter ? { filter } : {}) }] });
+    // brightness: energy of the first difference (≈ the band above ~2 kHz) relative to the whole, dB
+    const bright = (x, t) => { const a = Math.round(t * sr), b = a + Math.round(0.2 * sr); let d = 0, e = 0; for (let i = a; i < b; i++) { d += (x[i] - x[i - 1]) ** 2; e += x[i] * x[i]; } return 10 * Math.log10(d / e); };
+    const open = render(sc()).channels[0], swept = render(sc([{ beat: 0.5, cutoff: 0.3 }, { beat: 3.5, cutoff_hz: 20000 }]));
+    const x = swept.channels[0];
+    const early = bright(x, 0.5) - bright(open, 0.5), late = bright(x, 3.6) - bright(open, 3.6);
+    check(early < -10 && Math.abs(late) < 1.5 && swept.warnings.length === 0, `filter sweep 0.3 (160 Hz) → 20 kHz: high band ${early.toFixed(1)} dB at the start, ${late.toFixed(1)} dB once open`);
+    const err = (() => { try { parseScore({ bpm: 60, ...sc([{ beat: 0 }]) }); return ""; } catch (e) { return e.message; } })();
+    check(/cutoff/.test(err), "filter point without a cutoff → readable error");
+  }
+}
+
 // ---- 4d. every instrument × style (registry contract) ----
 // Runs on whatever is registered, so a new instrument or style is covered
 // automatically: each voice must render finite, non-silent buffers of a
@@ -415,7 +601,8 @@ console.log("\ninstrument × style");
       }
       const ff = key === "drum_kit"
         ? notes.map((m, i) => ({ pitch: m, start_beat: i * 0.25, duration_beats: 0.25, velocity: 1 }))
-        : notes.map((m, i) => ({ pitch: m, start_beat: i, duration_beats: 1, velocity: 1 }));
+        // the voice's range covers all singers together; the mix is sung by the default one, inside her own range (A3–G5)
+        : (key === "voice" ? [57, 68, 79] : notes).map((m, i) => ({ pitch: m, start_beat: i, duration_beats: 1, velocity: 1 }));
       const r = renderScore(parseScore({ bpm: 120, style: st, normalize: false, tracks: [{ instrument: key, notes: ff }] }));
       const s = r.stats;
       // drum_kit plays all 17 pieces at full velocity within 4 beats, and the measured toms and kick
@@ -430,6 +617,41 @@ console.log("\ninstrument × style");
   }
 }
 
+// ---- 4e. guides: every example renders cleanly ----
+console.log("\nGuides");
+{
+  check(existsSync(join(root, "guides", "basics.md")), "guides/basics.md exists");
+  for (const kind of ["instruments", "moods"]) {
+    const dir = join(root, "guides", kind);
+    const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
+    if (kind === "instruments") check(INSTRUMENT_NAMES.every((n) => files.includes(`${n}.md`)), `every instrument has a guide (${files.length})`);
+    for (const f of files) {
+      const name = f.slice(0, -3);
+      const label = kind === "moods" ? `mood ${name}` : `guide ${name}`;
+      if (kind === "instruments") check(INSTRUMENT_NAMES.includes(name), `${label}: names a real instrument`);
+      const md = readFileSync(join(dir, f), "utf8");
+      const blocks = [...md.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+      check(blocks.length >= 1, `${label}: has a json example`);
+      blocks.forEach((b, i) => {
+        const score = JSON.parse(b);
+        if (kind === "instruments") check(score.tracks.some((t) => t.instrument === name), `${label} example ${i + 1}: plays ${name}`);
+        const r = renderMusicToFile(score, join(OUT, `guide_${kind}_${name}_${i + 1}.wav`));
+        check(r.warnings.length === 0 && r.stats.clipped_samples === 0 && r.stats.limiter_max_reduction_db < 6,
+          `${label} example ${i + 1}: no warnings, 0 clipped, limiter ${r.stats.limiter_max_reduction_db} dB`);
+      });
+    }
+  }
+}
+
+{
+  const { getGuides, availableGuides } = await import("../dist/guides.js");
+  const got = getGuides({ instruments: ["Female Voice", "no_such"], mood: "Hip-Hop", basics: false });
+  check(got.guides.map((g) => g.name).join() === "voice,hiphop" && got.missing.join() === "no_such", "guide lookup accepts loose names, reports unknown ones");
+  const skill = readFileSync(join(root, "SKILL.md"), "utf8");
+  const unlisted = availableGuides().moods.filter((m) => !skill.includes("`" + m + "`"));
+  check(unlisted.length === 0, `SKILL.md lists every mood guide${unlisted.length ? " — missing " + unlisted.join(", ") : ""}`);
+}
+
 // ---- 5. MCP stdio round-trip ----
 console.log("\nMCP server (stdio)");
 {
@@ -438,7 +660,13 @@ console.log("\nMCP server (stdio)");
   await client.connect(transport);
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
-  check(JSON.stringify(names) === JSON.stringify(["generate_sfx", "list_instruments", "render_music"]), `tools: ${names.join(", ")}`);
+  check(JSON.stringify(names) === JSON.stringify(["check_score", "generate_sfx", "get_guide", "list_instruments", "render_music"]), `tools: ${names.join(", ")}`);
+
+  check(/get_guide/.test(client.getInstructions() ?? ""), "server instructions point agents to get_guide");
+  const guide = await client.callTool({ name: "get_guide", arguments: { instruments: ["flute", "nope"] } });
+  const g = JSON.parse(guide.content[0].text);
+  check(g.guides.length === 2 && g.guides[0].kind === "basics" && /^# flute/.test(g.guides[1].text) && g.missing[0] === "nope" && g.available.instruments.includes("gayageum"),
+    "get_guide → basics + flute guide, unknown name in missing, available list");
 
   const list = await client.callTool({ name: "list_instruments", arguments: {} });
   const catalog = JSON.parse(list.content[0].text);
@@ -461,8 +689,12 @@ console.log("\nMCP server (stdio)");
       },
     },
   });
-  check(!music.isError, "render_music (inline score) succeeded");
+  check(!music.isError && JSON.parse(music.content[0].text).audio_check.tracks.length === 2, "render_music (inline score) succeeded, with audio_check");
   assertWav(join(OUT, "mcp_song.wav"), { channels: 2, minSeconds: 2 });
+
+  const checked = await client.callTool({ name: "check_score", arguments: { score: { bpm: 100, tracks: [{ instrument: "flute", notes: [{ pitch: "C5", start_beat: 4, bar: 1 }] }] }, section_bars: 4 } });
+  check(!checked.isError && JSON.parse(checked.content[0].text).suspects.bar_tag_mismatches.total === 1, "check_score (inline score) succeeded and sees the bar tags");
+  check((await client.callTool({ name: "check_score", arguments: {} })).isError === true, "check_score without a score → isError");
 
   const viaPath = await client.callTool({ name: "render_music", arguments: { score_path: join(root, "examples", "cozy_village.json"), output_path: join(OUT, "mcp_village.wav") } });
   check(!viaPath.isError, "render_music (score_path) succeeded");

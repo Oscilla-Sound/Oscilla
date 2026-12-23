@@ -269,6 +269,8 @@ function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): F
   if (ctx.prevVowel) n.prevVowel = ctx.prevVowel;
   if (ctx.prevMidi !== undefined) n.prevMidi = ctx.prevMidi;
   if (ctx.segments) n.segs = ctx.segments;
+  if (ctx.dynAt) n.velAt = ctx.dynAt;
+  if (ctx.tongueStop) n.tongueStop = true;
   // physical settings go to the model as plain weights (no time function); other models play as normal
   const phys = addons.filter((a) => a.def.physical);
   // physical settings the model actually looks up (a Proxy records each read)
@@ -294,7 +296,7 @@ function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): F
       // physical settings it never read do nothing. Report only what the score asked for.
       const asked = new Set(Object.keys(ctx.addons ?? {}).filter((id) => (ctx.addons![id] ?? 0) > 0));
       for (const r of runs) if (asked.has(r.id) && !r.run.cents && !r.run.gain && !r.run.transfer) ctx.onIgnoredAddOn(r.id);
-      if (!readAll) for (const a of phys) if (asked.has(a.def.id) && !read.has(a.def.id)) ctx.onIgnoredAddOn(a.def.id);
+      if (!readAll) for (const a of phys) if (asked.has(a.def.id) && !read.has(a.def.id) && !m.builtIn?.includes(a.def.id)) ctx.onIgnoredAddOn(a.def.id);
     }
     return out;
   }
@@ -597,13 +599,15 @@ function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run
   const pitchAt = ctx.pitchAt;
   const withCents = runs.filter((r) => r.run.cents);
   const withGain = runs.filter((r) => r.run.gain);
+  const centsAt = (t: number) => {
+    let c = 0;
+    for (const { run, w } of withCents) c += run.cents!(t) * w;
+    return c;
+  };
   const io: PhysIO = {
     sr,
-    f0At: (t) => {
-      let c = 0;
-      for (const { run, w } of withCents) c += run.cents!(t) * w;
-      return ctx.freq * Math.pow(2, c / 1200) * (pitchAt ? pitchAt(t) : 1);
-    },
+    f0At: (t) => ctx.freq * Math.pow(2, centsAt(t) / 1200) * (pitchAt ? pitchAt(t) : 1),
+    centsAt,
     gainAt: (t) => {
       let g = 1;
       for (const { run, w } of withGain) {
@@ -631,19 +635,7 @@ function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run
   const withTransfer = runs.filter((r) => r.run.transfer);
   if (withTransfer.length) out = applyTransfer(out, sr, (f) => withTransfer.reduce((s, r) => s + r.w * r.run.transfer!(f), 0));
   const k = physLevel(m, ctx.midi, sr) * velAmp(0.7) * 0.9;
-  if (n.segs && n.segs.length > 1) {
-    // a sung phrase: the level calibration follows the notes, moving over 60 ms in dB at each note change
-    const segs = n.segs;
-    const kd = segs.map((s) => Math.log(physLevel(m, s.midi, sr) * velAmp(0.7) * 0.9));
-    const step = Math.round(0.06 * sr);
-    let s = 0;
-    for (let i = 0; i < out.length; i++) {
-      while (s + 1 < segs.length && i >= Math.round(segs[s + 1].t * sr)) s++;
-      const d = i - Math.round(segs[s].t * sr);
-      const g = s > 0 && d < step ? kd[s - 1] + (kd[s] - kd[s - 1]) * (0.5 - 0.5 * Math.cos((Math.PI * d) / step)) : kd[s];
-      out[i] *= Math.exp(g);
-    }
-  } else for (let i = 0; i < out.length; i++) out[i] *= k;
+  for (let i = 0; i < out.length; i++) out[i] *= k;
   const len = out.length;
   const fi = Math.min(len, Math.round(0.0005 * sr));
   for (let i = 0; i < fi; i++) out[i] *= i / fi;
@@ -655,7 +647,16 @@ function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run
 /** Style function for an instrument model (used by the instrument registry). */
 export function modelStyle(inst: InstrumentModel<any>) {
   let built: ModelSpec | ((midi: number) => ModelSpec | null) | null = null;
+  const variants = new Map<string, ReturnType<typeof inst.build>>();
   return (ctx: NoteContext): Rendered | null => {
+    if (inst.variant) {
+      const set = inst.variant(ctx);
+      const key = JSON.stringify(set);
+      let v = variants.get(key);
+      if (!v) variants.set(key, (v = inst.build({ ...inst.params, ...set })));
+      const spec = typeof v === "function" ? v(ctx.midi) : v;
+      return spec ? renderModelNote(ctx, spec) : null;
+    }
     if (!built) built = inst.build(inst.params);
     const spec = typeof built === "function" ? built(ctx.midi) : built;
     return spec ? renderModelNote(ctx, spec) : null;

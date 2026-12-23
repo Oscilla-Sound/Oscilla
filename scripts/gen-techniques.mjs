@@ -26,7 +26,8 @@ const MAJ = [0, 2, 4, 5, 7, 9, 11, 12];
 /** the little tune every melodic instrument plays first */
 const TUNE = [[0, 0.5, 0], [0.5, 0.5, 2], [1, 0.5, 4], [1.5, 0.5, 5], [2, 1, 7], [3, 0.5, 9], [3.5, 0.5, 7], [4, 1, 5], [5, 0.5, 4], [5.5, 0.5, 2], [6, 2, 0]];
 const tune = (t, v = 0.72, x = () => ({})) => TUNE.map(([b, d, s], i) => n(t + s, b, d, v + (i === 4 ? 0.08 : 0), x(i)));
-const rangeOf = (inst) => INSTRUMENTS[inst].range.map(toMidi);
+// the voice tour is sung by the default singer (clear_female), not over the whole range of all singers
+const rangeOf = (inst) => (inst === "voice" ? ["A3", "G5"] : INSTRUMENTS[inst].range).map(toMidi);
 /** a tonic with this pitch class near 35% up the range */
 function tonicOf(inst, pc = 2, at = 0.35) {
   const [lo, hi] = rangeOf(inst);
@@ -341,7 +342,7 @@ function timpani() {
     S("Roll with diminuendo ff → pp", [n("D2", 0, 4, 0.75, { articulation: "tremolo" })], { dyn: [[0, "ff"], [4, "pp"]] }),
     S("Choke (damped by hand)", [n("D2", 0, 0.5, 0.9, { articulation: "choke" }), n("A2", 1, 0.5, 0.9, { articulation: "choke" })]),
     S("Pedal glissando (glide) D2 → A2 → D2", [n("D2", 0, 1, 0.9), n("A2", 1, 1.5, 0.8, { glide_beats: 1 }), n("D2", 2.5, 1.5, 0.7, { glide_beats: 1 })]),
-    S("Pattern", [[0, "D2", 0.9], [0.75, "D2", 0.6], [1, "A2", 0.75], [2, "D2", 0.85], [2.5, "A2", 0.65], [3, "A1", 0.9]].map(([b, p, v]) => n(p, b, 0.5, v))),
+    S("Pattern", [[0, "D2", 0.9], [0.75, "D2", 0.6], [1, "A2", 0.75], [2, "D2", 0.85], [2.5, "A2", 0.65], [3, "A2", 0.9]].map(([b, p, v]) => n(p, b, 0.5, v))),
     rangeSweep("timpani"),
   ];
 }
@@ -351,6 +352,8 @@ function voice() {
   return [
     S("Vowels a e i o u m (one note each)", V.map((v, i) => n(t + 7, i * 1.25, 1.1, 0.7, { vowel: v, vibrato: "none" }))),
     S("Phrase (each note a new onset)", tune(t)),
+    S("Syllables ba na da la sa za ga ma", ["ba", "na", "da", "la", "sa", "za", "ga", "ma"].map((v, i) => n(t + 4, i * 0.75 + 0.2, 0.7, 0.7, { syllable: v }))),
+    S("Korean syllables 나 의 노 래 하 나 별 강", [..."나의노래하나별강"].map((v, i) => n(t + [0, 2, 4, 5, 7, 5, 4, 0][i], i * 0.75 + 0.2, 0.74, 0.7, { syllable: v }))),
     S("Legato phrase in one breath, vowels gliding", tune(t, 0.7, (i) => ({ ...(i ? { articulation: "legato" } : {}), vowel: ["a", "a", "o", "o", "e", "e", "a", "u", "o", "a", "a"][i] }))),
     S("Staccato", seq([0, 2, 4, 5, 7, 5, 4, 2, 0].map((s) => t + s), 0.5, 0.5, 0.75, { articulation: "staccato" })),
     S("Accent / marcato (firmer onset)", seq([0, 4, 7, 12].map((s) => t + s), 1, 1, 0.75, (i) => ({ articulation: i < 2 ? "accent" : "marcato" }))),
@@ -362,7 +365,7 @@ function voice() {
     S("Trill", [n(t + 4, 0, 3, 0.72, { articulation: "trill" })]),
     ...slides(t),
     S("Melisma (fast legato run)", run(t, 0.15).notes.map((x, i) => ({ ...x, ...(i ? { articulation: "legato" } : {}) }))),
-    rangeSweep("female_voice"),
+    rangeSweep("voice"),
   ];
 }
 
@@ -385,7 +388,7 @@ const DEFS = {
       S("Fall at the end of the note", [n(t + 7, 0, 3, 0.8, { pitch_bend: [{ t: 0, cents: 0 }, { t: 0.6, cents: 0 }, { t: 1, cents: -200 }] })]),
       S("Glide between notes (a whole tone, then wider = steps)", [n(t + 5, 0, 1.5, 0.78), n(t + 7, 1.5, 1.5, 0.8, { glide_beats: 0.5 }), n(t + 12, 3, 2, 0.85, { glide_beats: 0.5 })]),
     ]),
-  female_voice: voice,
+  voice: voice,
   piano: () =>
     keys("piano", (t) => {
       const arp = (x = {}) => [0, 7, 12, 16, 19, 16, 12, 7, -3, 4, 9, 12, 16, 12, 9, 4].map((s, i) => n(t - 12 + s + (i >= 8 ? 0 : 0), i * 0.25, 0.25, 0.62 + (i % 4 === 0 ? 0.08 : 0), x));
@@ -457,7 +460,7 @@ for (const [inst, make] of Object.entries(DEFS)) {
     seating: "none",
     length_beats: Math.ceil(at),
     ...(Object.keys(pedals).length ? { pedals } : {}),
-    tracks: [{ name: inst, instrument: inst, pan: 0, ...(inst === "female_voice" ? { vowel: "a" } : {}), ...(dyn.length ? { dynamics: [{ beat: 0, level: "f" }, ...dyn] } : {}), notes: notes.sort((a, b) => a.start_beat - b.start_beat) }],
+    tracks: [{ name: inst, instrument: inst, pan: 0, ...(inst === "voice" ? { vowel: "a" } : {}), ...(dyn.length ? { dynamics: [{ beat: 0, level: "f" }, ...dyn] } : {}), notes: notes.sort((a, b) => a.start_beat - b.start_beat) }],
   };
   fs.writeFileSync(path.join(OUT, `${inst}.json`), JSON.stringify(score, null, 1) + "\n");
   fs.writeFileSync(path.join(OUT, `${inst}.cues.txt`), `${inst}: technique tour (${fmt(at)})\n` + cues.map((c) => `${fmt(c.t)}  ${c.label}`).join("\n") + "\n");

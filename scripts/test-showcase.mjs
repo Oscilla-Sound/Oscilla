@@ -24,7 +24,7 @@ const check = (cond, msg) => {
 };
 
 // featured sections, 16 beats each after a 16-beat intro (order as written by scripts/gen-showcase.mjs)
-const FEATURES = ["violin", "cello", "contrabass", "string_section", "pizzicato", "harp", "flute", "oboe", "clarinet", "french_horn", "trumpet", "trombone", "timpani", "piano", "xylophone", "bell", "organ", "pad_strings", "fm_ep", "lead_8bit", "synth_brass", "bass_synth", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "taepyeongso", "female_voice"];
+const FEATURES = ["violin", "cello", "contrabass", "string_section", "pizzicato", "harp", "flute", "oboe", "clarinet", "french_horn", "trumpet", "trombone", "timpani", "piano", "xylophone", "bell", "organ", "pad_strings", "fm_ep", "lead_8bit", "synth_brass", "bass_synth", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "taepyeongso", "voice"];
 
 console.log("score");
 const score = loadScoreFile(SCORE);

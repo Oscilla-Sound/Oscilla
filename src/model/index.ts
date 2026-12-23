@@ -14,7 +14,7 @@ import { TIMPANI_PHYS_MODELS } from "./instruments/timpani_phys.js";
 import { GUITAR_PHYS_MODELS } from "./instruments/guitar_phys.js";
 import { KOREAN_PHYS_MODELS } from "./instruments/korean_phys.js";
 import { TAEPYEONGSO_PHYS } from "./instruments/taepyeongso_phys.js";
-import { FEMALE_VOICE_PHYS } from "./instruments/voice_phys.js";
+import { VOICE_PHYS } from "./instruments/voice_phys.js";
 import { JANGGU_PHYS_MODELS } from "./instruments/janggu_phys.js";
 import { PERCUSSION_MODELS } from "./instruments/percussion.js";
 import { ELECTRONIC_MODELS } from "./instruments/electronic.js";
@@ -36,6 +36,6 @@ export const MODELS: Record<string, InstrumentModel<any>> = {
   ...KOREAN_PHYS_MODELS,
   taepyeongso: TAEPYEONGSO_PHYS,
   ...JANGGU_PHYS_MODELS,
-  female_voice: FEMALE_VOICE_PHYS,
+  voice: VOICE_PHYS,
 };
 export { modelStyle, renderModelNote, resolveAddOns } from "./engine.js";

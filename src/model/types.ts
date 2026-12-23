@@ -6,7 +6,7 @@
  * No numbers measured from recordings go into src/model.
  */
 import type { Rng } from "../engine/oscillators.js";
-import type { Articulation, Vibrato } from "../engine/types.js";
+import type { Articulation, SungNote, Vibrato } from "../engine/types.js";
 
 /** Sound-production families (11; voice is on hold). */
 export const FAMILIES = [
@@ -29,6 +29,14 @@ export type Family = (typeof FAMILIES)[number];
 export type PhaseRule = "random" | "saw" | "pulse" | "square";
 
 /** What one note looks like to the model. */
+/**
+ * Tongue stop (winds, brass): when the next note is tongued, the tongue meets the reed / lips / teeth and the breath
+ * pressure falls to nothing in this many seconds (design value: the tongue closes in 5–10 ms), instead of the slower
+ * breath release. The bore then rings down on its own losses.
+ */
+export const TONGUE_STOP = 0.008;
+
+export type { SungNote };
 export interface NoteInfo {
   midi: number;
   /** nominal fundamental, Hz */
@@ -60,9 +68,12 @@ export interface NoteInfo {
   vowel?: string;
   prevVowel?: string;
   prevMidi?: number;
-  /** a sung phrase (connected legato notes as one voice): note starts in seconds from the phrase start, their pitch
-   * and vowel. f0At / hAt already follow the phrase; the voice uses this for the vowel and the larynx */
-  segs?: { t: number; midi: number; vowel?: string }[];
+  /** a sung phrase: its notes, as one voice that moves its own pitch between them */
+  segs?: SungNote[];
+  /** the dynamic (velocity × track dynamics, 0..1) at t, before it becomes `hAt` */
+  velAt?: (t: number) => number;
+  /** the next note is tongued: the tongue stops this one at `dur` (pressure off in TONGUE_STOP s, not the breath release) */
+  tongueStop?: boolean;
 }
 
 /** Stage 2: the source, relative to partial number. Pure function of (midi, h). */
@@ -152,6 +163,8 @@ export interface PhysIO {
   f0At(t: number): number;
   /** product of add-on gains (1 when none) */
   gainAt(t: number): number;
+  /** the add-ons' share of the pitch, cents (already in f0At; for a voice that moves its pitch itself) */
+  centsAt?(t: number): number;
   rng: Rng;
   /** slurred from the previous note (legato): no fresh attack */
   slurred: boolean;
@@ -198,6 +211,8 @@ export interface ModelSpec {
   levelSkip?: number;
   /** instrument-specific technique overrides (merged over the global table) */
   techniques?: Partial<Record<Articulation, TechniqueSpec>>;
+  /** physical settings already worked into this spec (InstrumentModel.variant), so they count as used */
+  builtIn?: string[];
   /** level does not follow velocity (organ: regulated wind) */
   fixedLevel?: boolean;
   /** partial ceiling, Hz (default 0.45 · sr) */
@@ -236,5 +251,8 @@ export interface InstrumentModel<P extends Record<string, number> = Record<strin
   params: P;
   meta: { [K in keyof P]: ParamMeta };
   /** one spec for every note, or a picker per midi note (drum kits; null = unmapped note) */
+  /** design parameters that depend on the score's choices for the note (voice preset, settings): one spec is built and kept per
+   * distinct result, with its own loudness calibration */
+  variant?(ctx: { voice?: string; addons?: Record<string, number> }): Partial<P>;
   build(p: P): ModelSpec | ((midi: number) => ModelSpec | null);
 }

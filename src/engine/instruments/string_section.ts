@@ -4,7 +4,7 @@ import { stringSection } from "../voices/retro.js";
 
 export default {
   name: "string_section",
-  description: "Full string section (stereo-spread players with independent vibrato and timing). model: several physical bowed strings, each with its own timing and vibrato. Sustained chords, lush lines, tremolo.",
+  description: "Full string section (stereo-spread players with independent vibrato and timing). model: six physical bowed players (each doubled by a slightly delayed copy), each with its own timing and vibrato; retro: five detuned voices. Sustained chords, lush lines, tremolo.",
   role: ["pad", "harmony", "melody"],
   range: ["C3", "A6"],
   gain: 0.4,

@@ -10,6 +10,7 @@
 import { controllers, pedalEvents } from "./pedals.js";
 import type { Score } from "../schema.js";
 import { parsePitch } from "./pitch.js";
+import { swingWarp } from "./swing.js";
 
 export const MIDI_PPQ = 480;
 
@@ -45,7 +46,7 @@ export const GM_PROGRAM: Record<string, number> = {
   geomungo: 107,
   taepyeongso: 111, // GM shanai (program 112, 1-based): the nearest double-reed shawm
   janggu: 116, // GM taiko drum (program 117, 1-based): the nearest two-headed folk drum
-  female_voice: 53, // GM voice oohs (program 54, 1-based): the solo sung voice
+  voice: 53, // GM voice oohs (program 54, 1-based): the solo sung voice
 };
 
 const DYN: Record<string, number> = { ppp: 0.15, pp: 0.25, p: 0.38, mp: 0.5, mf: 0.65, f: 0.8, ff: 0.92, fff: 1 };
@@ -96,7 +97,7 @@ interface Span {
 }
 
 /** Beat span [first onset, last release] of a track, repeats included. */
-function trackSpan(tr: Score["tracks"][number]): Span | null {
+function trackSpan(tr: Score["tracks"][number], W: (b: number) => number = (b) => b): Span | null {
   let a = Infinity;
   let b = -Infinity;
   const times = tr.repeat?.times ?? 1;
@@ -104,8 +105,8 @@ function trackSpan(tr: Score["tracks"][number]): Span | null {
   for (const n of tr.notes) {
     const ps = Array.isArray(n.pitch) ? n.pitch : [n.pitch];
     if (ps.every((p) => parsePitch(p) === null)) continue;
-    a = Math.min(a, n.start_beat);
-    b = Math.max(b, n.start_beat + (times - 1) * every + n.duration_beats);
+    a = Math.min(a, W(n.start_beat));
+    b = Math.max(b, W(n.start_beat + (times - 1) * every + n.duration_beats));
   }
   return a < b ? { a, b } : null;
 }
@@ -124,7 +125,8 @@ interface ChannelPlan {
  */
 function assignChannels(score: Score, warnings: string[]): ChannelPlan[] {
   const FREE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
-  const spans = score.tracks.map(trackSpan);
+  const W = swingWarp(score.swing, score.swing_beats);
+  const spans = score.tracks.map((t) => trackSpan(t, W));
   const byProgram = new Map<number, number>();
   const busy = new Map<number, Span[]>(); // channel -> spans played on it
   const plan: ChannelPlan[] = new Array(score.tracks.length);
@@ -181,6 +183,7 @@ export interface MidiResult {
 export function scoreToMidi(score: Score): MidiResult {
   const warnings: string[] = [];
   const q = (beat: number) => Math.round(beat * MIDI_PPQ);
+  const W = swingWarp(score.swing, score.swing_beats); // swing moves the off-beat notes
   const [num, den] = score.time_signature.split("/").map(Number);
 
   // ---- conductor track: title, meter, tempo map (ramps → 1/8-beat steps) ----
@@ -284,8 +287,8 @@ export function scoreToMidi(score: Score): MidiResult {
           if (m0 === null) continue;
           const m = isDrum ? m0 : m0 + tr.transpose;
           if (m < 0 || m > 127) continue;
-          const t0 = q(start);
-          const t1 = Math.max(t0 + 1, q(start + dur));
+          const t0 = q(W(start));
+          const t1 = Math.max(t0 + 1, q(W(start + dur)));
           ev.push({ tick: t0, order: 2, bytes: [0x90 | ch, m, v] });
           ev.push({ tick: t1, order: 0, bytes: [0x80 | ch, m, 0] });
           noteCount++;
