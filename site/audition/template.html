@@ -904,6 +904,10 @@
   }
 
   function streamItems(items) {
+    if (inst === "voice" && !S.isSyllable($("syl").value.trim())) {
+      setStatus("Type one syllable: Hangul, or Latin letters such as la, ha, byeol.", "err");
+      return;
+    }
     ensureAudio();
     stopAll();
     const id = ++currentJob;
@@ -1176,22 +1180,30 @@
     renderAddons();
     if (lastMidi !== null) playMidi(lastMidi);
   });
-  function setSyllable(v) {
-    const t = v.trim();
+  /** takes the typed syllable at once (no blur or Enter needed); false while it is not a whole syllable yet */
+  function readSyllable() {
+    const t = $("syl").value.trim();
     const ok = S.isSyllable(t);
     $("syl").setAttribute("aria-invalid", String(!ok));
-    if (!ok) { setStatus("Type one syllable: Hangul, or Latin letters such as la, ha, byeol.", "err"); return; }
-    syllable = t;
-    document.querySelectorAll("#vowels .ds-chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === t)));
-    if (lastMidi !== null) playMidi(lastMidi);
+    if (ok) syllable = t;
+    document.querySelectorAll("#vowels .ds-chip").forEach((x) => x.setAttribute("aria-pressed", String(ok && x.dataset.v === t)));
+    return ok;
+  }
+  function playSyllable() {
+    const [lo, hi] = rangeOf("voice");
+    playMidi(lastMidi ?? Math.round((lo + hi) / 2));
   }
   $("vowels").addEventListener("click", (e) => {
     const b = e.target.closest("[data-v]");
     if (!b) return;
     $("syl").value = b.dataset.v;
-    setSyllable(b.dataset.v);
+    readSyllable();
+    playSyllable();
   });
-  $("syl").addEventListener("change", () => setSyllable($("syl").value));
+  $("syl").addEventListener("input", readSyllable);
+  $("syl").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) playSyllable();
+  });
   $("singer").addEventListener("change", () => {
     singer = $("singer").value;
     select("voice"); // a new singer: new range, add-ons back to the singer's own
