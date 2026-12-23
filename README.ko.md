@@ -25,7 +25,7 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
   - **피아노:** 어쿠스틱 피아노 모델 (비조화 현, 해머, 댐퍼, 향판).
   - **밴드:** 어쿠스틱 기타, 일렉트릭 기타(픽업, 진공관 앰프, 스피커), 베이스 기타. 팜 뮤트, 피킹, 드라이브, 프렛 버즈, 슬랩/팝을 지원한다.
   - **국악기:** 가야금, 거문고(술대 주법 포함), 태평소(겹리드 관악기), 장구.
-  - **목소리:** `female_voice`. 성대와 성도의 물리 모델로 모음(a, e, i, o, u, 허밍)을 부르는 소프라노/알토 솔로. 아직 가사는 없다.
+  - **목소리 (베타):** `voice`. 성대와 성도의 물리 모델로 노래하는 솔로와 작은 합창. 프리셋 24개(여성, 남성, 4인 합창, 팝, 어린이, 노인)를 고르고 성별, 나이, 울림 깊이, 숨, 단단함, 비브라토, 음 흔들림, 발음, 인원수를 조절합니다. 음마다 한 음절씩 한글("별")이나 로마자("la")로 부릅니다. 쉬운 낱말도 아직 일부만 또렷하게 들립니다.
 - **표현력 있는 오케스트라 작곡:** 트랙별 다이내믹(`pp`→`ff` 크레셴도), 아티큘레이션(`staccato`, `legato`, `accent`, `marcato`, `tremolo`/롤), 리타르단도와 아첼레란도가 들어간 템포 맵.
 - **8가지 절차적 SFX 프리셋:** coin, jump, laser, explosion, hit, powerup, select, heal. 시드를 주면 반복 가능한 변형이 나온다.
 - **배치:** `pan`이 없는 `model` 트랙은 무대에서 그 악기가 보통 앉는 자리에 놓인다(좌우, 앞뒤). 뒤쪽 연주자는 조금 더 작고, 늦고, 어둡고, 잔향이 많다. 트랙마다 `pan`/`row`를 지정하거나 `"seating": "none"`으로 끌 수 있다.
@@ -78,8 +78,10 @@ claude mcp add oscilla -- node /absolute/path/to/oscilla/dist/mcp.js
 | Tool | 입력 | 출력 |
 |---|---|---|
 | `list_instruments` | — | 악기, 설명, 권장 음역, 아티큘레이션, 다이내믹 기호, 드럼 맵, SFX 프리셋 |
+| `get_guide` | `instruments?`, `mood?` | 악기 연주 가이드: 프레이즈, 음 연결, 음역, 피할 것, 예시 악보. `mood`를 주면 장면·분위기·장르 가이드도 함께 (21개, 예: `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | 모노 `.wav` + 길이 |
-| `render_music` | `score` **또는** `score_path`, `output_path` | 스테레오 `.wav` + 통계 (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` |
+| `check_score` | `score` **또는** `score_path`, `section_bars?` | 렌더링 없이 트랙·구간별 밀도와 의심 지점을 마디 번호로 표시 (반음 충돌, 음역 이탈, 곡 길이를 넘는 음, 잘못된 `bar` 태그) |
+| `render_music` | `score` **또는** `score_path`, `output_path` | 스테레오 `.wav` + 통계 (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + 실제 소리를 측정한 `audio_check` (트랙별로 잘 들리는지, 음정이 틀리거나 거의 안 들리는 음, 구간별 음량, 루프 이음새) |
 
 ### CLI
 
@@ -89,6 +91,8 @@ oscilla render examples/epic_overture.json -o overture_model.wav --style model
 oscilla midi examples/frost_palace_waltz.json -o waltz.mid   # Standard MIDI File
 oscilla sfx explosion -o boom.wav --seed 42
 oscilla list            # JSON catalog
+oscilla guide flute     # playing guide
+oscilla check song.json # density + suspect notes, no rendering
 oscilla demo out/
 ```
 

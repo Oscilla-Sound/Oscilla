@@ -12,7 +12,9 @@ You can't hear audio. This skill gives you the rules to write music that sounds 
 | Tool | When | Key arguments |
 |---|---|---|
 | `list_instruments` | Once per session, before composing | — |
-| `render_music` | Every piece of music | `score` (object) **or** `score_path`, `output_path`, optional `style` (forces every track) |
+| `get_guide` | After picking the mood and instruments, before writing notes | `instruments` (e.g. `["flute"]`), optional `mood`. Returns the arranging basics plus those guides; call with no arguments to list them |
+| `check_score` | After each section and before rendering; instant, renders nothing | `score` **or** `score_path`, optional `section_bars` (default 8; 4 for short loops). Returns density per track and section, plus suspects by bar |
+| `render_music` | Every piece of music | `score` (object) **or** `score_path`, `output_path`, optional `style` (forces every track). Also measures the sound and returns `audio_check` (`check_audio: false` turns it off, `section_bars` sets its sections) |
 | `generate_sfx` | Sound effects | `preset`, `output_path`, optional `seed`, `volume` |
 
 No MCP? Use the CLI instead: write the score to a file, then run
@@ -36,12 +38,16 @@ Every instrument has three sound styles. The same score can be rendered in any o
 - `"real"` was an older style. It was removed and now renders as `model` with a warning: write `model`.
 
 ### Workflow
-1. Pick key, mode, tempo, meter and length from the mood table (§4).
-2. Write the chord progression first (one chord per bar).
-3. Write the bass from the chord roots, then the harmony/pad, then the melody, then the drums.
-4. Call `render_music` with `loop: true` for background music.
-5. Read the result: `warnings` must be empty, `clipped_samples` must be 0, and `limiter_max_reduction_db` should stay under ~6. If it's higher, lower the track `volume`s.
-6. Tell the user the file path, duration and what each track does.
+1. **Goals.** Before writing any notes, list 3–6 goals that can be checked, e.g. "D minor, 8 bars, seamless loop, flute carries the melody, no clipping". You report on each one in step 6.
+2. **Frame.** Pick key, mode, tempo, meter, length, style and instruments from the mood table (§4) and the style list above. Then call `get_guide` with the chosen instruments and mood (CLI: `oscilla guide flute gayageum --mood village --basics`) and follow it. Write the section plan from the arranging basics (which tracks play in which bars, and who has the melody, the harmony bed, the busy layer and the bass) before any notes.
+3. **Harmony and low end.** Write the chord progression first (one chord per bar), then the bass from the chord roots. If the piece has drums, write them here too.
+4. **Other parts, 4–8 bars at a time.** Write the harmony/pad, then the melody, one section at a time.
+   - Tag each note with its bar, e.g. `"bar": 5`. The renderer ignores extra keys; the tag is for your own bookkeeping.
+   - Check every note against its tag: `start_beat` = (bar − 1) × beats per bar + offset inside the bar.
+   - Before moving on, check that each track's notes in the section add up to the section's length (notes plus rests), so no part runs ahead or falls behind.
+   - Run `check_score` on the score so far (CLI: `oscilla check score.json --section-bars 4`). Compare the density with your plan and the mood guide's targets, and look at the suspects: semitone clashes, notes out of range or past `length_beats`, `bar` tags that don't match `start_beat`. They are information, not errors; keep the ones you meant.
+5. **Mix and render.** Set track `volume`, `pan`, reverb and other effects, then call `render_music` (with `loop: true` for background music). Read `warnings`, `clipped_samples`, `limiter_max_reduction_db` and `audio_check` (is the melody's `heard_pct` high in every section, and what covers it; low is normal for accompaniment and percussion, so don't turn them up for it; notes off pitch or barely sounding; loudness per section; for loops, `click` or `level_step_unusual`); fix and render once more if needed. If problems remain after that, stop and list them in the report rather than rewriting again. Rendering in `model` style takes a while, so render here and not after every edit. There is no mastering step: the master chain is fixed.
+6. **Report.** Give the file path, the duration and a one-line description per track. Then mark each goal from step 1 as **achieved**, **missed** or **unverified**, with evidence: render statistics, warnings, or the score itself (bar count, ranges, loop length). You cannot hear the result, so anything that needs listening (e.g. "sounds warm") is **unverified**; say so rather than claiming it.
 
 ## 2. Score format
 
@@ -94,23 +100,28 @@ Every instrument has three sound styles. The same score can be rendered in any o
 | track `repeat` | — | `{times, every_beats}` repeats every note in the track. Use it for drum and ostinato patterns to save tokens. |
 | track `reverb_send`, `delay_send` | auto | 0..1 per track. |
 | track `dynamics` | — | `[{ "beat": 0, "level": "pp" }, { "beat": 8, "level": "ff" }]` is a crescendo. Levels are `ppp pp p mp mf f ff fff` or a number 0..1. `"f"` keeps the track `volume` unchanged. Two points on the same beat make a sudden change. Softer levels also sound darker. |
+| track `duck` | off | Sidechain ducking (the EDM "pump"), any style, a mix effect: `{ "source": "drums", "pitch": "C2", "amount_db": 6, "attack_ms": 5, "release_ms": 200 }` drops this track by `amount_db` within `attack_ms` of each hit of the source track, then brings it back over `release_ms` (linear in dB; defaults 6 dB, 5 ms, 200 ms). `source` = the source track's `name` (or its index); `pitch` (optional) = only the source's notes of that pitch, e.g. `"C2"` = only the kick of a `drum_kit`. Use it on pads, chords and bass under a four-on-the-floor kick; 4–8 dB is a groove, 10–12 dB an obvious pump. A source with `volume: 0` ducks without being heard. |
+| track `filter` | off | Low-pass filter automation, any style, a mix effect (it also filters what the track sends to reverb): `[{ "beat": 0, "cutoff": 0.35 }, { "beat": 28, "cutoff": 1 }]` opens a muffled synth over 7 bars (the build-up before a drop). Each point gives `cutoff` (0..1 on a log scale: 0 = 20 Hz, 0.35 ≈ 220 Hz, 0.5 ≈ 630 Hz, 0.7 ≈ 2.5 kHz, 1 = 20 kHz = open) **or** `cutoff_hz`, and optional `resonance` 0..1 (a peak at the cutoff, Q 0.7 → 11; default 0). Points are interpolated like `dynamics` (in log frequency); the first value holds before the first point, the last after. For synths and drums; on acoustic `model` instruments it is a studio effect, not part of the instrument. |
+| score `swing` / `swing_beats` | straight / 0.5 | Swing feel, 0.5–0.75: where the off-beat of each pair of `swing_beats` steps falls. `0.6` light swing, `0.67` triplet swing (jazz, shuffle), `0.75` hard dotted shuffle. `swing_beats` 0.5 = swung eighths in x/4 (0.25 = swung sixteenths). Write the rhythm straight: off-beat notes move later and shorten so they never cross the next on-beat, on-beat notes lengthen to meet them (a note at 0.25 moves to 0.33). Applies to every track and style and to MIDI export; dynamics, pedals and tempo points don't move. |
 | score `tempo_changes` | — | `[{ "beat": 40, "bpm": 84 }, { "beat": 48, "bpm": 52, "ramp": true }]` slows gradually from beat 40 to 48 (ritardando). Without `ramp`, the tempo jumps at that beat. |
-| note `articulation` | normal | `staccato` (45% length) · `legato` (slurred: on single-voice instruments — solo strings, brass, woodwinds — the new note speaks at once and the previous one stops) · `accent` (louder, sharper) · `marcato` (hard and shortened) · `tremolo` (bowed flutter on sustained instruments; a **roll** on timpani, drums and mallets; **tremolo picking** on the guitars). Style `model` adds `pizzicato`, `col_legno`, `sul_ponticello`, `harmonics` (strings; on the guitars a natural harmonic at the 12th fret, written at the sounding pitch), `trill`, `flutter` (winds), `choke` (cymbals, harp, timpani, guitars); other styles play these as normal. On the guitars `legato` is a **hammer-on / pull-off** (no new pick stroke; the note before it stops, as on one string) and `staccato` damps with the fretting hand. |
-| track / note `addons` | — | Style `model` only: `{ "mute.straight": 1 }`, `{ "vibrato": 0.5 }`… id → weight 0..1 (0 = off, 0.5 = half the effect). The note's map is merged over the track's. Ids are listed by `list_instruments` under `model_addons`. Two add-ons for the same slot (e.g. two mutes), an add-on for another family (a brass mute on a violin) or one that clashes with the articulation's choice is an **error** that names them. An add-on the instrument's model doesn't use yet is not an error: the notes play as normal and `warnings` says it "had no effect". |
+| note `articulation` | normal | Normal (no articulation) on winds and brass is **tongued**: in style `model` the tongue stops the note before it 20 ms (brass 30 ms) before the new one, so each note is clearly separated. `staccato` (45% length) · `legato` (slurred: on single-voice instruments — solo strings, brass, woodwinds — the new note speaks at once and the previous one stops) · `accent` (louder, sharper) · `marcato` (hard and shortened) · `tremolo` (bowed flutter on sustained instruments; a **roll** on timpani, drums and mallets; **tremolo picking** on the guitars). Style `model` adds `pizzicato`, `col_legno`, `sul_ponticello`, `harmonics` (bowed strings: at the written pitch; **harp and `pizzicato`: an octave above the written pitch**, the string touched at its middle; on the guitars a natural harmonic at the 12th fret, **also an octave above the written pitch** (write the open/fretted note; the chime sounds 8va)), `trill`, `flutter` (winds), `choke` (damps the note at its written end: cymbals, bell, xylophone, harp, timpani, piano, guitars, gayageum, geomungo and other ringing instruments; on sustained instruments a very short release); other styles play these as normal. On the guitars `legato` is a **hammer-on / pull-off** (no new pick stroke; the note before it stops, as on one string) and `staccato` damps with the fretting hand. |
+| track / note `addons` | — | Style `model` only: `{ "mute.straight": 1 }`, `{ "vibrato": 0.5 }`… id → weight 0..1 (0 = off, 0.5 = half the effect). The note's map is merged over the track's. Ids are listed by `list_instruments` under `model_addons`. Two add-ons for the same slot (e.g. two mutes), an add-on for another family (a brass mute on a violin) or one that clashes with the articulation's choice is an **error** that names them. An add-on the instrument's model doesn't use yet, or any add-on on a `retro` / `chip` track, is not an error: the notes play as normal and `warnings` says it "had no effect". |
 | note `pitch` | required | `"C4"` (middle C), `"F#5"`, `"Bb3"`, a MIDI number, `"R"` for a rest, or an array for a chord. |
 | note `start_beat` | required | **Absolute** position from the start of the song. Bar `b` (0-based) beat `k` = `b × beats_per_bar + k`. |
 | note `duration_beats` | 1 | 0.5 = an eighth note in x/4 time. Use about 90% of the slot for detached notes. |
 | note `velocity` | 0.8 | 0.1–1.0. Controls loudness and brightness. |
 | track / note `vibrato` | instrument's own | `"none"`, `"subtle"`, `"normal"`, `"expressive"`, or `{ "depth_cents": 20, "rate_hz": 5.5, "delay_sec": 0.2, "amp_depth": 0.05 }` (missing fields come from `"normal"`). A note's value overrides the track's. |
-| note `vowel` / track `vowel` | `"a"` | **female_voice only.** The sung vowel: `"a"` (as in *father*), `"e"` (Korean 에, near *bed*), `"i"` (*see*), `"o"` (Korean 오, near *go*), `"u"` (*who*), `"m"` (hum, mouth closed). Set a default on the track and change it on notes. Between legato notes the vowel glides in about 80 ms. No words or consonants yet. |
-| note `glide_beats` | — | Slide from the previous note of the same track: the old pitch is held, then shifts quickly (≤ 0.12 s) at the end of that many beats. **Only for instruments that can really slide:** bowed strings, trombone, choir, `female_voice`, synths (any width); `electric_guitar` up to a whole tone, `acoustic_guitar` and `bass_guitar` a semitone, wider = a fret slide (fast semitone steps, the previous note stops, no new pick stroke); `gayageum` up to 300 cents, `geomungo` 400 cents (wider steps over the frets). **Winds (flute, oboe, clarinet, trumpet, horn) and fixed-pitch instruments (piano, harp, organ, xylophone, bell, FM EP, pizzicato) cannot slide:** on them a glide is just a slur — the old note is held and the new one starts at the glide's end, with no sweep. Don't write glides for them; use `"articulation": "legato"` instead. |
+| note `vowel` / track `vowel` | `"a"` | **voice only.** The sung vowel: `"a"` (as in *father*), `"e"` (Korean 에, near *bed*), `"i"` (*see*), `"o"` (Korean 오, near *go*), `"u"` (*who*), `"eo"` (어), `"eu"` (으), `"ae"` (애), `"m"` (hum, mouth closed). Set a default on the track and change it on notes. |
+| note `syllable` / track `syllable` | — | **voice only, style `model`.** One syllable per note: Hangul (`"별"`) or consonant + vowel + optional final in Latin letters (`"la"`, `"sha"`, `"ya"`, `"byeol"`). Consonants `b d g p t k pp tt kk j ch jj s ss z sh f v h l r m n w y`, vowels as above, finals `n m ng l k t p`; `"m"` hums. Wins over `vowel`. The consonant is sung just before the beat (up to 0.14 s) and the vowel lands on it. Leave 0.25 s or more per syllable. `retro` / `chip` sing only the vowel. |
+| track `voice` | `"clear_female"` | **voice only, style `model`.** The singer: see the voice table. |
+| note `glide_beats` | — | Slide from the previous note of the same track: the old pitch is held, then shifts quickly (≤ 0.12 s) at the end of that many beats. **Only for instruments that can really slide:** bowed strings, trombone, choir, `voice`, synths (any width); `electric_guitar` up to a whole tone, `acoustic_guitar` and `bass_guitar` a semitone, wider = a fret slide (fast semitone steps, the previous note stops, no new pick stroke); `gayageum` up to 300 cents, `geomungo` 400 cents (wider steps over the frets). **Fixed-pitch instruments (piano, harp, organ, xylophone, bell, FM EP, pizzicato) play a glide as a glissando:** fast re-struck steps over the white keys between the previous note and this one (14–24 steps per second, a little softer), then the written note is struck at the end of the glide time (its start moves there; at most 3/4 of the note). A long glide holds first, then sweeps; with more keys than fit at 24 a second some are skipped. Harp too uses the white keys (C major pedals; there is no key setting). **Winds (flute, oboe, clarinet, trumpet, horn) cannot slide:** on them a glide is just a slur — the old note is held and the new one starts at the glide's end, with no sweep; use `"articulation": "legato"` instead. |
 | note `pitch_bend` | — | Pitch curve inside the note: `[{ "t": 0, "cents": -100 }, { "t": 0.2, "cents": 0 }]` is a scoop up into the note; `t` 0..1 spans the note's duration, 100 cents = one semitone. Only instruments that can slide (see `glide_beats`) bend continuously. On winds and fixed-pitch instruments a bend is rounded to whole semitones (a −48-cent scoop does nothing, −150 plays the semitone below first): don't use it there. On the guitars it is a string bend: `[{ "t": 0, "cents": 0 }, { "t": 0.2, "cents": 200 }, { "t": 0.7, "cents": 200 }, { "t": 0.9, "cents": 0 }]` bends the electric up a whole tone and back. |
 
 ### Expression
 
 - **Dynamics change the tone, not only the volume.** In `model` style the winds, brass, bowed strings and voice follow a track's `dynamics` *inside* a held note: more breath, lip or bow pressure, so a crescendo brightens the sound as it swells. For a messa di voce (soft → loud → soft on one long note), add three dynamics points: `pp` at the note's start, `ff` in the middle, `pp` at its end.
 - **Vibrato and pitch** work on every instrument. The physical models play them inside the model (so `"none"` gives a straight tone). Other voices are pitch-shifted afterwards, so their built-in vibrato stays and `"none"` can't remove it there.
-- Use `vibrato: "none"` for still, pure long tones, and `"expressive"` for a climax. Use `glide_beats` for singing slides between notes only on instruments that can slide (strings, trombone, voice, guitars, gayageum/geomungo, synths); winds and keyboards connect notes with `legato`, never with glides or scoops.
+- Use `vibrato: "none"` for still, pure long tones, and `"expressive"` for a climax. Use `glide_beats` for singing slides between notes only on instruments that can slide (strings, trombone, voice, guitars, gayageum/geomungo, synths); winds connect notes with `legato`, never with glides or scoops. On piano, harp, organ, mallets, FM EP and pizzicato a `glide_beats` is a white-key glissando into the note.
 - See `examples/flute_expression_demo.json`, and `examples/techniques/` for every technique of every instrument.
 
 **Timing math:** seconds = beats × 60 / bpm. A 30-second loop at 120 bpm in 4/4 is 60 beats, which rounds to 15 bars (60 beats). At 96 bpm it is 48 beats (12 bars).
@@ -138,7 +149,7 @@ Every instrument has three sound styles. The same score can be rendered in any o
 
 | Instrument | Role | Sweet spot | Character |
 |---|---|---|---|
-| `string_section` | pad / lines | C3–A6 | Five-player stereo section. The default for orchestral chords. Try `tremolo` for tension. |
+| `string_section` | pad / lines | C3–A6 | Stereo section: six bowed players in `model`, five detuned voices in `retro`. The default for orchestral chords. Try `tremolo` for tension. |
 | `cello` | tenor melody / ostinato | C2–E5 (best C3–A4) | Warm. Good for eighth-note ostinatos with `staccato` or `accent`. |
 | `contrabass` | bass | E1–G3 | The orchestral bass line. Usually doubles the cellos an octave lower or plays roots. |
 | `french_horn` | heroic theme / harmony | F2–F5 (best C3–C5) | Noble and round. Gets brighter when louder. |
@@ -224,21 +235,66 @@ Bends are continuous up to 300 cents (gayageum) / 400 cents (geomungo); wider on
 
 Bends and slides are continuous up to 200 cents (wider ones step), so the Korean ornaments work with `pitch_bend`: kkeongneun sori (꺾는 소리) `[{ "t": 0, "cents": 0 }, { "t": 0.12, "cents": 100 }, { "t": 0.3, "cents": 0 }]`, a rise or a fall at the end of a note, and `glide_beats` between notes up to a whole tone. `flutter`, `trill`, `staccato`, `accent` and `marcato` work as on the other winds. It is loud: give it a lower `volume` than the other melody tracks.
 
-**Voice** (style `model`, physical model, no recordings are used):
+**Voice (beta)** (style `model`, physical model, no recordings are used):
 
 | Instrument | Role | Sweet spot | Character |
 |---|---|---|---|
-| `female_voice` | solo melody | F3–C6 (best A3–A5) | Solo soprano / alto singing **vowels only** (no words), a young, light voice. A physical model of the vocal folds opening and closing, the airflow and breath noise they make, and the throat-and-mouth tube, so each vowel has its own color. Soft = breathy and darker, loud = fuller and brighter. Held notes get a light vibrato after about 0.45 s (`"vibrato": "none"` = straight tone). A phrase starts with a small slide up into the first note; legato notes are sung in one breath and move into each other over about 0.1 s. On high notes the singer opens the jaw, so every vowel drifts toward "a". One note at a time. |
+| `voice` | melody, choir line | by singer, below | One singer or a small choir on syllables, one note at a time. A physical model of the vocal folds, windpipe, throat, mouth and nose. Soft = rounder, loud = fuller and brighter. Listeners understand simple words only partly: open syllables ("na", "la", "ha", "바", "노") work best, finals (받침) are weaker. |
+
+| track `voice` | Singer | Comfortable range |
+|---|---|---|
+| `clear_female` (default) | clear woman | A3–G5 |
+| `clear_soprano` | clear soprano | C4–A5 |
+| `warm_female` | warm alto | F3–E5 |
+| `powerful_female` | strong woman | A3–A5 |
+| `breathy_female` | breathy, intimate woman | G3–D5 |
+| `husky_middle_female` | husky middle-aged woman | F3–C5 |
+| `clear_male` | clear tenor | C3–A4 |
+| `warm_male` | warm baritone | G2–E4 |
+| `husky_male` | husky man | A2–F4 |
+| `neutral` | between man and woman | C3–C5 |
+| `choir_soprano` | soprano choir | C4–A5 |
+| `choir_alto` | alto choir | G3–E5 |
+| `choir_tenor` | tenor choir | C3–A4 |
+| `choir_bass` | bass choir | F2–D4 |
+| `choir_kids` | children's choir | B3–F5 |
+| `kpop_girl_clear` | bright K-pop girl | A3–G5 |
+| `kpop_girl_dreamy` | airy, dreamy K-pop girl | G3–E5 |
+| `kpop_boy_tenor` | bright K-pop boy | C3–A4 |
+| `kpop_boy_soft` | soft, sweet K-pop boy | B2–G4 |
+| `kid_kindergarten` | child of 6 | C4–G5 |
+| `kid_elementary` | child of 11 | A3–F5 |
+| `child_sprite` | small child or sprite | B3–F5 |
+| `elder_female` | old woman | F3–C5 |
+| `elder_male` | old man | A2–D4 |
+
+Adjust a singer with `addons` (0..1; each one replaces the preset's value):
+
+| Add-on | 0 | 1 |
+|---|---|---|
+| `voice.gender` | man | woman |
+| `voice.age` | age ÷ 100: 0.08 = 8 years, 0.25 = 25, 0.8 = 80 | |
+| `voice.depth` | small, bright (0.5 = normal) | big, dark |
+| `voice.breath` | clear | very breathy (0.4 = airy) |
+| `voice.firmness` | soft, round (0.45 = normal) | strong, bright, carries over a band |
+| `voice.nasal` | none | strongly nasal |
+| `voice.vibrato` | straight tone | ±60 cents |
+| `voice.drift` | exact pitch (0.1 = natural) | out of tune |
+| `voice.glide` | jumps to the next note in 10 ms (0.3 = 64 ms) | 300 ms slide. Also works on single notes |
+| `voice.falsetto` | stays in chest voice (belting) | light head voice early |
+| `voice.diction` | crisp | sounds melt into each other |
+| `voice.singers` | one singer (0.2 = two, 0.6 = four) | six singers |
 
 How to write it:
-- Set `"vowel"` on the track and change it on notes (see the score table). `"m"` hums with the mouth closed.
-- `"articulation": "legato"` connects notes in one breath: no new onset, the pitch moves quickly to the new note, and the vowel glides. Without it each note starts with a fresh soft onset. `accent` / `marcato` give a firmer onset, and `staccato` is short.
+- One note = one `"syllable"`: Hangul (`"별"`) or Latin letters (`"la"`, `"ha"`, `"byeol"`); `"m"` hums with the mouth closed. Write Korean the way it is **pronounced**, one syllable per note.
+- Notes that touch are sung in one breath when they have a consonant. A plain vowel needs `"articulation": "legato"` to join the note before it (a melisma). Leave a rest of 0.2 s or more to breathe between phrases.
 - Slides are continuous: `glide_beats` (portamento) and `pitch_bend` (scoops, falls).
-- Add-on `voice.breath` (0..1) gives a breathier voice: the folds leak air, so the harmonics are weaker and you hear airy hiss.
+- Harmony: one `voice` track per part (`choir_soprano`, `choir_alto`, `choir_tenor`, `choir_bass`), each with its own `dynamics`.
+- Stay in the singer's range: a baritone at C6 or a soprano at E2 is out of any real voice.
 
 Example (an arching phrase, legato, vowels changing):
 ```json
-{ "instrument": "female_voice", "vowel": "a", "notes": [
+{ "instrument": "voice", "voice": "warm_female", "vowel": "a", "notes": [
   { "pitch": "E4", "start_beat": 0, "duration_beats": 1, "velocity": 0.65 },
   { "pitch": "A4", "start_beat": 1, "duration_beats": 1, "velocity": 0.7, "articulation": "legato", "vowel": "o" },
   { "pitch": "C5", "start_beat": 2, "duration_beats": 3, "velocity": 0.75, "articulation": "legato", "vowel": "e" },
@@ -283,6 +339,13 @@ Triads: C=C E G · Dm=D F A · Em=E G B · F=F A C · G=G B D · Am=A C E · E=E
 | Sad / game over | 60–80 | 4/4 or 3/4 | minor | violin or flute, pad, harp. No drums. |
 | Victory jingle | 130–150 | 4/4 | major | brass + lead_8bit, 2–4 bars, no loop |
 
+Each scene has a full guide with settings, density targets, form and an example: pass its name as `mood` to `get_guide`.
+- **Scenes:** `title_menu`, `village`, `overworld`, `dungeon`, `battle`, `boss`, `victory`
+- **Feelings:** `calm_ambient`, `sad`, `romance`, `comedy`, `mystery`, `horror`, `cinematic`, `sci_fi`
+- **Genres:** `band_rock`, `hiphop`, `lofi`, `edm`, `jazz`, `korean_traditional`
+
+The table above is a quick start; where a guide gives different values, follow the guide.
+
 ### Drum patterns (one bar, use `repeat`)
 - **4/4 rock:** kick `0, 2`; snare `1, 3`; closed hat every `0.5`.
 - **4/4 driving:** kick `0, 1.5, 2, 3.5`; snare `1, 3`; hats every `0.5`, open hat on `3.5`.
@@ -290,7 +353,7 @@ Triads: C=C E G · Dm=D F A · Em=E G B · F=F A C · G=G B D · Am=A C E · E=E
 - **3/4 waltz:** kick `0`; closed hat `1, 2`.
 - **7/4 (2+2+3):** kick `0, 2, 4`; snare `1, 3, 5, 6`; hats every `0.5`.
 - **Cozy:** soft hat on offbeats `0.5, 1.5, 2.5, 3.5` (velocity 0.3), kick `0` (0.45).
-- Put a crash (`C#3`) on beat 0 of each new section. Add a tom fill (`D3 C3 A2 F2` on 16ths) in the last bar of a phrase.
+- Put a crash (`C#3`) on beat 0 of each new section. Add a tom fill (`D3 C3 A2 F2` on 16ths) in the last bar of a phrase, but not at the seam of a loop (see rule 7 below).
 - Use hat velocities between 0.4 and 0.6 and keep kick and snare at 0.8–1.0. Hats at 1.0 sound harsh.
 
 ### Layering without frequency clashes
@@ -312,7 +375,7 @@ Rules:
 4. Keep chords inside one octave. Below C3, use roots and fifths only, because thirds turn muddy.
 5. Write melodies mostly in steps, with a leap now and then. Repeat a motif and vary its ending. Land on a chord tone at the start of each bar.
 6. End a loop on the V chord or with a pickup into bar 1 so it flows back to the start.
-7. For an 8-bar loop, use a 4-bar phrase A plus a 4-bar variation A′, with a fill or pickup in bar 8.
+7. For an 8-bar loop, use a 4-bar phrase A plus a 4-bar variation A′, with a light pickup (a few notes or a leading tone) in bar 8. Keep big fills and crescendos away from the loop seam: they mark it every time it comes round. Put them at section changes inside the loop instead.
 
 ### Orchestration for epic or cinematic cues
 Score from the bottom up:
@@ -345,8 +408,8 @@ Reference example: `examples/epic_overture.json` (D minor, 12 bars, all 11 orche
 - Name the files `sfx_<preset>_<n>.wav`.
 
 ## 6. Checklist before you answer
-- [ ] Every `start_beat` is absolute, and the last note ends at or before `length_beats`.
-- [ ] Pitches are inside each instrument's sweet spot. Range violations show up in `warnings`.
+- [ ] Every `start_beat` is absolute, matches its `bar` tag, and the last note ends at or before `length_beats`.
+- [ ] Pitches are inside each instrument's sweet spot. `warnings` report only notes more than 5 semitones outside the recommended range, so check the closer ones with `check_score`, which lists every note outside the range.
 - [ ] Looped tracks use `loop: true`, and `length_beats` is a whole number of bars.
 - [ ] `clipped_samples` is 0, `warnings` is empty, and `limiter_max_reduction_db` is below about 6.
-- [ ] Your reply gives the output path, the duration, and a one-line description per track.
+- [ ] Your reply gives the output path, the duration, a one-line description per track, and each goal marked achieved / missed / unverified with its evidence.

@@ -24,7 +24,7 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
   - **Piano:** an acoustic piano model (inharmonic strings, hammer, damper, soundboard).
   - **Band:** acoustic, electric (pickups, tube amp, speaker) and bass guitar, with palm mute, pick, drive, fret buzz and slap/pop.
   - **Korean:** gayageum (가야금), geomungo (거문고, with 술대 stick strokes), taepyeongso (태평소, a double-reed shawm) and janggu (장구).
-  - **Voice:** `female_voice`, a solo soprano/alto singing vowels (a, e, i, o, u and a hum) from a physical model of the vocal folds and vocal tract. No words yet.
+  - **Voice (beta):** `voice`, singers and small choirs from a physical model of the vocal folds and vocal tract. 24 presets (women, men, choirs of four, pop voices, children, old voices), adjustable gender, age, depth, breath, firmness, vibrato, pitch drift, diction and number of singers. Sings one syllable per note, in Hangul ("별") or Latin letters ("la"); simple words are only partly understandable so far.
 - **Expressive orchestral scoring:** per-track dynamics (`pp`→`ff` crescendos), articulations (`staccato`, `legato`, `accent`, `marcato`, `tremolo`/rolls), and tempo maps with ritardando and accelerando.
 - **8 procedural SFX presets:** coin, jump, laser, explosion, hit, powerup, select, heal. A seed produces repeatable variations.
 - **Seating:** `model` tracks without a `pan` sit where the instrument usually sits on stage, left to right and front to back. Players further back are a little quieter, later, duller and wetter. Set `pan`/`row` per track, or `"seating": "none"` to turn it off.
@@ -77,8 +77,10 @@ Example prompt:
 | Tool | Input | Output |
 |---|---|---|
 | `list_instruments` | — | instruments, descriptions, recommended ranges, articulations, dynamic marks, drum map, SFX presets |
+| `get_guide` | `instruments?`, `mood?` | how to play an instrument: phrasing, note changes, register, what to avoid, with an example score. `mood` adds a guide for a scene, feeling or genre (21, e.g. `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | mono `.wav` + duration |
-| `render_music` | `score` **or** `score_path`, `output_path` | stereo `.wav` + stats (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` |
+| `check_score` | `score` **or** `score_path`, `section_bars?` | without rendering: density per track and section, plus suspects by bar (semitone clashes, notes out of range or past the end, wrong `bar` tags) |
+| `render_music` | `score` **or** `score_path`, `output_path` | stereo `.wav` + stats (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + `audio_check`, measured from the sound (is each track heard, notes off pitch or barely sounding, loudness per section, loop seam) |
 
 ### CLI
 
@@ -88,6 +90,8 @@ oscilla render examples/epic_overture.json -o overture_model.wav --style model
 oscilla midi examples/frost_palace_waltz.json -o waltz.mid   # Standard MIDI File
 oscilla sfx explosion -o boom.wav --seed 42
 oscilla list            # JSON catalog
+oscilla guide flute     # playing guide
+oscilla check song.json # density + suspect notes, no rendering
 oscilla demo out/
 ```
 
