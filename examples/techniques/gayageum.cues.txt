@@ -1,4 +1,4 @@
-gayageum: technique tour (1:59.7)
+gayageum: technique tour (2:12.7)
 0:00.5  Open strings, low → high
 0:08.4  Phrase (normal)
 0:18.9  Nonghyeon (농현) default: upward vibrato on a long note
@@ -14,6 +14,8 @@ gayageum: technique tour (1:59.7)
 1:17.9  Accent
 1:24.4  Tremolo (repeated strokes)
 1:29.9  Velocity pp → ff (same string)
-1:38.3  Pressed notes beside the bridge (not open strings): C4, F#4, C5
-1:45.8  Fast run over the strings
-1:52.2  Range: open strings A2 → pressed F5
+1:38.3  Pressed up a whole tone and shaken there (gayageum.press 1)
+1:44.8  Pressed up a semitone, wide shake (gayageum.press 0.5 + korean.nonghyeon 1)
+1:51.3  Pressed notes beside the bridge (not open strings): C4, F#4, C5
+1:58.8  Fast run over the strings
+2:05.2  Range: open strings A2 → pressed F5

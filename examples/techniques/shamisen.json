@@ -1,0 +1,534 @@
+{
+ "title": "shamisen: technique tour",
+ "bpm": 60,
+ "time_signature": "4/4",
+ "style": "model",
+ "reverb": 0.2,
+ "seating": "none",
+ "length_beats": 116,
+ "tracks": [
+  {
+   "name": "shamisen",
+   "instrument": "shamisen",
+   "pan": 0,
+   "notes": [
+    {
+     "pitch": "C3",
+     "start_beat": 0.5,
+     "duration_beats": 1.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 2,
+     "duration_beats": 1.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 3.5,
+     "duration_beats": 2,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 8,
+     "duration_beats": 1.5,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sawari": 0
+     }
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 9.5,
+     "duration_beats": 1.5,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sawari": 0.5
+     }
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 11,
+     "duration_beats": 1.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 12.5,
+     "duration_beats": 1.5,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sawari": 1
+     }
+    },
+    {
+     "pitch": "C5",
+     "start_beat": 16.5,
+     "duration_beats": 1,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 17.5,
+     "duration_beats": 1.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C5",
+     "start_beat": 19,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sawari": 0
+     }
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 20,
+     "duration_beats": 1.5,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sawari": 0
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 24,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 24.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 25,
+     "duration_beats": 1,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 26,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 26.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 27,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 27.5,
+     "duration_beats": 0.5,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "A#3",
+     "start_beat": 28,
+     "duration_beats": 2,
+     "velocity": 0.72
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 32.5,
+     "duration_beats": 0.25,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 32.75,
+     "duration_beats": 0.25,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sukui": 1
+     }
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 33,
+     "duration_beats": 0.25,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 33.25,
+     "duration_beats": 0.25,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sukui": 1
+     }
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 33.5,
+     "duration_beats": 0.25,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 33.75,
+     "duration_beats": 1.5,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.sukui": 1
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 37.75,
+     "duration_beats": 1,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 38.75,
+     "duration_beats": 1,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.tataki": 0.5
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 39.75,
+     "duration_beats": 1.5,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.tataki": 1
+     }
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 43.75,
+     "duration_beats": 0.4,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 44.15,
+     "duration_beats": 0.4,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.hajiki": 0.8
+     }
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 44.55,
+     "duration_beats": 0.4,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 44.95,
+     "duration_beats": 1.2,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.hajiki": 0.8
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 48.65,
+     "duration_beats": 0.4,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 49.05,
+     "duration_beats": 0.4,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.uchi": 0.8
+     }
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 49.45,
+     "duration_beats": 0.4,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 49.85,
+     "duration_beats": 1.2,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.uchi": 0.8
+     }
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 53.55,
+     "duration_beats": 1.2,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.suri": 0.5
+     }
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 54.75,
+     "duration_beats": 2,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.suri": 1
+     }
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 59.25,
+     "duration_beats": 0.6,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 59.85,
+     "duration_beats": 1.5,
+     "velocity": 0.8,
+     "articulation": "legato",
+     "glide_beats": 0.3
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 63.85,
+     "duration_beats": 0.8,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.keshi": 1
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 64.65,
+     "duration_beats": 0.8,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.keshi": 0.5
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 65.45,
+     "duration_beats": 0.8,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.keshi": 0
+     }
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 68.75,
+     "duration_beats": 1.5,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.yuri": 0.5
+     }
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 70.25,
+     "duration_beats": 2,
+     "velocity": 0.8,
+     "addons": {
+      "shamisen.yuri": 1
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 74.75,
+     "duration_beats": 0.4,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "D4",
+     "start_beat": 75.15,
+     "duration_beats": 0.4,
+     "velocity": 0.8,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 75.55,
+     "duration_beats": 0.4,
+     "velocity": 0.8,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 75.95,
+     "duration_beats": 1.5,
+     "velocity": 0.8,
+     "articulation": "legato"
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 79.95,
+     "duration_beats": 2.5,
+     "velocity": 0.7,
+     "articulation": "tremolo"
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 84.95,
+     "duration_beats": 0.2,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "D#4",
+     "start_beat": 85.35,
+     "duration_beats": 0.2,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 85.75,
+     "duration_beats": 0.2,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "G4",
+     "start_beat": 86.15,
+     "duration_beats": 0.2,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "C5",
+     "start_beat": 88.85,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "harmonics"
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 89.85,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "articulation": "harmonics"
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 93.35,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.root": 0.2
+     }
+    },
+    {
+     "pitch": "A4",
+     "start_beat": 94.35,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.root": 0.2
+     }
+    },
+    {
+     "pitch": "D5",
+     "start_beat": 95.35,
+     "duration_beats": 2,
+     "velocity": 0.75,
+     "addons": {
+      "shamisen.root": 0.2
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 99.85,
+     "duration_beats": 0.9,
+     "velocity": 0.2
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 100.85,
+     "duration_beats": 0.9,
+     "velocity": 0.35
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 101.85,
+     "duration_beats": 0.9,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 102.85,
+     "duration_beats": 0.9,
+     "velocity": 0.65
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 103.85,
+     "duration_beats": 0.9,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 104.85,
+     "duration_beats": 0.9,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 108.25,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 108.75,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 109.25,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "F4",
+     "start_beat": 109.75,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C5",
+     "start_beat": 110.25,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "G5",
+     "start_beat": 110.75,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "C6",
+     "start_beat": 111.25,
+     "duration_beats": 1.5,
+     "velocity": 0.75
+    }
+   ]
+  }
+ ]
+}

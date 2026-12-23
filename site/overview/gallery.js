@@ -16,11 +16,14 @@ const instruments=[
   {id:'bass_guitar', name:'Bass Guitar', family:'Plucked', range:'E1 – C4'},
   {id:'gayageum', name:'Gayageum', family:'Plucked', range:'A2 – F5'},
   {id:'geomungo', name:'Geomungo', family:'Plucked', range:'Eb2 – Ab4'},
+  {id:'koto', name:'Koto', family:'Plucked', range:'D3 – C6'},
+  {id:'shamisen', name:'Shamisen', family:'Plucked', range:'C3 – C6'},
   {id:'fm_ep', name:'FM Piano', family:'Keys', range:'C3 – C6'},
   {id:'organ', name:'Organ', family:'Keys', range:'C2 – C6'},
   {id:'oboe', name:'Oboe', family:'Winds', range:'Bb3 – G6'},
   {id:'clarinet', name:'Clarinet', family:'Winds', range:'D3 – A#6'},
   {id:'taepyeongso', name:'Taepyeongso', family:'Winds', range:'C4 – D6'},
+  {id:'shakuhachi', name:'Shakuhachi', family:'Winds', range:'D4 – F6'},
   {id:'french_horn', name:'French Horn', family:'Brass', range:'F2 – F5'},
   {id:'trumpet', name:'Trumpet', family:'Brass', range:'F#3 – D6'},
   {id:'trombone', name:'Trombone', family:'Brass', range:'E2 – F5'},
@@ -29,6 +32,9 @@ const instruments=[
   {id:'bell', name:'Bell', family:'Percussion', range:'C5 – C8'},
   {id:'timpani', name:'Timpani', family:'Percussion', range:'D2 – C4'},
   {id:'janggu', name:'Janggu', family:'Percussion', range:'B1 – E2'},
+  {id:'taiko', name:'Taiko', family:'Percussion', range:'C1 – F3'},
+  {id:'tsuzumi', name:'Tsuzumi', family:'Percussion', range:'C3 – F#3'},
+  {id:'japanese_perc', name:'Japanese Percussion', family:'Percussion', range:'C2 – D3'},
   {id:'lead_8bit', name:'8-bit Lead', family:'Synths', range:'C4 – C7'},
   {id:'synth_brass', name:'Synth Brass', family:'Synths', range:'F3 – C6'},
   {id:'bass_synth', name:'Bass Synth', family:'Synths', range:'E1 – G3'},
@@ -134,15 +140,46 @@ function drawFamily(id,g,path,L,M,D){
   for(let y=85;y<204;y+=13)rect(232,y,32,6,D)
   for(let j=0;j<3;j++)rect(218,16+j*18,60,7,L)
   for(let x=235;x<=260;x+=10)rect(x,38,4,285,L)
- }else if(id==='gayageum'||id==='geomungo'){
+ }else if(id==='gayageum'||id==='geomungo'||id==='koto'){
   center(-.55)
   rect(32,130,432,145,M);rect(42,140,405,122,D)
-  for(let j=0;j<12;j++){
-   const y=145+j*10
+  for(let j=0;j<(id==='koto'?13:12);j++){
+   const y=145+j*(id==='koto'?9:10)
    if(id==='geomungo'){if(j%2===0)rect(37,y,418,5,L);rect(98+j*16,138,6,129,M)}
+   else if(id==='koto'){rect(37,y,418,2,M);rect(100+j*22-(j%2)*8,y-4,7,9,L)}
    else {rect(37,y,418,3,M);rect(122+j*16,y-5,10,11,L)}
   }
   rect(59,123,11,158,L);rect(413,123,12,158,L)
+ }else if(id==='shamisen'){
+  center(.8)
+  path('M178 262 Q248 246 318 262 Q330 318 318 374 Q248 390 178 374 Q166 318 178 262Z',M)
+  path('M192 276 Q248 263 304 276 Q314 318 304 360 Q248 373 192 360 Q182 318 192 276Z',L)
+  rect(236,28,24,240,M);rect(232,6,32,40,L)
+  for(const [x,y] of [[206,12],[264,20],[206,30]])rect(x,y,28,7,L)
+  for(const x of [240,247,254])rect(x,40,3,310,D)
+  rect(222,338,52,9,D)
+ }else if(id==='shakuhachi'){
+  center(.6)
+  path('M232 18 L264 18 L262 330 Q264 372 276 386 L220 386 Q232 372 234 330Z',L)
+  for(const y of [92,168,246,318])rect(229,y,38,7,M)
+  for(const y of [128,186,216,270,300])oval(248,y,8,9,D)
+  path('M236 18 L260 18 L254 34 L242 34Z',D)
+ }else if(id==='taiko'){
+  path('M118 96 Q66 200 118 304 H378 Q430 200 378 96Z',M)
+  oval(248,200,112,112,L);oval(248,200,96,96,D);oval(248,200,92,92,L,5)
+  for(let j=0;j<20;j++)oval(248+104*Math.cos(j*Math.PI/10),200+104*Math.sin(j*Math.PI/10),4,4,D)
+  rect(150,318,16,62,L);rect(330,318,16,62,L);rect(120,372,256,12,L)
+  path('M60 40 L196 150 M436 40 L300 150',L,12)
+ }else if(id==='tsuzumi'){
+  path('M150 92 Q248 176 150 308 H346 Q248 176 346 92Z',M)
+  oval(248,84,132,34,L);oval(248,84,96,22,D);oval(248,316,132,34,L);oval(248,316,96,22,D)
+  path('M122 92 L200 308 M172 108 L248 302 M248 108 L172 302 M324 108 L248 302 M374 92 L296 308 M248 108 L324 302',L,5)
+  rect(196,192,104,14,L)
+ }else if(id==='japanese_perc'){
+  oval(140,128,82,82,L);oval(140,128,66,66,M);oval(140,128,30,30,D,5)
+  path('M296 58 L446 98 L440 122 L290 82Z M300 118 L450 158 L444 182 L294 142Z',L)
+  path('M58 318 Q60 236 140 236 Q222 236 222 318 Q222 366 140 366 Q58 366 58 318Z',M);path('M70 322 H210',D,12);oval(110,280,9,9,D);oval(170,280,9,9,D)
+  path('M286 262 H442 Q440 362 364 364 Q288 362 286 262Z',M);oval(364,262,78,18,L);oval(364,262,64,11,D)
  }else if(['flute','oboe','clarinet','taepyeongso'].includes(id)){
   const wide=id==='taepyeongso',flute=id==='flute'
   center(flute?1.05:id==='clarinet'?-.48:.54)
@@ -259,7 +296,13 @@ function phrase(id){
  const custom={
   drum_kit:[36,42,38,42,36,36,38,46],
   janggu:[35,38,36,38,35,36,38,35],
-  timpani:[38,45,38,38,43,45,38,38]
+  timpani:[38,45,38,38,43,45,38,38],
+  koto:[62,67,69,70,74,70,69,67], // open strings (hirajoshi)
+  shamisen:[60,63,65,67,65,63,60,58],
+  shakuhachi:[62,65,67,69,72,69,67,62],
+  taiko:[36,40,36,37,48,49,38,24],
+  tsuzumi:[53,48,51,50,53,51,51,48],
+  japanese_perc:[36,37,38,36,43,43,41,48]
  }
  const octave=['contrabass','bass_synth','bass_guitar','geomungo'].includes(id)?-24:
   ['cello','trombone','french_horn'].includes(id)?-12:['bell','xylophone'].includes(id)?12:0
@@ -366,6 +409,9 @@ const CUSTOM_ARTS = {
  piano: ['staccato','legato','accent','marcato','trill'],
  drum_kit: ['accent','marcato','tremolo'],
  janggu: ['accent','marcato','tremolo'],
+ taiko: ['accent','marcato','staccato','tremolo'],
+ tsuzumi: ['accent','staccato','tremolo'],
+ japanese_perc: ['accent','choke','tremolo'],
  timpani: ['accent','marcato','tremolo'],
  xylophone: ['staccato','accent','tremolo'],
  bell: ['staccato','accent'],
@@ -380,14 +426,22 @@ const ADDON_LABELS = {
  'guitar.buzz': 'Fret buzz', 'bass.slap': 'Slap', 'bass.pop': 'Finger pop', 'synth.filter': 'Filter sweep',
  'synth.unison': 'Thick unison', 'synth.fm': 'FM tone', 'hat.open': 'Open hi-hat', 'snare.off': 'Snare wires off',
  'snare.buzz': 'Buzz stroke', 'drum.flam': 'Flam', 'drum.drag': 'Drag', 'kick.mute': 'Muted kick',
- 'korean.nonghyeon': 'Deep nonghyeon', 'geomungo.stroke': 'Up-pluck (tteul)', 'geomungo.jachul': 'Left-hand pluck (jachul)',
+ 'korean.nonghyeon': 'Deep nonghyeon', 'gayageum.press': 'Pressed nonghyeon',
+ 'koto.sukui': 'Up-scoop (sukui)', 'koto.hikiiro': 'Pitch dip (hiki-iro)', 'koto.tsukiiro': 'Pitch jump (tsuki-iro)',
+ 'shamisen.sawari': 'Buzz (sawari)', 'shamisen.root': 'Tune to the key', 'shamisen.sukui': 'Up-stroke (sukui)', 'shamisen.tataki': 'Tsugaru stroke',
+ 'shamisen.hajiki': 'Left-hand pluck (hajiki)', 'shamisen.uchi': 'Left-hand hammer (uchi)', 'shamisen.suri': 'Slide in (suri)', 'shamisen.keshi': 'Stopped (keshi)', 'shamisen.yuri': 'Vibrato (yuri)',
+ 'shaku.yuri': 'Head vibrato (yuri)', 'shaku.meri': 'Chin down (meri)', 'shaku.kari': 'Chin up (kari)', 'shaku.nayashi': 'Rise in (nayashi)', 'shaku.muraiki': 'Explosive breath (muraiki)',
+ 'shaku.komibuki': 'Breath pulses (komibuki)', 'shaku.korokoro': 'Rolling fingers (korokoro)', 'shaku.atari': 'Finger start (atari)',
+ 'taiko.oroshi': 'Accelerating roll (oroshi)', 'tsuzumi.squeeze': 'Deep pitch fall', 'tsuzumi.rise': 'Playful rise',
+ 'geomungo.stroke': 'Up-pluck (tteul)', 'geomungo.jachul': 'Left-hand pluck (jachul)',
  'airjet.chiff': 'Pipe chiff',
 }
 const HIDDEN_ADDONS = ['geomungo.sweep', 'flutter']
 // the engine takes only one of each group
 const EXCLUSIVE_ADDONS = [
  ['mute.straight', 'mute.harmon', 'mute.cup', 'mute.horn'], ['bass.slap', 'bass.pop'], ['drum.flam', 'drum.drag'],
- ['geomungo.stroke', 'geomungo.jachul'],
+ ['geomungo.stroke', 'geomungo.jachul'], ['koto.hikiiro', 'koto.tsukiiro'], ['tsuzumi.squeeze', 'tsuzumi.rise'],
+ ['shamisen.sukui', 'shamisen.tataki'], ['shamisen.hajiki', 'shamisen.uchi'], ['shaku.meri', 'shaku.kari'], ['shaku.muraiki', 'shaku.komibuki'],
 ]
 const DRUM_KEYS = [
  { label: 'Kick', pitch: 36 }, { label: 'Snare', pitch: 38 }, { label: 'Clap', pitch: 39 },
@@ -398,9 +452,23 @@ const JANGGU_KEYS = [
  { label: 'Deong', pitch: 35 }, { label: 'Kung', pitch: 36 }, { label: 'Hand', pitch: 37 },
  { label: 'Deok', pitch: 38 }, { label: 'Gideok', pitch: 39 }, { label: 'Rim deok', pitch: 40 },
 ]
+// instruments whose notes are strokes: one pad per stroke
+const STROKE_KEYS = {
+ drum_kit: DRUM_KEYS, janggu: JANGGU_KEYS,
+ taiko: [
+  { label: 'Odaiko don', pitch: 24 }, { label: 'Odaiko ka', pitch: 28 }, { label: 'Nagado don', pitch: 36 }, { label: 'Nagado rim', pitch: 39 },
+  { label: 'Nagado ka', pitch: 40 }, { label: 'Shime ten', pitch: 48 }, { label: 'Shime rim', pitch: 51 }, { label: 'Shime ka', pitch: 52 },
+ ],
+ tsuzumi: [
+  { label: 'Pon', pitch: 48 }, { label: 'Pu', pitch: 49 }, { label: 'Ta', pitch: 50 }, { label: 'Chi', pitch: 51 }, { label: 'Chon', pitch: 53 }, { label: 'Tsu', pitch: 54 },
+ ],
+ japanese_perc: [
+  { label: 'Atarigane', pitch: 36 }, { label: 'Chi', pitch: 37 }, { label: 'Hyoshigi L', pitch: 40 }, { label: 'Hyoshigi S', pitch: 42 },
+  { label: 'Mokugyo L', pitch: 43 }, { label: 'Mokugyo S', pitch: 47 }, { label: 'Rin L', pitch: 48 }, { label: 'Rin S', pitch: 50 },
+ ],
+}
 function keysFor(item, lowVoice) {
- if (item.id === 'drum_kit') return DRUM_KEYS
- if (item.id === 'janggu') return JANGGU_KEYS
+ if (STROKE_KEYS[item.id]) return STROKE_KEYS[item.id]
  const low = ['contrabass','bass_synth','bass_guitar','geomungo','cello','trombone','french_horn','timpani'].includes(item.id)
  const high = ['bell','xylophone'].includes(item.id)
  const oct = lowVoice ? 3 : low ? 2 : high ? 5 : 4
@@ -446,7 +514,7 @@ function inspect(id) {
  </div>
  <div class="g-actions"><button type="button" class="g-play">▶ Play phrase</button><button type="button" class="g-stop">■ Stop</button></div>
  <div role="status">Ready</div></div></div>
- <div class="g-keys${(id === 'drum_kit' || id === 'janggu') ? ' is-pads' : ''}"></div>`
+ <div class="g-keys${STROKE_KEYS[id] ? ' is-pads' : ''}"></div>`
  paint(find('canvas'), i)
  for (const [j, b] of dialog.querySelectorAll('header button').entries()) {
   b.onclick = () => j === 2 ? dialog.close() : inspect(ids[(i + (j ? 1 : ids.length - 1)) % ids.length])

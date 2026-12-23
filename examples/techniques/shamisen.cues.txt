@@ -1,0 +1,20 @@
+shamisen: technique tour (1:55.3)
+0:00.5  Open strings (honchoshi C3 F3 C4): string 1 buzzes on its ridge
+0:08.0  Sawari on string 1: none, half, default, closest (shamisen.sawari 0, 0.5, absent, 1)
+0:16.5  Sympathy: C5 G4 answered by string 1, then the same without sawari
+0:24.0  Phrase (normal)
+0:32.5  Sukui (スクイ): down, up, down, up (shamisen.sukui 1)
+0:37.8  Tsugaru stroke: normal, then shamisen.tataki 0.5, 1
+0:43.8  Hajiki (ハジキ): left-hand pluck on the falling note
+0:48.6  Uchi (ウチ): left-hand hammer on the rising note
+0:53.5  Suri (スリ): slide up into the note (shamisen.suri 0.5, 1)
+0:59.3  Slide between two notes (glide_beats, legato)
+1:03.9  Keshi (消し): stopped by hand (shamisen.keshi 1, 0.5, 0)
+1:08.8  Yuri (ユリ): left-hand vibrato (shamisen.yuri 0.5, 1)
+1:14.8  Legato (uchi)
+1:20.0  Tremolo (down and up strokes)
+1:25.0  Staccato
+1:28.9  Harmonics
+1:33.4  Tuned up a whole tone: D minor (shamisen.root 0.2)
+1:39.9  Velocity pp → ff (same string)
+1:48.3  Range: C3 → C6

@@ -5,7 +5,7 @@
  "style": "model",
  "reverb": 0.2,
  "seating": "none",
- "length_beats": 120,
+ "length_beats": 133,
  "tracks": [
   {
    "name": "gayageum",
@@ -396,164 +396,183 @@
      "vibrato": "none"
     },
     {
-     "pitch": "C4",
+     "pitch": "A3",
      "start_beat": 98.3,
+     "duration_beats": 4,
+     "velocity": 0.75,
+     "addons": {
+      "gayageum.press": 1
+     }
+    },
+    {
+     "pitch": "B3",
+     "start_beat": 104.8,
+     "duration_beats": 4,
+     "velocity": 0.75,
+     "addons": {
+      "gayageum.press": 0.5,
+      "korean.nonghyeon": 1
+     }
+    },
+    {
+     "pitch": "C4",
+     "start_beat": 111.3,
      "duration_beats": 1.5,
      "velocity": 0.72
     },
     {
      "pitch": "F#4",
-     "start_beat": 99.8,
+     "start_beat": 112.8,
      "duration_beats": 1.5,
      "velocity": 0.72
     },
     {
      "pitch": "C5",
-     "start_beat": 101.3,
+     "start_beat": 114.3,
      "duration_beats": 2,
      "velocity": 0.72
     },
     {
      "pitch": "G3",
-     "start_beat": 105.8,
+     "start_beat": 118.8,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "A3",
-     "start_beat": 105.95,
+     "start_beat": 118.95,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "B3",
-     "start_beat": 106.1,
+     "start_beat": 119.1,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "D4",
-     "start_beat": 106.25,
+     "start_beat": 119.25,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "E4",
-     "start_beat": 106.4,
+     "start_beat": 119.4,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "G4",
-     "start_beat": 106.55,
+     "start_beat": 119.55,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "A4",
-     "start_beat": 106.7,
+     "start_beat": 119.7,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "B4",
-     "start_beat": 106.85,
+     "start_beat": 119.85,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "D5",
-     "start_beat": 107,
+     "start_beat": 120,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "B4",
-     "start_beat": 107.15,
+     "start_beat": 120.15,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "A4",
-     "start_beat": 107.3,
+     "start_beat": 120.3,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "G4",
-     "start_beat": 107.45,
+     "start_beat": 120.45,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "E4",
-     "start_beat": 107.6,
+     "start_beat": 120.6,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "D4",
-     "start_beat": 107.75,
+     "start_beat": 120.75,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "B3",
-     "start_beat": 107.9,
+     "start_beat": 120.9,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "A3",
-     "start_beat": 108.05,
+     "start_beat": 121.05,
      "duration_beats": 0.3,
      "velocity": 0.68
     },
     {
      "pitch": "G3",
-     "start_beat": 108.2,
+     "start_beat": 121.2,
      "duration_beats": 1.5,
      "velocity": 0.68
     },
     {
      "pitch": "A2",
-     "start_beat": 112.2,
+     "start_beat": 125.2,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D3",
-     "start_beat": 112.7,
+     "start_beat": 125.7,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A3",
-     "start_beat": 113.2,
+     "start_beat": 126.2,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D4",
-     "start_beat": 113.7,
+     "start_beat": 126.7,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "A4",
-     "start_beat": 114.2,
+     "start_beat": 127.2,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "D5",
-     "start_beat": 114.7,
+     "start_beat": 127.7,
      "duration_beats": 0.5,
      "velocity": 0.72
     },
     {
      "pitch": "F5",
-     "start_beat": 115.2,
+     "start_beat": 128.2,
      "duration_beats": 2,
      "velocity": 0.72
     }

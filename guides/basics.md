@@ -26,7 +26,7 @@ Decide here how many tracks play where. The plan is where "11 tracks for 32 bars
 ## Register
 - Leave space between layers: bass below C3, harmony in C3–C5, melody above or around C5 (it can dip lower when the harmony moves aside).
 - Low chords: keep wide intervals below C3 (octaves, fifths). Close voicings belong higher.
-- Ringing instruments (harp, piano with pedal, bell, timpani, guitars, gayageum, geomungo) take up more time than written: a harp note rings 1–2 s whatever its length. Count them as sustained layers.
+- Ringing instruments (harp, piano with pedal, bell, timpani, guitars, gayageum, geomungo, koto, odaiko, rin) take up more time than written: a harp note rings 1–2 s whatever its length. Count them as sustained layers.
 
 ## Density over time
 - Start smaller than the peak and save the full ensemble for one climax, usually in the last third. A second peak, if any, is smaller.

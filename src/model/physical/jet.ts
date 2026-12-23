@@ -148,7 +148,7 @@ const RHO = 1.2; // air density, kg/m³
 const LOWEST = 60;
 
 /** 2nd-order section used as a one-pole loss/load fit */
-class Sos {
+export class Sos {
   b0 = 1; b1 = 0; b2 = 0; a1 = 0; a2 = 0;
   private x1 = 0; private x2 = 0; private y1 = 0; private y2 = 0;
   tick(x: number): number {
@@ -159,7 +159,7 @@ class Sos {
 }
 
 /** one-pole g(1−a)/(1−a z⁻¹) with magnitude m1 at f1 and m2 at f2 (f2 > f1, m2 < m1) — a physical loss/load fit */
-function onePoleFit(m1: number, f1: number, m2: number, f2: number, sr: number): Sos {
+export function onePoleFit(m1: number, f1: number, m2: number, f2: number, sr: number): Sos {
   const w1 = (2 * Math.PI * f1) / sr, w2 = (2 * Math.PI * f2) / sr;
   const r = (m1 * m1) / (m2 * m2);
   const A = 1 - r, B = -2 * (Math.cos(w2) - r * Math.cos(w1));
@@ -176,7 +176,7 @@ function onePoleFit(m1: number, f1: number, m2: number, f2: number, sr: number):
 }
 
 /** fractional delay line (4-point Lagrange read) */
-class Line {
+export class Line {
   private buf: Float64Array;
   private w = 0;
   constructor(private n: number) { this.buf = new Float64Array(n); }
@@ -229,7 +229,7 @@ interface Junction {
 }
 
 /** a side hole whose flow gain is kh per sample and whose R/M corner is wr rad/s (trapezoidal, passive) */
-function hole(kh: number, wr: number, sr: number): { alpha: number; beta: number } {
+export function hole(kh: number, wr: number, sr: number): { alpha: number; beta: number } {
   const e = wr / (2 * sr);
   return { alpha: (1 - e) / (1 + e), beta: kh / 2 / (1 + e) };
 }

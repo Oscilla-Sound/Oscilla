@@ -212,10 +212,10 @@ function dynamicsCurve(points: { beat: number; level: number | string }[], tempo
 }
 
 /** Instruments that sound one pitch at a time: a slur ends the previous note. */
-const MONO = new Set<string>(["violin", "cello", "contrabass", "trumpet", "french_horn", "trombone", "flute", "oboe", "clarinet", "taepyeongso", "voice"]);
+const MONO = new Set<string>(["violin", "cello", "contrabass", "trumpet", "french_horn", "trombone", "flute", "oboe", "clarinet", "taepyeongso", "voice", "shakuhachi"]);
 /** Fretted strings: chords ring together, but a slurred or slid single note (hammer-on, pull-off, slide) is played on
  *  the same string as the note before it, so that one stops. */
-const SAME_STRING_SLUR = new Set<string>(["acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo"]);
+const SAME_STRING_SLUR = new Set<string>(["acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "koto", "shamisen"]);
 /**
  * Winds and brass ("model"): a tongued note stops the note before it with the tongue (TONGUE_STOP in model/types.ts).
  * Value: how long before the next tongued note the tongue closes, so the air (reed, lips) is stopped for this time
@@ -223,7 +223,7 @@ const SAME_STRING_SLUR = new Set<string>(["acoustic_guitar", "electric_guitar", 
  * at the teeth stops the sound at once: about −19 dB flute, −31 dB reeds); 30 ms on brass, whose long bores ring on
  * after the lips stop (about −16 dB trumpet, −13 dB trombone, −10 dB horn). Never more than 20% of the note.
  */
-const TONGUED: Record<string, number> = { flute: 0.02, oboe: 0.02, clarinet: 0.02, taepyeongso: 0.02, trumpet: 0.03, french_horn: 0.03, trombone: 0.03 };
+const TONGUED: Record<string, number> = { flute: 0.02, oboe: 0.02, clarinet: 0.02, taepyeongso: 0.02, trumpet: 0.03, french_horn: 0.03, trombone: 0.03, shakuhachi: 0.02 };
 /** a note whose end lies closer than this before the next tongued note (its breath release would still sound) is
  *  stopped by the tongue; with a longer rest it ends with its own breath release (design value: longer than the
  *  winds' and brass' 40–80 ms releases) */
@@ -234,6 +234,9 @@ const DEFAULT_SEND: Partial<Record<InstrumentName, { reverb: number; delay: numb
   bass_guitar: { reverb: 0.25, delay: 0 },
   drum_kit: { reverb: 0.25, delay: 0 },
   janggu: { reverb: 0.5, delay: 0 },
+  taiko: { reverb: 0.4, delay: 0 },
+  tsuzumi: { reverb: 0.7, delay: 0 },
+  japanese_perc: { reverb: 0.7, delay: 0 },
   pad_strings: { reverb: 1, delay: 0 },
   organ: { reverb: 1, delay: 0 },
   contrabass: { reverb: 0.5, delay: 0 },

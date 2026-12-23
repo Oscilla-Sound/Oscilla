@@ -115,8 +115,19 @@ export interface ZitherCfg {
    * time at u = 1 (÷ u), `tick` the strike's strength at u = 1 (× u), the knock comes from the speed left at the pad.
    */
   stick?: StickCfg;
+  /** koto techniques (omitted = none) */
+  koto?: KotoCfg;
   /** default nonghyeon: depth (cents up at weight 1 = 100), default weight, rate Hz, delay s */
   nong: { w: number; rate: number; delay: number };
+}
+
+/** koto: sukui-zume (up-scoop) loudness, pluck-point and click factors; depth of hiki-iro / tsuki-iro at weight 1, cents */
+export interface KotoCfg {
+  sukuiAmp: number;
+  sukuiBeta: number;
+  sukuiTick: number;
+  hikiCents: number;
+  tsukiCents: number;
 }
 
 export interface StickCfg {
@@ -331,6 +342,15 @@ export function zitherVoice(c: ZitherCfg, key: string): PhysicalVoice {
       knockG *= 0.5;
       strikeA *= 0.5;
     }
+    const kt = c.koto;
+    const scoop = kt ? Math.max(0, Math.min(1, ad["koto.sukui"] ?? 0)) : 0;
+    if (kt && scoop > 0) {
+      // sukui-zume: the back of the pick scoops the string the other way
+      amp *= 1 + (kt.sukuiAmp - 1) * scoop;
+      beta *= 1 + (kt.sukuiBeta - 1) * scoop;
+      tick *= 1 + (kt.sukuiTick - 1) * scoop;
+      if (scoop >= 0.5) pol = -1;
+    }
     if (hammer || slid) {
       // no new stroke: the left hand re-presses / slides the ringing string
       amp *= hammer ? 0.35 : 0.5;
@@ -356,6 +376,35 @@ export function zitherVoice(c: ZitherCfg, key: string): PhysicalVoice {
       return nDepth * fin * fout * 0.5 * (1 - Math.cos(TAU * nRate * (t - nDelay)));
     };
 
+    // --- pressed nonghyeon (gayageum.press): plucked, then pressed up, held there and shaken. The hand already holds extra
+    // tension, so it can ease off as well as press: the pitch swings to both sides of the pressed note.
+    const pressW = c.mode === "press" ? Math.max(0, ad["gayageum.press"] ?? 0) : 0;
+    const pressC = 200 * pressW; // cents at weight 1 = a whole tone (design value)
+    // a silk string is 20 dB down after about half a second, so the hand presses at once and shakes wide from the start
+    const pT0 = Math.min(0.04, 0.1 * n.dur);
+    const pRise = Math.min(0.09, 0.2 * n.dur);
+    const shakeC = pressW > 0 && !noNong ? Math.min(0.6 * pressC, sv ? 2 * sv.depth : 100 * (nw ?? 0.7)) : 0;
+    const shakeRate = sv ? sv.rate : 5.8; // Hz (design value: livelier than the open nonghyeon)
+    const shakeT0 = Math.max(pT0 + pRise, sv ? sv.delay : 0);
+    const pressAt = (t: number) => {
+      const u = Math.max(0, Math.min(1, (t - pT0) / pRise));
+      const up = pressC * u * u * (3 - 2 * u);
+      if (t <= shakeT0) return up;
+      const fin = Math.min(1, (t - shakeT0) / 0.05);
+      const fout = t < n.dur ? 1 : Math.max(0, 1 - (t - n.dur) / 0.15);
+      return up + shakeC * fin * fout * Math.sin(TAU * shakeRate * (t - shakeT0));
+    };
+
+    // --- hiki-iro (pulled toward the bridge: tension down and back) / tsuki-iro (pushed and let go: up and back)
+    const hiki = kt ? kt.hikiCents * (ad["koto.hikiiro"] ?? 0) : 0;
+    const tsuki = kt ? kt.tsukiCents * (ad["koto.tsukiiro"] ?? 0) : 0;
+    const iroT0 = Math.min(0.18, 0.25 * n.dur);
+    const iroLen = tsuki > 0 ? 0.16 : Math.min(0.55, Math.max(0.2, 0.6 * n.dur));
+    const iroAt = (t: number) => {
+      const u = (t - iroT0) / iroLen;
+      return u <= 0 || u >= 1 ? 0 : (tsuki - hiki) * 0.5 * (1 - Math.cos(TAU * u));
+    };
+
     // --- damping, length
     const durS = Math.round(n.dur * sr);
     const damped = art === "staccato" || art === "choke";
@@ -375,7 +424,7 @@ export function zitherVoice(c: ZitherCfg, key: string): PhysicalVoice {
     const maxD = Math.ceil((1.6 * sr) / fMin) + 8;
     const dS = new Delay(maxD);
     const dF = new Delay(maxD);
-    const f0c = new Control((t) => io.f0At(t) * Math.pow(2, nongAt(t) / 1200), sr);
+    const f0c = new Control((t) => io.f0At(t) * Math.pow(2, (pressW > 0 ? pressAt(t) : kt ? nongAt(t) + iroAt(t) : nongAt(t)) / 1200), sr);
     const ir = bodyIR(c.body, sr, key);
     const knock = c.knock && knockG > 0 ? knockWave(knockT, ir, sr, key) : null;
     const dc = new DcBlock(sr, 10);

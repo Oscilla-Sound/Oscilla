@@ -266,7 +266,7 @@ export interface Beater {
 }
 
 /** stiffness k of F = kδ^α giving contact time τ at speed v on a rigid surface (energy balance, τ ≈ 2.9·δmax/v) */
-function contactK(b: Beater, v: number, tau: number): number {
+export function contactK(b: Beater, v: number, tau: number): number {
   const dmax = (tau * v) / 2.9;
   return ((b.alpha + 1) * b.mass * v * v) / (2 * Math.pow(dmax, b.alpha + 1));
 }
@@ -422,6 +422,8 @@ export interface Hit {
   pressSec?: number;
   /** press stroke: the fingers' grip damps the stick's motion, N·s/m (omitted = 0) */
   grip?: number;
+  /** opt-in: head tension over time re. the rest tension (tsuzumi: the hand squeezes the cords while the heads ring); omitted = 1 */
+  tension?: (t: number) => number;
 }
 
 /** one more stroke inside a render (Hit.strokes) */
@@ -714,11 +716,14 @@ export function renderDrum(def: DrumDef, hit: Hit, sr: number, maxSec: number, r
       // tension modulation (pitch glide) and hand damping
       const rise = def.glide * tensionRise(B, s, sr);
       s = Math.sqrt(1 + Math.min(gMax, rise));
+      const tens = hit.tension ? Math.sqrt(Math.max(0.05, hit.tension(i / sr))) : 1;
+      if (hit.tension) s *= tens;
       if (i >= muteN) damp = Math.min(12, damp * 1.15);
       setCoefs(B, s, damp, sr);
       if (R) {
         const rr = def.glide * tensionRise(R, 1, sr);
-        setCoefs(R, Math.sqrt(1 + Math.min(gMax, rr)), damp, sr);
+        const sR = Math.sqrt(1 + Math.min(gMax, rr));
+        setCoefs(R, hit.tension ? sR * tens : sR, damp, sr);
       }
     }
     // --- sense: strike point, head volumes, wire points

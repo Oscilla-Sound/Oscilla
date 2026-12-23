@@ -24,13 +24,13 @@ const check = (cond, msg) => {
 };
 
 // featured sections, 16 beats each after a 16-beat intro (order as written by scripts/gen-showcase.mjs)
-const FEATURES = ["violin", "cello", "contrabass", "string_section", "pizzicato", "harp", "flute", "oboe", "clarinet", "french_horn", "trumpet", "trombone", "timpani", "piano", "xylophone", "bell", "organ", "pad_strings", "fm_ep", "lead_8bit", "synth_brass", "bass_synth", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "taepyeongso", "voice"];
+const FEATURES = ["violin", "cello", "contrabass", "string_section", "pizzicato", "harp", "flute", "oboe", "clarinet", "french_horn", "trumpet", "trombone", "timpani", "piano", "xylophone", "bell", "organ", "pad_strings", "fm_ep", "lead_8bit", "synth_brass", "bass_synth", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "taepyeongso", "koto", "shamisen", "shakuhachi", "voice"];
 
 console.log("score");
 const score = loadScoreFile(SCORE);
 const used = new Set(score.tracks.map((t) => t.instrument));
 // janggu: unpitched stroke map like drum_kit, kept out of the pitched showcase (2026-12-20)
-const expected = INSTRUMENT_NAMES.filter((n) => n !== "drum_kit" && n !== "choir" && n !== "janggu");
+const expected = INSTRUMENT_NAMES.filter((n) => n !== "drum_kit" && n !== "choir" && n !== "janggu" && !["taiko", "tsuzumi", "japanese_perc"].includes(n));
 check(expected.every((n) => used.has(n)), `a track for every model instrument (${expected.length})`);
 check((score.style ?? "") === "model", 'score style is "model"');
 

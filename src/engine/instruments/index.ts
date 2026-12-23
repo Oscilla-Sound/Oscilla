@@ -40,7 +40,13 @@ import bass_guitar from "./bass_guitar.js";
 import gayageum from "./gayageum.js";
 import geomungo from "./geomungo.js";
 import taepyeongso from "./taepyeongso.js";
+import koto from "./koto.js";
+import shamisen from "./shamisen.js";
+import shakuhachi from "./shakuhachi.js";
 import voice from "./voice.js";
+import taiko from "./taiko.js";
+import tsuzumi from "./tsuzumi.js";
+import japanese_perc from "./japanese_perc.js";
 import janggu from "./janggu.js";
 
 export const INSTRUMENTS = {
@@ -75,6 +81,12 @@ export const INSTRUMENTS = {
   geomungo,
   taepyeongso,
   janggu,
+  koto,
+  shamisen,
+  taiko,
+  tsuzumi,
+  japanese_perc,
+  shakuhachi,
   voice,
 } satisfies Record<string, InstrumentDef>;
 

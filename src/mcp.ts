@@ -25,7 +25,7 @@ const INSTRUCTIONS = [
   "Render at milestones, fix what the render reports, render once more at most, then report each goal as achieved, missed or unverified (you cannot hear the result).",
 ].join(" ");
 
-const server = new McpServer({ name: "oscilla-mcp", version: "0.1.4" }, { instructions: INSTRUCTIONS });
+const server = new McpServer({ name: "oscilla-mcp", version: "0.1.5" }, { instructions: INSTRUCTIONS });
 
 const ok = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 const fail = (e: unknown) => ({

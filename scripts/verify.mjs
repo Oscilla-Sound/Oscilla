@@ -354,7 +354,7 @@ console.log("\nmodel style");
   const bad = [];
   for (const name of names) {
     // drum_kit and janggu map strokes to pitches, so they play mapped pitches instead of C4
-    const strokes = { drum_kit: ["C2", "D2", "F#2", "C#3"], janggu: ["B1", "C2", "D2", "D#2", "E2", "C#2"] }[name];
+    const strokes = { drum_kit: ["C2", "D2", "F#2", "C#3"], janggu: ["B1", "C2", "D2", "D#2", "E2", "C#2"], taiko: ["C1", "D#1", "C2", "E2", "C3"], tsuzumi: ["C3", "D3", "F3"], japanese_perc: ["C2", "C#2", "E2", "F2", "F#2", "G2", "C3"] }[name];
     const notes = ARTICULATIONS.map((a, i) => ({ pitch: strokes ? strokes[i % strokes.length] : "C4", start_beat: i * 0.5, duration_beats: 0.5, velocity: 0.4 + (i % 3) * 0.25, articulation: a }));
     try {
       const r = renderMusicToFile({ bpm: 120, style: "model", tracks: [{ instrument: name, transpose: name === "contrabass" ? -12 : name === "bell" ? 24 : 0, notes }] }, join(OUT, `model_${name}.wav`));

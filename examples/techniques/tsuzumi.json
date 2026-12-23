@@ -1,0 +1,298 @@
+{
+ "title": "tsuzumi: technique tour",
+ "bpm": 60,
+ "time_signature": "4/4",
+ "style": "model",
+ "reverb": 0.2,
+ "seating": "none",
+ "length_beats": 68,
+ "tracks": [
+  {
+   "name": "tsuzumi",
+   "instrument": "tsuzumi",
+   "pan": 0,
+   "notes": [
+    {
+     "pitch": "C3",
+     "start_beat": 0.5,
+     "duration_beats": 0.4,
+     "velocity": 0.3
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 1.8,
+     "duration_beats": 0.4,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 3.1,
+     "duration_beats": 0.4,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 4.4,
+     "duration_beats": 0.4,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 7.3,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "tsuzumi.squeeze": 0
+     }
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 8.8,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "tsuzumi.squeeze": 0.5
+     }
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 10.3,
+     "duration_beats": 1,
+     "velocity": 0.75,
+     "addons": {
+      "tsuzumi.squeeze": 1
+     }
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 13.8,
+     "duration_beats": 1,
+     "velocity": 0.6,
+     "addons": {
+      "tsuzumi.rise": 0.3
+     }
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 15.3,
+     "duration_beats": 1,
+     "velocity": 0.6,
+     "addons": {
+      "tsuzumi.rise": 0.6
+     }
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 16.8,
+     "duration_beats": 1,
+     "velocity": 0.6,
+     "addons": {
+      "tsuzumi.rise": 1
+     }
+    },
+    {
+     "pitch": "C#3",
+     "start_beat": 20.3,
+     "duration_beats": 0.4,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "C#3",
+     "start_beat": 21.2,
+     "duration_beats": 0.4,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "C#3",
+     "start_beat": 22.1,
+     "duration_beats": 0.4,
+     "velocity": 0.9
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 25,
+     "duration_beats": 0.4,
+     "velocity": 0.3
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 25.7,
+     "duration_beats": 0.4,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 26.4,
+     "duration_beats": 0.4,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 27.1,
+     "duration_beats": 0.4,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 30,
+     "duration_beats": 0.4,
+     "velocity": 0.3
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 30.7,
+     "duration_beats": 0.4,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 31.4,
+     "duration_beats": 0.4,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 32.1,
+     "duration_beats": 0.4,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 35,
+     "duration_beats": 0.4,
+     "velocity": 0.3
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 35.8,
+     "duration_beats": 0.4,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 36.6,
+     "duration_beats": 0.4,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 37.4,
+     "duration_beats": 0.4,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "F#3",
+     "start_beat": 40.3,
+     "duration_beats": 0.4,
+     "velocity": 0.3
+    },
+    {
+     "pitch": "F#3",
+     "start_beat": 41,
+     "duration_beats": 0.4,
+     "velocity": 0.5
+    },
+    {
+     "pitch": "F#3",
+     "start_beat": 41.7,
+     "duration_beats": 0.4,
+     "velocity": 0.7
+    },
+    {
+     "pitch": "F#3",
+     "start_beat": 42.4,
+     "duration_beats": 0.4,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 45.3,
+     "duration_beats": 0.1,
+     "velocity": 0.75,
+     "articulation": "staccato"
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 46.3,
+     "duration_beats": 1,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 49.8,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "accent"
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 50.8,
+     "duration_beats": 0.5,
+     "velocity": 0.75,
+     "articulation": "marcato"
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 53.8,
+     "duration_beats": 1.5,
+     "velocity": 0.6,
+     "articulation": "tremolo"
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 57.8,
+     "duration_beats": 0.5,
+     "velocity": 0.85
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 59,
+     "duration_beats": 0.5,
+     "velocity": 0.75
+    },
+    {
+     "pitch": "F#3",
+     "start_beat": 60.2,
+     "duration_beats": 0.5,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 60.8,
+     "duration_beats": 0.5,
+     "velocity": 0.85
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 62,
+     "duration_beats": 0.5,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "D#3",
+     "start_beat": 62.6,
+     "duration_beats": 0.5,
+     "velocity": 0.6
+    },
+    {
+     "pitch": "C3",
+     "start_beat": 63.2,
+     "duration_beats": 0.5,
+     "velocity": 0.8
+    },
+    {
+     "pitch": "F3",
+     "start_beat": 65,
+     "duration_beats": 0.5,
+     "velocity": 0.95
+    },
+    {
+     "pitch": "D3",
+     "start_beat": 65,
+     "duration_beats": 0.5,
+     "velocity": 0.85
+    }
+   ]
+  }
+ ]
+}

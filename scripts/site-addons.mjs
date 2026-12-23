@@ -20,6 +20,9 @@ const GENERIC_IDS = new Set([
 const PITCHES = {
   drum_kit: ["C2", "D2", "D#2", "F2", "F#2", "A#2", "C#3", "D#3"],
   janggu: ["B1", "C2", "C#2", "D2", "D#2", "E2"],
+  taiko: ["C1", "C2", "C3", "E2"],
+  tsuzumi: ["C3", "F3"],
+  japanese_perc: ["C2", "F2", "F#2", "G2", "C3"],
   timpani: ["C3"],
   contrabass: ["C2"],
   bass_guitar: ["C2"],

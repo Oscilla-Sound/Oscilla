@@ -10,6 +10,7 @@
  */
 import type { Score } from "../schema.js";
 import { parsePitch } from "./pitch.js";
+import { JP_STROKES } from "./voices/jp_strokes.js";
 
 const GRID = 4; // units per beat
 const LETTERS = "CDEFGAB";
@@ -21,7 +22,7 @@ const FLAT_ORDER = "BEADGCF";
 const DYN: Record<string, number> = { ppp: 0.15, pp: 0.25, p: 0.38, mp: 0.5, mf: 0.65, f: 0.8, ff: 0.92, fff: 1 };
 const GRAND = new Set(["piano", "harp", "organ", "fm_ep"]);
 /** plucked / struck: a note's written value runs to the next onset when the gap is short (let ring) */
-const DECAYING = new Set(["piano", "harp", "fm_ep", "pizzicato", "xylophone", "bell", "timpani", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo"]);
+const DECAYING = new Set(["piano", "harp", "fm_ep", "pizzicato", "xylophone", "bell", "timpani", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "koto", "shamisen"]);
 
 /** Display names for parts. */
 export const PART_NAMES: Record<string, string> = {
@@ -56,6 +57,12 @@ export const PART_NAMES: Record<string, string> = {
   geomungo: "Geomungo",
   taepyeongso: "Taepyeongso",
   janggu: "Janggu",
+  koto: "Koto",
+  shamisen: "Shamisen",
+  taiko: "Taiko",
+  tsuzumi: "Tsuzumi",
+  japanese_perc: "Japanese Percussion",
+  shakuhachi: "Shakuhachi",
   voice: "Voice",
 };
 
@@ -111,7 +118,7 @@ function makeKey(fifths: number, minor: boolean): Key {
 export function inferKey(score: Score): Key {
   const w = new Array(12).fill(0);
   for (const tr of score.tracks) {
-    if (tr.instrument === "drum_kit" || tr.instrument === "janggu") continue;
+    if (tr.instrument === "drum_kit" || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument)) continue;
     for (const n of tr.notes) for (const p of Array.isArray(n.pitch) ? n.pitch : [n.pitch]) {
       const m = parsePitch(p);
       if (m !== null) w[(((m + tr.transpose) % 12) + 12) % 12] += n.duration_beats;
@@ -263,7 +270,7 @@ function buildVoices(items: Item[], maxVoices: number): Item[][] {
 
 function buildPart(score: Score, ti: number, beatsPerBar: number): Part {
   const tr = score.tracks[ti];
-  const drum = tr.instrument === "drum_kit" || tr.instrument === "janggu";
+  const drum = tr.instrument === "drum_kit" || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument);
   const times = tr.repeat?.times ?? 1;
   const every = tr.repeat?.every_beats ?? 0;
   const shift = tr.instrument === "contrabass" ? 12 : 0; // written an octave above sounding

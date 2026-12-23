@@ -170,7 +170,7 @@ export interface InstrumentDef {
    */
   chordStroke?: boolean;
   /** family, for documentation */
-  family?: "orchestral" | "retro" | "keys" | "percussion" | "guitar" | "korean" | "vocal";
+  family?: "orchestral" | "retro" | "keys" | "percussion" | "guitar" | "korean" | "japanese" | "vocal";
   /** one renderer per style; "retro" is required */
   styles: { retro: StyleFn } & Partial<Record<Exclude<Style, "retro">, StyleFn>>;
 }

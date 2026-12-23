@@ -10,6 +10,7 @@
 import { controllers, pedalEvents } from "./pedals.js";
 import type { Score } from "../schema.js";
 import { parsePitch } from "./pitch.js";
+import { JP_STROKES } from "./voices/jp_strokes.js";
 import { swingWarp } from "./swing.js";
 
 export const MIDI_PPQ = 480;
@@ -44,7 +45,13 @@ export const GM_PROGRAM: Record<string, number> = {
   bass_guitar: 33,
   gayageum: 107, // GM koto (program 108, 1-based): the nearest
   geomungo: 107,
+  shakuhachi: 77, // GM shakuhachi (program 78, 1-based)
+  koto: 107, // GM koto (program 108, 1-based)
+  shamisen: 106, // GM shamisen (program 107, 1-based)
   taepyeongso: 111, // GM shanai (program 112, 1-based): the nearest double-reed shawm
+  taiko: 116, // GM taiko drum
+  tsuzumi: 116,
+  japanese_perc: 115, // GM woodblock (program 116, 1-based): the nearest
   janggu: 116, // GM taiko drum (program 117, 1-based): the nearest two-headed folk drum
   voice: 53, // GM voice oohs (program 54, 1-based): the solo sung voice
 };
@@ -216,7 +223,7 @@ export function scoreToMidi(score: Score): MidiResult {
   let noteCount = 0;
   score.tracks.forEach((tr, ti) => {
     const { ch, late, span } = plan[ti];
-    const isDrum = tr.instrument === "drum_kit" || tr.instrument === "janggu"; // strokes, not pitches: no transpose
+    const isDrum = tr.instrument === "drum_kit" || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument); // strokes, not pitches: no transpose
     const ev: MEvent[] = [];
     ev.push(meta(0, 0x03, text(tr.name ?? tr.instrument)));
     ev.push(meta(0, 0x04, text(tr.instrument)));
@@ -224,7 +231,7 @@ export function scoreToMidi(score: Score): MidiResult {
     // expression inside its own span, so it never disturbs the other instrument
     const setup = late && span ? Math.max(0, q(span.a) - 2) : 0;
     const inSpan = (tick: number) => !late || !span || (tick >= q(span.a) - 2 && tick <= q(span.b));
-    if (!isDrum) ev.push({ tick: setup, order: 1, bytes: [0xc0 | ch, GM_PROGRAM[tr.instrument] ?? 0] });
+    if (!isDrum || JP_STROKES.has(tr.instrument)) ev.push({ tick: setup, order: 1, bytes: [0xc0 | ch, GM_PROGRAM[tr.instrument] ?? 0] });
     ev.push({ tick: setup, order: 1, bytes: [0xb0 | ch, 7, Math.round(Math.min(1, tr.volume / 0.8) * 100)] });
     ev.push({ tick: setup, order: 1, bytes: [0xb0 | ch, 10, Math.max(0, Math.min(127, Math.round(64 + (tr.pan ?? 0) * 63)))] });
     const dynStart = ev.length;

@@ -26,6 +26,18 @@ export const nonghyeon: AddOnDef<Record<string, never>> = {
   create: () => ({}),
 };
 
+export const press: AddOnDef<Record<string, never>> = {
+  id: "gayageum.press",
+  slot: "press",
+  description:
+    "pressed nonghyeon: after the pluck the left hand presses the string up, holds it there and shakes it, so the pitch rises and then swings to both sides of the pressed note. Weight = how far it is pressed (0.5 = a semitone, 1 = a whole tone, 1.5 = a minor third); write the open string's note as the pitch. korean.nonghyeon sets how wide it shakes (absent = 0.7, about 70 cents each way; 0 = held still), the score's vibrato its rate and depth (absent = 5.8 Hz). For notes of about 0.6 s or longer; replaces chuseong + vibrato written by hand. gayageum only.",
+  families: ["plucked"],
+  pieces: ["gayageum"],
+  physical: true,
+  defaults: {},
+  create: () => ({}),
+};
+
 export const stroke: AddOnDef<Record<string, never>> = {
   id: "geomungo.stroke",
   slot: "suldae",
@@ -64,4 +76,4 @@ export const sweep: AddOnDef<Record<string, never>> = {
   create: () => ({}),
 };
 
-export const KOREAN_ADDONS: AddOnDef<any>[] = [nonghyeon, stroke, jachul, sweep];
+export const KOREAN_ADDONS: AddOnDef<any>[] = [nonghyeon, press, stroke, jachul, sweep];

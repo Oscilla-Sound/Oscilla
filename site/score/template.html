@@ -519,12 +519,12 @@
     xylophone: "Xylophone", bell: "Bell", drum_kit: "Drums", lead_8bit: "8-bit lead",
     bass_synth: "Synth bass", acoustic_guitar: "Acoustic guitar", electric_guitar: "Electric guitar",
     bass_guitar: "Bass guitar", gayageum: "Gayageum", geomungo: "Geomungo",
-    taepyeongso: "Taepyeongso", janggu: "Janggu",
+    taepyeongso: "Taepyeongso", janggu: "Janggu", koto: "Koto", shamisen: "Shamisen", shakuhachi: "Shakuhachi", taiko: "Taiko", tsuzumi: "Tsuzumi", japanese_perc: "Japanese percussion",
   };
   const FAM = {
     violin: "str", cello: "str", contrabass: "str", string_section: "str", pizzicato: "str", pad_strings: "str",
     acoustic_guitar: "gtr", electric_guitar: "gtr", bass_guitar: "gtr",
-    gayageum: "kor", geomungo: "kor", taepyeongso: "kor", janggu: "kor",
+    gayageum: "kor", geomungo: "kor", taepyeongso: "kor", janggu: "kor", koto: "jpn", shamisen: "jpn", shakuhachi: "jpn", taiko: "jpn", tsuzumi: "jpn", japanese_perc: "jpn",
     flute: "ww", oboe: "ww", clarinet: "ww",
     trumpet: "br", trombone: "br", french_horn: "br", synth_brass: "br",
     piano: "key", fm_ep: "key", organ: "key", harp: "key",
@@ -534,7 +534,7 @@
   };
   const COL = {
     str: "#ffd474", ww: "#c5ff43", br: "#ff608d", key: "#80bfff",
-    perc: "#a2a6b1", vox: "#d2a8ff", syn: "#74ffd3", gtr: "#74ffd3", kor: "#ff608d",
+    perc: "#a2a6b1", vox: "#d2a8ff", syn: "#74ffd3", gtr: "#74ffd3", kor: "#ff608d", jpn: "#ff996c",
   };
 
   function blobUrl(bytes, type = "audio/midi") {
@@ -632,7 +632,7 @@
         for (const p of Array.isArray(n.pitch) ? n.pitch : [n.pitch]) {
           let m; try { m = S.parsePitch(p); } catch { m = null; }
           if (m == null) continue;
-          const unpitched = t.instrument === "drum_kit" || t.instrument === "janggu";
+          const unpitched = ["drum_kit", "janggu", "taiko", "tsuzumi", "japanese_perc"].includes(t.instrument);
           out.push({ s: n.start_beat + r * every, d: n.duration_beats, m: unpitched ? m : m + t.transpose, v: n.velocity });
         }
       }

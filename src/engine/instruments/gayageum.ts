@@ -20,7 +20,7 @@ export default {
   percussive: true,
   nativeTremolo: true, // the model re-plucks the ringing string itself
   description:
-    "gayageum (가야금): Korean 12-string zither (sanjo type), silk strings on movable bridges, plucked with the fingertip. model: a physical model (silk waveguide strings, long paulownia body; no recordings). Tuned to a pentatonic set A2 D3 E3 G3 A3 B3 D4 E4 G4 A4 B4 D5; other notes are pressed beside the bridge (tension up, slightly shorter and darker). Long notes get nonghyeon (농현; an upward-only, slow vibrato) by default; korean.nonghyeon sets its depth. Chuseong (추성) / toeseong (퇴성) / jeonseong (전성) with pitch_bend, glide_beats and vibrato. retro: Karplus-Strong.",
+    "gayageum (가야금): Korean 12-string zither (sanjo type), silk strings on movable bridges, plucked with the fingertip. model: a physical model (silk waveguide strings, long paulownia body; no recordings). Tuned to a pentatonic set A2 D3 E3 G3 A3 B3 D4 E4 G4 A4 B4 D5; other notes are pressed beside the bridge (tension up, slightly shorter and darker). Long notes get nonghyeon (농현; an upward-only, slow vibrato) by default; korean.nonghyeon sets its depth; gayageum.press presses the string up after the pluck and shakes it there. Chuseong (추성) / toeseong (퇴성) / jeonseong (전성) with pitch_bend, glide_beats and vibrato. retro: Karplus-Strong.",
   role: ["melody", "harmony"],
   range: ["A2", "F5"],
   slideCents: 300, // a press bends continuously up to a minor third; wider glides step

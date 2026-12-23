@@ -74,6 +74,8 @@ export interface NoteInfo {
   velAt?: (t: number) => number;
   /** the next note is tongued: the tongue stops this one at `dur` (pressure off in TONGUE_STOP s, not the breath release) */
   tongueStop?: boolean;
+  /** seconds this voice was started before its beat (onsetLead), for techniques that must fall on the beat */
+  lead?: number;
 }
 
 /** Stage 2: the source, relative to partial number. Pure function of (midi, h). */

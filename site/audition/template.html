@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oscilla — Instrument Studio</title>
-<meta name="description" content="Interactive streaming studio for all 32 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
+<meta name="description" content="Interactive streaming studio for all 38 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oscilla">
 <meta property="og:title" content="Oscilla — Instrument Studio">
-<meta property="og:description" content="Interactive streaming studio for all 32 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
+<meta property="og:description" content="Interactive streaming studio for all 38 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
 <meta property="og:url" content="https://oscilla-sound.github.io/Oscilla/instruments.html">
 <meta property="og:image" content="https://oscilla-sound.github.io/Oscilla/og.png">
 <meta property="og:image:width" content="1200">
@@ -398,9 +398,9 @@
     <div>
       <span class="ds-eyebrow">02 &nbsp; INSTRUMENTS &nbsp;·&nbsp; WEB WORKER + LIVE FX</span>
       <h1>Instrument Test Studio</h1>
-      <p>Pick any of the 32 pure-math instruments, choose techniques and add-ons, render clean dry buffers off the main thread, and shape reverb, delay, tone, and pan live.</p>
+      <p>Pick any of the 38 pure-math instruments, choose techniques and add-ons, render clean dry buffers off the main thread, and shape reverb, delay, tone, and pan live.</p>
     </div>
-    <span class="ds-tag is-green" id="instCount">32 instruments</span>
+    <span class="ds-tag is-green" id="instCount">38 instruments</span>
   </header>
 
   <section class="ds-card">
@@ -590,7 +590,7 @@
     french_horn: "French horn", trumpet: "Trumpet", trombone: "Trombone", piano: "Piano",
     fm_ep: "Electric piano", organ: "Organ", acoustic_guitar: "Acoustic guitar",
     electric_guitar: "Electric guitar", bass_guitar: "Bass guitar", gayageum: "Gayageum",
-    geomungo: "Geomungo", taepyeongso: "Taepyeongso", janggu: "Janggu", timpani: "Timpani",
+    geomungo: "Geomungo", koto: "Koto", shamisen: "Shamisen", shakuhachi: "Shakuhachi", taiko: "Taiko", tsuzumi: "Tsuzumi", japanese_perc: "Japanese percussion", taepyeongso: "Taepyeongso", janggu: "Janggu", timpani: "Timpani",
     drum_kit: "Drum kit", xylophone: "Xylophone", bell: "Bell", choir: "Choir pad",
     voice: "Voice (beta)", pad_strings: "String pad", lead_8bit: "8-bit lead",
     synth_brass: "Synth brass", bass_synth: "Synth bass",
@@ -603,6 +603,7 @@
     ["Keys", ["piano", "fm_ep", "organ"]],
     ["Guitars", ["acoustic_guitar", "electric_guitar", "bass_guitar"]],
     ["Korean Traditional", ["gayageum", "geomungo", "taepyeongso", "janggu"]],
+    ["Japanese Traditional", ["koto", "shamisen", "shakuhachi", "taiko", "tsuzumi", "japanese_perc"]],
     ["Percussion", ["timpani", "drum_kit", "xylophone", "bell"]],
     ["Voice", ["voice"]],
     ["Pads", ["pad_strings", "choir"]],
@@ -619,6 +620,13 @@
     41: "Low floor tom", 42: "Closed hi-hat", 43: "Low tom", 44: "Pedal hi-hat", 45: "Mid tom",
     46: "Open hi-hat", 47: "Mid-high tom", 48: "High tom", 49: "Crash", 50: "Highest tom", 51: "Ride",
   };
+  const strokes = (list) => list.map(([note, name]) => ({ note, name, m: S.parsePitch(note) }));
+  // instruments whose notes are strokes (janggu's list is JANGGU_PADS)
+  const STROKE_PADS = {
+    taiko: strokes([["C1", "Odaiko don"], ["C#1", "Odaiko don, left"], ["D1", "Odaiko tsu"], ["D#1", "Odaiko rim shot"], ["E1", "Odaiko ka"], ["F1", "Odaiko damped"], ["C2", "Nagado don"], ["C#2", "Nagado don, left"], ["D2", "Nagado tsu"], ["D#2", "Nagado rim shot"], ["E2", "Nagado ka"], ["F2", "Nagado damped"], ["C3", "Shime ten"], ["C#3", "Shime ten, left"], ["D3", "Shime tsu"], ["D#3", "Shime rim shot"], ["E3", "Shime ka"], ["F3", "Shime damped"]]),
+    tsuzumi: strokes([["C3", "Pon"], ["C#3", "Pu"], ["D3", "Ta"], ["D#3", "Chi"], ["F3", "Otsuzumi chon"], ["F#3", "Otsuzumi tsu"]]),
+    japanese_perc: strokes([["C2", "Atarigane chan"], ["C#2", "Atarigane chi"], ["D2", "Atarigane ki"], ["D#2", "Atarigane muted"], ["E2", "Hyoshigi large"], ["F2", "Hyoshigi medium"], ["F#2", "Hyoshigi small"], ["G2", "Mokugyo large"], ["A2", "Mokugyo medium"], ["B2", "Mokugyo small"], ["C3", "Rin large"], ["D3", "Rin small"]]),
+  };
   const JANGGU_PADS = [
     { m: 35, name: "Deong (both heads)", note: "B1" },
     { m: 36, name: "Kung (low head)", note: "C2" },
@@ -627,6 +635,7 @@
     { m: 39, name: "Gideok (grace + deok)", note: "D#2" },
     { m: 40, name: "Byeonjuk deok (rim)", note: "E2" },
   ];
+  STROKE_PADS.janggu = JANGGU_PADS;
   const STYLE_LABELS = { chip: "8-bit chip", retro: "16-bit retro", model: "Physical model" };
   const VOWEL_LABELS = { a: "a (father)", e: "e (bed)", i: "i (see)", o: "o (go)", u: "u (who)", m: "m (hum)" };
   const SFX_LABELS = {
@@ -984,7 +993,7 @@
   function playMidi(m) {
     lastMidi = m;
     flash(m);
-    const lbl = inst === "drum_kit" ? (DRUM_LABELS[m] || pitchLabel(m)) : inst === "janggu" ? (JANGGU_PADS.find((p) => p.m === m)?.name || pitchLabel(m)) : pitchLabel(m);
+    const lbl = inst === "drum_kit" ? (DRUM_LABELS[m] || pitchLabel(m)) : STROKE_PADS[inst] ? (STROKE_PADS[inst].find((p) => p.m === m)?.name || pitchLabel(m)) : pitchLabel(m);
     const d = +$("len").value;
     streamItems([{
       label: `${LABEL[inst] || inst} · ${lbl} (${STYLE_LABELS[style]})`,
@@ -1009,8 +1018,8 @@
     if (inst === "drum_kit") {
       ms = [36, 38, 42, 46, 39, 37, 41, 43, 45, 47, 48, 50, 49, 51];
       gap = 0.36; d = 0.35;
-    } else if (inst === "janggu") {
-      ms = JANGGU_PADS.map((p) => p.m);
+    } else if (STROKE_PADS[inst]) {
+      ms = STROKE_PADS[inst].map((p) => p.m);
       gap = 0.55; d = 0.4;
     } else {
       const [lo, hi] = rangeOf(inst);
@@ -1033,7 +1042,7 @@
 
   function compareStyles() {
     const [lo, hi] = rangeOf(inst);
-    const m = inst === "drum_kit" ? 38 : inst === "janggu" ? 36 : (lastMidi ?? Math.round((lo + hi) / 2));
+    const m = inst === "drum_kit" ? 38 : inst === "janggu" ? 36 : STROKE_PADS[inst] ? (lastMidi ?? STROKE_PADS[inst][0].m) : (lastMidi ?? Math.round((lo + hi) / 2));
     const avail = S.stylesOf(S.INSTRUMENTS[inst]);
     const d = Math.min(+$("len").value, 1.2);
     const gap = d + 0.55;
@@ -1110,8 +1119,8 @@
       $("pads").innerHTML = Object.keys(S.DRUM_MAP).map((m) =>
         `<button type="button" class="pad" data-m="${m}"><b>${DRUM_LABELS[m] || m}</b><span>${S.DRUM_MAP[m].note} · MIDI ${m}</span></button>`
       ).join("");
-    } else if (id === "janggu") {
-      $("pads").innerHTML = JANGGU_PADS.map((p) =>
+    } else if (STROKE_PADS[id]) {
+      $("pads").innerHTML = STROKE_PADS[id].map((p) =>
         `<button type="button" class="pad" data-m="${p.m}"><b>${p.name}</b><span>${p.note} · MIDI ${p.m}</span></button>`
       ).join("");
     }
@@ -1154,12 +1163,12 @@
     const [lo, hi] = rangeOf(id);
     const isDrum = id === "drum_kit";
     const isJanggu = id === "janggu";
-    const isPads = isDrum || isJanggu;
+    const isPads = isDrum || !!STROKE_PADS[id];
 
     $("name").textContent = LABEL[id] || id;
     $("iid").textContent = id;
     $("desc").textContent = S.INSTRUMENTS[id].description;
-    $("rng").textContent = isDrum ? "17 drum pads (GM map)" : isJanggu ? "6 janggu strokes" : `Range ${pitchLabel(lo)} – ${pitchLabel(hi)}`;
+    $("rng").textContent = isDrum ? "17 drum pads (GM map)" : isJanggu ? "6 janggu strokes" : isPads ? `${STROKE_PADS[id].length} strokes` : `Range ${pitchLabel(lo)} – ${pitchLabel(hi)}`;
     $("vowelBox").hidden = id !== "voice";
 
     document.querySelectorAll("#styles button").forEach((b) => {
@@ -1251,7 +1260,7 @@
 
   function previewCurrentNote() {
     if (inst === "drum_kit") return playMidi(lastMidi ?? 38);
-    if (inst === "janggu") return playMidi(lastMidi ?? 35);
+    if (STROKE_PADS[inst]) return playMidi(lastMidi ?? STROKE_PADS[inst][0].m);
     const [lo, hi] = rangeOf(inst);
     playMidi(lastMidi ?? Math.round((lo + hi) / 2));
   }
@@ -1325,7 +1334,7 @@
     const code = e.code;
     if (code === "KeyZ") { octaveBase = Math.max(LO - 9, octaveBase - 12); setStatus(`Octave base shifted to ${pitchLabel(Math.max(LO, octaveBase))}`); return; }
     if (code === "KeyX") { octaveBase = Math.min(HI - 12, octaveBase + 12); setStatus(`Octave base shifted to ${pitchLabel(octaveBase)}`); return; }
-    if (code in KEYCODE_MAP && inst !== "drum_kit" && inst !== "janggu") {
+    if (code in KEYCODE_MAP && inst !== "drum_kit" && !STROKE_PADS[inst]) {
       const m = octaveBase + KEYCODE_MAP[code];
       if (m >= LO && m <= HI) playMidi(m);
     }

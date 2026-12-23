@@ -68,6 +68,13 @@ const SEATS: Partial<Record<InstrumentName, Seat>> = {
   gayageum: { pan: -0.35, depth: 0.2 },
   geomungo: { pan: 0.35, depth: 0.25 },
   janggu: { pan: 0, depth: 0.35 },
+  // Japanese
+  taiko: { pan: 0, depth: 0.6 },
+  tsuzumi: { pan: 0.25, depth: 0.3 },
+  japanese_perc: { pan: -0.2, depth: 0.35 },
+  shakuhachi: { pan: 0.15, depth: 0.3 },
+  koto: { pan: -0.3, depth: 0.2 },
+  shamisen: { pan: 0.2, depth: 0.15 },
 };
 
 const ROWS: Record<string, number> = { front: 0, middle: 0.5, back: 1 };

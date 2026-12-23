@@ -1,0 +1,14 @@
+taiko: technique tour (1:30.5)
+0:00.5  Odaiko don (C1): soft to hard
+0:08.2  Odaiko tsu (D1), rim shot (D#1), ka (E1), damped don (F1)
+0:15.2  Nagado don (C2): soft to hard
+0:20.8  Nagado do-ko do-ko: right and left hand (C2, C#2)
+0:25.7  Nagado tsu (D2), rim shot (D#2), ka (E2), damped don (F2)
+0:31.7  Shime ten (C3): soft to hard
+0:36.4  Shime ten-ke ten-ke, two hands (C3, C#3), then tsu (D3)
+0:41.8  Shime rim shot (D#3), ka (E3), damped (F3)
+0:46.4  Even roll (tremolo): odaiko, nagado, shime
+0:56.9  Oroshi (taiko.oroshi 1): accelerating roll on the nagado, then one don
+1:07.6  Oroshi on the odaiko (taiko.oroshi 0.7)
+1:16.1  Staccato, accent, marcato
+1:21.6  Groove: all three drums

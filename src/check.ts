@@ -14,7 +14,7 @@ import type { RenderAuditReport } from "./engine/audit.js";
 import type { InstrumentDef } from "./engine/types.js";
 
 /** instruments that keep sounding after the written end of a note */
-const RINGING = new Set(["harp", "piano", "bell", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "timpani", "xylophone"]);
+const RINGING = new Set(["harp", "piano", "bell", "acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "koto", "shamisen", "timpani", "xylophone"]);
 const BUSY_ONSETS = 4; // onsets in one bar that make a track "busy"
 const FAST_PER_SEC = 3; // onsets per second (over a bar) that make a pitched track "fast"
 const SUSTAINED_MIN_SEC = 0.35; // a held layer lasts a beat or more, and at least this long

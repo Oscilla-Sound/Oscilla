@@ -626,7 +626,7 @@ function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run
     const L = Math.round(lead * sr);
     const back = (t: number) => Math.max(0, t - lead);
     const hAt = n.hAt;
-    const early: NoteInfo = { ...n, dur: n.dur + lead, hAt: hAt ? (t) => hAt(back(t)) : undefined };
+    const early: NoteInfo = { ...n, lead, dur: n.dur + lead, hAt: hAt ? (t) => hAt(back(t)) : undefined };
     const full = m.physical!(early, { ...io, f0At: (t) => io.f0At(back(t)), gainAt: (t) => io.gainAt(back(t)) });
     out = full.slice(L);
     const fin = Math.min(out.length, Math.round(0.003 * sr)); // the cut lands inside the swell: fade it in

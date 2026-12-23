@@ -1,0 +1,20 @@
+shakuhachi: technique tour (2:24.8)
+0:00.5  Open notes D F G A C D (full)
+0:08.0  In-between notes, half-holed and meri (veiled): Eb E F# G# Bb B
+0:15.5  Phrase (own tune, D minyo scale)
+0:29.0  Velocity pp → ff (same note)
+0:37.6  Swell pp → ff → pp
+0:45.1  Yuri (ユリ): none, default, full (shaku.yuri 0 / absent / 1)
+0:56.6  Meri (メリ): open, chu-meri (0.5), o-meri (1)
+1:04.1  Kari (カリ): normal, then kari (1)
+1:09.6  Nayashi (ナヤシ): rises into the note (shaku.nayashi 1)
+1:17.6  Suri (スリ): slides with glide_beats
+1:26.1  Fall at the end of the note (pitch_bend −200)
+1:30.6  Muraiki (ムライキ): explosive breath, 0.5 then 1
+1:39.1  Komibuki (コミ吹き): breath pulses
+1:44.6  Korokoro (コロコロ): rolling fingers
+1:52.6  Atari (アタリ): repeated notes, by breath then by finger
+1:58.1  Tamane (玉音): flutter
+2:02.6  Trill (whole tone above) and tremolo (breath)
+2:09.6  Staccato, accent, marcato
+2:16.1  Range: D4 → F6

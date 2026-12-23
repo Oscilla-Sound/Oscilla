@@ -252,6 +252,8 @@ const korean = (inst, open, t, x) => [
 function gayageum() {
   const open = [45, 50, 52, 55, 57, 59, 62, 64, 67, 69, 71, 74]; // A2 D3 E3 G3 A3 B3 D4 E4 G4 A4 B4 D5
   return korean("gayageum", open, 57, (t) => [
+    S("Pressed up a whole tone and shaken there (gayageum.press 1)", [n(t, 0, 4, 0.75, { addons: { "gayageum.press": 1 } })]),
+    S("Pressed up a semitone, wide shake (gayageum.press 0.5 + korean.nonghyeon 1)", [n(59, 0, 4, 0.75, { addons: { "gayageum.press": 0.5, "korean.nonghyeon": 1 } })]),
     S("Pressed notes beside the bridge (not open strings): C4, F#4, C5", [n(60, 0, 1.5, 0.72), n(66, 1.5, 1.5, 0.72), n(72, 3, 2, 0.72)]),
     S("Fast run over the strings", open.slice(3).concat(open.slice(3, -1).reverse()).map((m, i, a) => n(m, i * 0.15, i === a.length - 1 ? 1.5 : 0.3, 0.68))),
     S("Range: open strings A2 → pressed F5", [45, 50, 57, 62, 69, 74, 77].map((m, i) => n(m, i * 0.5, i === 6 ? 2 : 0.5, 0.72))),
@@ -269,6 +271,79 @@ function geomungo() {
     S("Upward sweep, no knock (geomungo.sweep + stroke 1)", [n([39, 46, 51], 0, 2.5, 0.8, { addons: { "geomungo.sweep": 0.6, "geomungo.stroke": 1 } })]),
     S("Range: Eb2 → Ab4", [39, 44, 51, 56, 63, 68].map((m, i) => n(m, i * 0.5, i === 5 ? 2 : 0.5, 0.75))),
   ]);
+}
+
+// Japanese --------------------------------------------------------------------
+function koto() {
+  const open = [50, 55, 57, 58, 62, 63, 67, 69, 70, 74, 75, 79, 81]; // D3 G3 A3 Bb3 D4 Eb4 G4 A4 Bb4 D5 Eb5 G5 A5 (hirajoshi)
+  const t = 62;
+  return [
+    S("Open strings, low → high (hirajoshi)", open.map((m, i) => n(m, i * 0.4, 1, 0.7))),
+    S("Phrase (normal)", [[0, 1, 69], [1, 1, 70], [2, 1.5, 74], [3.5, 0.5, 70], [4, 1, 69], [5, 0.5, 67], [5.5, 0.5, 63], [6, 2.5, 62]].map(([b, d, m]) => n(m, b, d, 0.72))),
+    S("Sukui-zume (すくい爪): normal, scoop, normal, scoop (koto.sukui 1)", [0, 1, 2, 3, 4, 5].map((i) => n([69, 69, 70, 70, 74, 74][i], i * 0.35, i === 5 ? 1.5 : 0.35, 0.72, i % 2 ? { addons: { "koto.sukui": 1 } } : {}))),
+    S("Hiki-iro (引き色): the pitch sinks and comes back (koto.hikiiro 1)", [n(69, 0, 2, 0.75, { addons: { "koto.hikiiro": 1 } }), n(t, 2, 2, 0.75, { addons: { "koto.hikiiro": 1 } })]),
+    S("Tsuki-iro (突き色): the pitch jumps up and back (koto.tsukiiro 1)", [n(69, 0, 2, 0.75, { addons: { "koto.tsukiiro": 1 } }), n(t, 2, 2, 0.75, { addons: { "koto.tsukiiro": 1 } })]),
+    S("Ato-oshi (後押し): pressed up after the pluck", [n(67, 0, 3, 0.75, { pitch_bend: [{ t: 0, cents: 0 }, { t: 0.04, cents: 0 }, { t: 0.12, cents: 200 }, { t: 1, cents: 200 }], vibrato: "none" })]),
+    S("Yuri-iro (揺り色): left-hand vibrato", [n(t, 0, 3, 0.75, { vibrato: { depth_cents: 45, rate_hz: 5, delay_sec: 0.05 } })]),
+    S("Pressed notes (oshide 押し手): C4, F4, C5", [n(60, 0, 1.5, 0.72), n(65, 1.5, 1.5, 0.72), n(72, 3, 2, 0.72)]),
+    S("Awase-zume (合せ爪): octaves together", [[62, 74], [57, 69], [55, 67]].map((p, i) => n(p, i, i === 2 ? 2 : 1, 0.72))),
+    S("Glissando down and up", open.slice(1).reverse().concat(open.slice(2)).map((m, i, a) => n(m, i * 0.09, i === a.length - 1 ? 2 : 0.6, 0.5 + 0.01 * i))),
+    S("Tremolo", [n(69, 0, 3, 0.7, { articulation: "tremolo" })]),
+    S("Staccato (hand damping)", seq([62, 63, 67, 69], 0.5, 0.5, 0.75, { articulation: "staccato" })),
+    S("Velocity pp → ff (same string)", seq([0.2, 0.35, 0.5, 0.65, 0.8, 0.95].map(() => t), 1, 0.9, (i) => [0.2, 0.35, 0.5, 0.65, 0.8, 0.95][i])),
+    S("Range: D3 → pressed C6", [50, 57, 62, 69, 74, 81, 84].map((m, i) => n(m, i * 0.5, i === 6 ? 2 : 0.5, 0.72))),
+  ];
+}
+
+function shamisen() {
+  const A = (o) => ({ addons: Object.fromEntries(Object.entries(o).map(([k, v]) => [`shamisen.${k}`, v])) });
+  return [
+    S("Open strings (honchoshi C3 F3 C4): string 1 buzzes on its ridge", [n(48, 0, 1.5, 0.75), n(53, 1.5, 1.5, 0.75), n(60, 3, 2, 0.75)]),
+    S("Sawari on string 1: none, half, default, closest (shamisen.sawari 0, 0.5, absent, 1)", [A({ sawari: 0 }), A({ sawari: 0.5 }), {}, A({ sawari: 1 })].map((x, i) => n(48, i * 1.5, 1.5, 0.75, x))),
+    S("Sympathy: C5 G4 answered by string 1, then the same without sawari", [n(72, 0, 1, 0.75), n(67, 1, 1.5, 0.75), n(72, 2.5, 1, 0.75, A({ sawari: 0 })), n(67, 3.5, 1.5, 0.75, A({ sawari: 0 }))]),
+    S("Phrase (normal)", [[0, 0.5, 60], [0.5, 0.5, 63], [1, 1, 65], [2, 0.5, 67], [2.5, 0.5, 65], [3, 0.5, 63], [3.5, 0.5, 60], [4, 2, 58]].map(([b, d, m]) => n(m, b, d, 0.72))),
+    S("Sukui (スクイ): down, up, down, up (shamisen.sukui 1)", [60, 60, 63, 63, 65, 65].map((m, i) => n(m, i * 0.25, i === 5 ? 1.5 : 0.25, 0.75, i % 2 ? A({ sukui: 1 }) : {}))),
+    S("Tsugaru stroke: normal, then shamisen.tataki 0.5, 1", [n(60, 0, 1, 0.8), n(60, 1, 1, 0.8, A({ tataki: 0.5 })), n(60, 2, 1.5, 0.8, A({ tataki: 1 }))]),
+    S("Hajiki (ハジキ): left-hand pluck on the falling note", [n(67, 0, 0.4, 0.8), n(65, 0.4, 0.4, 0.8, A({ hajiki: 0.8 })), n(63, 0.8, 0.4, 0.8), n(60, 1.2, 1.2, 0.8, A({ hajiki: 0.8 }))]),
+    S("Uchi (ウチ): left-hand hammer on the rising note", [n(60, 0, 0.4, 0.8), n(63, 0.4, 0.4, 0.8, A({ uchi: 0.8 })), n(65, 0.8, 0.4, 0.8), n(67, 1.2, 1.2, 0.8, A({ uchi: 0.8 }))]),
+    S("Suri (スリ): slide up into the note (shamisen.suri 0.5, 1)", [n(65, 0, 1.2, 0.8, A({ suri: 0.5 })), n(67, 1.2, 2, 0.8, A({ suri: 1 }))]),
+    S("Slide between two notes (glide_beats, legato)", [n(63, 0, 0.6, 0.8), n(67, 0.6, 1.5, 0.8, { articulation: "legato", glide_beats: 0.3 })]),
+    S("Keshi (消し): stopped by hand (shamisen.keshi 1, 0.5, 0)", [1, 0.5, 0].map((k, i) => n(60, i * 0.8, 0.8, 0.8, A({ keshi: k })))),
+    S("Yuri (ユリ): left-hand vibrato (shamisen.yuri 0.5, 1)", [n(67, 0, 1.5, 0.8, A({ yuri: 0.5 })), n(67, 1.5, 2, 0.8, A({ yuri: 1 }))]),
+    S("Legato (uchi)", [60, 62, 63, 65].map((m, i) => n(m, i * 0.4, i === 3 ? 1.5 : 0.4, 0.8, i ? { articulation: "legato" } : {}))),
+    S("Tremolo (down and up strokes)", [n(65, 0, 2.5, 0.7, { articulation: "tremolo" })]),
+    S("Staccato", seq([60, 63, 65, 67], 0.4, 0.2, 0.75, { articulation: "staccato" })),
+    S("Harmonics", seq([72, 79], 1, 1, 0.75, { articulation: "harmonics" })),
+    S("Tuned up a whole tone: D minor (shamisen.root 0.2)", [n(50, 0, 1, 0.75, A({ root: 0.2 })), n(69, 1, 1, 0.75, A({ root: 0.2 })), n(74, 2, 2, 0.75, A({ root: 0.2 }))]),
+    S("Velocity pp → ff (same string)", seq([0.2, 0.35, 0.5, 0.65, 0.8, 0.95].map(() => 60), 1, 0.9, (i) => [0.2, 0.35, 0.5, 0.65, 0.8, 0.95][i])),
+    S("Range: C3 → C6", [48, 53, 60, 65, 72, 79, 84].map((m, i) => n(m, i * 0.5, i === 6 ? 1.5 : 0.5, 0.75))),
+  ];
+}
+
+function shakuhachi() {
+  const a = (id, w = 1) => ({ addons: { [`shaku.${id}`]: w } });
+  const still = (id, w = 1) => ({ addons: { [`shaku.${id}`]: w, "shaku.yuri": 0 } });
+  return [
+    S("Open notes D F G A C D (full)", seq([62, 65, 67, 69, 72, 74], 1, 1, 0.7)),
+    S("In-between notes, half-holed and meri (veiled): Eb E F# G# Bb B", seq([63, 64, 66, 68, 70, 71], 1, 1, 0.7)),
+    S("Phrase (own tune, D minyo scale)", [[0, 2, 69], [2, 1, 72], [3, 1, 74], [4, 1.5, 72], [5.5, 0.5, 69], [6, 2, 67], [8, 1, 65], [9, 3, 62]].map(([b, d, m]) => n(m, b, d, 0.68, b && b !== 6 ? { articulation: "legato" } : {}))),
+    S("Velocity pp → ff (same note)", seq([0.2, 0.35, 0.5, 0.65, 0.8, 0.95].map(() => 69), 1.2, 1.1, (i) => [0.2, 0.35, 0.5, 0.65, 0.8, 0.95][i])),
+    S("Swell pp → ff → pp", [n(67, 0, 6, 0.75)], { dyn: [[0, "pp"], [3, "ff"], [6, "pp"]] }),
+    S("Yuri (ユリ): none, default, full (shaku.yuri 0 / absent / 1)", [n(69, 0, 3, 0.7, a("yuri", 0)), n(69, 3.5, 3, 0.7), n(69, 7, 3, 0.7, a("yuri"))]),
+    S("Meri (メリ): open, chu-meri (0.5), o-meri (1)", [n(69, 0, 2, 0.7, a("yuri", 0)), n(69, 2, 2, 0.7, still("meri", 0.5)), n(69, 4, 2, 0.7, still("meri"))]),
+    S("Kari (カリ): normal, then kari (1)", [n(67, 0, 2, 0.7, a("yuri", 0)), n(67, 2, 2, 0.7, still("kari"))]),
+    S("Nayashi (ナヤシ): rises into the note (shaku.nayashi 1)", [n(69, 0, 3, 0.72, a("nayashi")), n(74, 3.5, 3, 0.72, a("nayashi"))]),
+    S("Suri (スリ): slides with glide_beats", [n(67, 0, 1.5, 0.7), n(69, 1.5, 1.5, 0.72, { glide_beats: 0.5 }), n(72, 3, 2, 0.75, { glide_beats: 0.5 }), n(69, 5, 2, 0.7, { glide_beats: 0.8 })]),
+    S("Fall at the end of the note (pitch_bend −200)", [n(69, 0, 3, 0.72, { vibrato: "none", pitch_bend: [{ t: 0, cents: 0 }, { t: 0.5, cents: 0 }, { t: 1, cents: -200 }] })]),
+    S("Muraiki (ムライキ): explosive breath, 0.5 then 1", [n(62, 0, 3, 0.85, a("muraiki", 0.5)), n(69, 3.5, 3.5, 0.9, a("muraiki"))]),
+    S("Komibuki (コミ吹き): breath pulses", [n(67, 0, 4, 0.7, still("komibuki"))]),
+    S("Korokoro (コロコロ): rolling fingers", [n(69, 0, 3, 0.7, still("korokoro")), n(79, 3.5, 3, 0.7, still("korokoro"))]),
+    S("Atari (アタリ): repeated notes, by breath then by finger", [0, 1, 2, 3, 4, 5, 6, 7].map((i) => n(69, i * 0.5, i % 4 === 3 ? 0.5 : 0.5, 0.7, i < 4 ? {} : a("atari")))),
+    S("Tamane (玉音): flutter", [n(69, 0, 3, 0.75, { articulation: "flutter" })]),
+    S("Trill (whole tone above) and tremolo (breath)", [n(67, 0, 2.5, 0.7, { articulation: "trill" }), n(67, 3, 2.5, 0.7, { articulation: "tremolo" })]),
+    S("Staccato, accent, marcato", [...seq([62, 65, 67, 69], 0.5, 0.5, 0.75, { articulation: "staccato" }), n(72, 2.5, 1, 0.75, { articulation: "accent" }), n(74, 3.5, 1.5, 0.8, { articulation: "marcato" })]),
+    S("Range: D4 → F6", [62, 67, 72, 74, 79, 84, 86, 89].map((m, i) => n(m, i * 0.75, i === 7 ? 2 : 0.75, 0.7))),
+  ];
 }
 
 // percussion ------------------------------------------------------------------
@@ -331,6 +406,57 @@ function janggu() {
     S("Damped (staccato) vs open", [n("C2", 0, 0.5, 0.8, { articulation: "staccato" }), n("C2", 1, 1, 0.8), n("D2", 2, 0.5, 0.8, { articulation: "staccato" }), n("D2", 3, 1, 0.8)]),
     S("Accent", hits("B1", [0.75, 0.75, 0.75], 0.8, { articulation: "accent" })),
     S("A short pattern", pat.map(([b, p, v]) => n(p, b * 0.5, 0.4, v)).concat(pat.map(([b, p, v]) => n(p, 4 + b * 0.5, 0.4, v)))),
+  ];
+}
+function taiko() {
+  const alt = (c, k, step, v) => Array.from({ length: k }, (_, i) => n(i % 2 ? c + 1 : c, i * step, step, v * (i % 4 === 0 ? 1.1 : 0.9)));
+  return [
+    S("Odaiko don (C1): soft to hard", hits("C1", ramp, 1.6)),
+    S("Odaiko tsu (D1), rim shot (D#1), ka (E1), damped don (F1)", [n("D1", 0, 1, 0.7), n("D#1", 1.5, 1, 0.9), n("E1", 3, 0.5, 0.8), n("F1", 4, 0.5, 0.85)]),
+    S("Nagado don (C2): soft to hard", hits("C2", ramp, 0.9)),
+    S("Nagado do-ko do-ko: right and left hand (C2, C#2)", alt(36, 12, 0.2, 0.75)),
+    S("Nagado tsu (D2), rim shot (D#2), ka (E2), damped don (F2)", [n("D2", 0, 1, 0.7), n("D#2", 1, 1, 0.9), n("E2", 2, 0.5, 0.8), n("F2", 3, 0.5, 0.85)]),
+    S("Shime ten (C3): soft to hard", hits("C3", ramp, 0.6)),
+    S("Shime ten-ke ten-ke, two hands (C3, C#3), then tsu (D3)", [...alt(48, 12, 0.14, 0.7), ...[0, 1, 2, 3].map((i) => n("D3", 1.9 + i * 0.28, 0.2, 0.6))]),
+    S("Shime rim shot (D#3), ka (E3), damped (F3)", [n("D#3", 0, 0.5, 0.9), n("E3", 0.8, 0.5, 0.8), n("F3", 1.6, 0.5, 0.8)]),
+    S("Even roll (tremolo): odaiko, nagado, shime", [n("C1", 0, 2.5, 0.65, { articulation: "tremolo" }), n("C2", 3.5, 2, 0.65, { articulation: "tremolo" }), n("C3", 6, 2, 0.65, { articulation: "tremolo" })]),
+    S("Oroshi (taiko.oroshi 1): accelerating roll on the nagado, then one don", [n("C2", 0, 6, 0.8, { addons: { "taiko.oroshi": 1 } }), n(["C1", "C2"], 6.2, 2, 0.95)]),
+    S("Oroshi on the odaiko (taiko.oroshi 0.7)", [n("C1", 0, 6, 0.75, { addons: { "taiko.oroshi": 0.7 } })]),
+    S("Staccato, accent, marcato", [n("C2", 0, 0.15, 0.8, { articulation: "staccato" }), n("C2", 1, 1, 0.75, { articulation: "accent" }), n("C2", 2, 1, 0.75, { articulation: "marcato" })]),
+    S("Groove: all three drums", [0, 1, 2, 3].flatMap((b) => { const t = b * 1.6; return [n("C1", t, 0.4, 0.85), n("C2", t + 0.4, 0.2, 0.7), n("C#2", t + 0.6, 0.2, 0.6), n("C2", t + 0.8, 0.4, 0.8), n("E2", t + 1.2, 0.2, 0.7), n("E2", t + 1.4, 0.2, 0.6), ...Array.from({ length: 8 }, (_, i) => n(i % 2 ? "C#3" : "C3", t + i * 0.2, 0.2, i % 2 ? 0.45 : 0.6))]; })),
+  ];
+}
+function tsuzumi() {
+  return [
+    S("Kotsuzumi pon (C3): the cords are gripped and let go, the pitch falls", hits("C3", ramp, 1.3)),
+    S("Pon with squeeze 0, 0.5, 1 (tsuzumi.squeeze)", [0, 0.5, 1].map((w, i) => n("C3", i * 1.5, 1, 0.75, { addons: { "tsuzumi.squeeze": w } }))),
+    S("Playful pon: the pitch slides up (tsuzumi.rise 0.3, 0.6, 1)", [0.3, 0.6, 1].map((w, i) => n("C3", i * 1.5, 1, 0.6, { addons: { "tsuzumi.rise": w } }))),
+    S("Pu (C#3): soft, one finger", hits("C#3", [0.5, 0.7, 0.9], 0.9)),
+    S("Ta (D3): cords tight", hits("D3", ramp, 0.7)),
+    S("Chi (D#3): high and light", hits("D#3", ramp, 0.7)),
+    S("Otsuzumi chon (F3)", hits("F3", ramp, 0.8)),
+    S("Otsuzumi tsu (F#3)", hits("F#3", ramp, 0.7)),
+    S("Damped (staccato) vs open pon", [n("C3", 0, 0.1, 0.75, { articulation: "staccato" }), n("C3", 1, 1, 0.75)]),
+    S("Accent, marcato", [n("F3", 0, 0.5, 0.75, { articulation: "accent" }), n("F3", 1, 0.5, 0.75, { articulation: "marcato" })]),
+    S("Quickening strokes on ta (tremolo)", [n("D3", 0, 1.5, 0.6, { articulation: "tremolo" })]),
+    S("The two drums answer each other", [[0, "F3", 0.85], [1.2, "C3", 0.75], [2.4, "F#3", 0.6], [3, "F3", 0.85], [4.2, "D#3", 0.6], [4.8, "D#3", 0.6], [5.4, "C3", 0.8], [7.2, "F3", 0.95], [7.2, "D3", 0.85]].map(([b, p, v]) => n(p, b, 0.5, v))),
+  ];
+}
+function japanesePerc() {
+  return [
+    S("Atarigane chan (C2): open", hits("C2", ramp, 1)),
+    S("Chi and ki (C#2, D2): inner edge", [0, 1, 2, 3, 4, 5].map((i) => n(i % 2 ? "D2" : "C#2", i * 0.25, 0.2, 0.7))),
+    S("Muted (D#2)", hits("D#2", [0.6, 0.8, 0.95], 0.5)),
+    S("Chan-chiki chan-chiki", [0, 1, 2, 3].flatMap((i) => [n("C2", i * 0.6, 0.3, 0.75), n("C#2", i * 0.6 + 0.3, 0.15, 0.55), n("D2", i * 0.6 + 0.45, 0.15, 0.6)])),
+    S("Rubbing roll (tremolo on C#2)", [n("C#2", 0, 2, 0.6, { articulation: "tremolo" })]),
+    S("Hyoshigi (F2)", hits("F2", ramp, 0.8)),
+    S("Hyoshigi large, medium, small (E2, F2, F#2)", ["E2", "F2", "F#2"].flatMap((p, i) => hits(p, [0.7, 0.95], 0.6).map((x) => ({ ...x, start_beat: r3(x.start_beat + i * 1.5) })))),
+    S("Hyoshigi, quickening (taiko.oroshi 1), then two claps", [n("F2", 0, 6, 0.8, { addons: { "taiko.oroshi": 1 } }), n("F2", 6.6, 0.5, 0.9), n("F2", 7.6, 0.5, 0.9)]),
+    S("Mokugyo large, medium, small (G2, A2, B2)", ["G2", "A2", "B2"].flatMap((p, i) => hits(p, [0.6, 0.85], 0.5).map((x) => ({ ...x, start_beat: r3(x.start_beat + i * 1.2) })))),
+    S("Mokugyo pulse", Array.from({ length: 12 }, (_, i) => n("G2", i * 0.4, 0.3, 0.65))),
+    S("Rin large (C3), ringing out", [n("C3", 0, 7, 0.75)]),
+    S("Rin small (D3), ringing out", [n("D3", 0, 5, 0.75)]),
+    S("Rin stopped by the hand (choke)", [n("C3", 0, 1, 0.8, { articulation: "choke" })]),
   ];
 }
 function timpani() {
@@ -423,10 +549,16 @@ const DEFS = {
   bass_guitar: bass,
   gayageum,
   geomungo,
+  koto,
+  shamisen,
+  shakuhachi,
   janggu,
+  taiko,
+  tsuzumi,
+  japanese_perc: japanesePerc,
   drum_kit: drums,
 };
-const LONG_RING = new Set(["bell", "harp", "piano", "gayageum", "geomungo", "timpani", "acoustic_guitar", "electric_guitar", "pizzicato", "fm_ep"]);
+const LONG_RING = new Set(["bell", "harp", "piano", "gayageum", "geomungo", "koto", "shamisen", "timpani", "acoustic_guitar", "electric_guitar", "pizzicato", "fm_ep", "taiko", "tsuzumi"]);
 
 // ---- assemble ----------------------------------------------------------------
 const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;

@@ -1,6 +1,6 @@
 # Building instruments without samples: physical modeling in Oscilla's `model` style
 
-Oscilla-mcp is a headless synthesizer. AI agents write JSON scores and render them to `.wav`. Its only runtime dependencies are the MCP SDK and zod. It uses no samples, no SoundFonts and no native modules. This document records how the `model` style builds its violin, cello, contrabass, string section, harp, pizzicato, piano, clarinet, oboe, flute, trumpet, horn, trombone, drum kit, timpani, acoustic guitar, electric guitar, bass guitar, gayageum (가야금), geomungo (거문고), taepyeongso (태평소) and female voice.
+Oscilla-mcp is a headless synthesizer. AI agents write JSON scores and render them to `.wav`. Its only runtime dependencies are the MCP SDK and zod. It uses no samples, no SoundFonts and no native modules. This document records how the `model` style builds its violin, cello, contrabass, string section, harp, pizzicato, piano, clarinet, oboe, flute, trumpet, horn, trombone, drum kit, timpani, acoustic guitar, electric guitar, bass guitar, gayageum (가야금), geomungo (거문고), koto (箏), taepyeongso (태평소) and female voice.
 
 **Summary:** Imitating a sound by adding harmonics (additive synthesis) never produced something that sounded "like an instrument". Only after switching to computing the physical structure that makes the sound (string, bore, reed, lips, body), i.e. physical modeling with digital waveguides, did we get "That's it!".
 
@@ -310,12 +310,13 @@ Terms: suldae (술대, the bamboo stick), daemo (대모, the guard pad on the bo
   - *Multi-string sweep (`geomungo.sweep`, chord notes):* one suldae stroke passes over the strings in string-number order. A down-stroke goes 1 → 6, tteul goes 6 → 1 (this direction is to be verified). Each string sounds when the suldae reaches it. Time between strings = string spacing 20 mm (estimate) ÷ sweep speed, with speed 0.25 + 3.75w m/s. So at w 1 neighboring strings are about 5 ms apart, at 0 about 80 ms. The daemo sounds only once, after the last string. The written pitch decides which string (E♭3 = munhyeon, B♭2 = gwaehacheong, the rest stopped on yuhyeon or daehyeon). A chord without sweep also rings its strings together, but the daemo is struck only once. We could not verify which exact stroke each gueum (구음, mnemonic syllable) name such as seulgidung (슬기둥) or ssalgaeng (쌀갱) means, so they are not in the code.
   - *Renderer hookup:* chords are normally rendered note by note. So `NoteContext.chord` (the chord's pitches) is passed to the voice, and the geomungo definition sets `chordStroke: true`. With this flag, the whole chord shares one humanize timing. Without it, notes scatter by ± a few ms each and the sweep order gets mixed up. The voice prepends silence for its string's turn. Other instruments do not read this information, so their output is bit-identical.
 - **Body:** low modes of the long paulownia body (gayageum 95–430 Hz, geomungo 80–360 Hz) plus dense modes. Paulownia is light and lossy, so high modes shrink as (f/500)^−0.9 and (f/400)^−1 (all estimates, to be verified). Commuted, with no hill or top filter.
-- **Nonghyeon (농현):** the pressing hand can only raise tension, so the vibrato has the shape (1 − cos)/2 going main note → up → main note. It never goes below the main note. Defaults are gayageum 35 cents·2.8 Hz and geomungo 40 cents·2.2 Hz, starting 0.3–0.35 s after the onset and growing over 0.25 s. On key release, the hand lets go within 0.15 s. Short notes (shorter than delay + 0.15 s) have no default nonghyeon. The score's `vibrato` is interpreted as upward nonghyeon (2 × depth), and `"none"` turns it off. Measured by rendering, `korean.nonghyeon` 1 swings 0 → +100 cents, and the default 0 → +35/+40 cents.
+- **Nonghyeon (농현):** the pressing hand can only raise tension, so the vibrato has the shape (1 − cos)/2 going main note → up → main note. It never goes below the main note. Defaults are gayageum 35 cents·2.8 Hz and geomungo 40 cents·2.2 Hz, starting 0.3–0.35 s after the onset and growing over 0.25 s. On key release, the hand lets go within 0.15 s. Short notes (shorter than delay + 0.15 s) have no default nonghyeon. The score's `vibrato` is interpreted as upward nonghyeon (2 × depth), and `"none"` turns it off. Measured by rendering, `korean.nonghyeon` 1 swings 0 → +100 cents, and the default 0 → +35/+40 cents. The exception is `gayageum.press`: the hand already holds extra tension, so it can ease off as well as press, and the pitch swings to both sides of the pressed note.
 - **Techniques:** chuseong (추성, pitch rising), toeseong (퇴성, pitch falling) and kkeongneun sori (꺾는 소리, the bent "broken" tone) use `pitch_bend` (string tension changes continuously, up to 300 cents on gayageum and 400 cents on geomungo). A note that starts pressed, like toeseong, is also a new pluck, because the hand presses first and then plucks. Only a legato slur re-presses with the left hand without a new pluck. Jeonseong (전성) is a fast `vibrato`; staccato and choke are damping with the hand; tremolo is repeated plucking (on geomungo, suldae down-strokes alternate with upward plucks, and only down-strokes make the "tack"). Accent and daejeom are stronger, faster contacts; volume is left to the renderer's ×1.2 only, which avoids the trap in 6-5.
 
 | add-on | Target | What changes physically |
 |---|---|---|
 | `korean.nonghyeon` | gayageum, geomungo | Depth of the pressing hand's tension vibrato. 0 none … 1 ≈ a semitone up. Absent: the instrument default (0.35 / 0.4). |
+| `gayageum.press` | gayageum | Pressed nonghyeon: the hand raises the tension 0.04 s after the pluck (over 0.09 s), holds it and shakes it to both sides, 5.8 Hz. weight = press (0.5 a semitone, 1 a whole tone). Width from `korean.nonghyeon` (absent 0.7 ≈ 70 cents each way), never more than 0.6 of the press. |
 | `geomungo.stroke` | geomungo | 0 down-stroke (default, daemo "tack") … 1 tteul (upward pluck: no impulse or daemo, reversed polarity, quieter and longer). In between: glancing stroke. |
 | `geomungo.jachul` | geomungo | Jachul: pluck with a left-hand finger (quiet and soft, no daemo). weight = pluck strength and brightness. Cannot be combined with stroke or sweep. |
 | `geomungo.sweep` | geomungo (chords) | One suldae stroke across several strings: each string is reached later, in string-number order. weight = sweep speed (1 ≈ 5 ms, 0 ≈ 80 ms spacing). Daemo once at the end. |
@@ -325,6 +326,32 @@ Terms: suldae (술대, the bamboo stick), daemo (대모, the guard pad on the bo
 **Before and after the suldae velocity model (3 notes including B♭2, velocity 0.3 / 0.6 / 0.9, first 30 ms):** the daemo sound (relative to the string sound) was −12.3 / −11.3 / −10.7 dB before, almost independent of dynamics. Now it is −35 / −12.6 / −11.1 dB. The share of energy above 2 kHz was the same before, −14.7 / −14.7 / −14.9 dB; now it is −19.3 / −15.6 / −14.8 dB. Only soft strokes got darker; hard strokes are unchanged. The level of the representative note B♭2 dropped 3.6 dB at velocity 0.3 and stays within 0.5 dB at 0.6 and 0.9. At velocity 0.8 the daemo sound relative to the string sound is −11 dB normally, −9 dB with accent and −6 dB with daejeom. Tteul is 4 dB quieter than a down-stroke at velocity 0.6, and jachul (0.5) is about 12 dB quieter. Render speed is about 870–910× real time per note (faster than the guitar because there is no dispersion filter).
 
 **Known limitations:** the gayageum fingernail flick (twinggim, 튕김) is not yet modeled. The suldae technique numbers (1/u² release time, the 0.2 velocity loss before the daemo, string spacing, sweep speed, jachul position) and the sweep direction are estimates not verified in the literature. Gwae spacing, the tuning of both instruments and the body modes are estimates not verified in the literature and may change after listening evaluation. (The earlier issue "the geomungo attack is bright regardless of dynamics" was fixed by the suldae velocity model.)
+
+### 4-13b. Koto (`physical/zither.ts`, `instruments/japanese_phys.ts`, `addons/japanese.ts`)
+
+The gayageum's string model with koto settings. Only the differences are listed; everything marked (estimate) is not verified in literature.
+
+- **Strings:** 13 strings of one gauge (1.0 mm, estimate) and about one tension (about 145 N); the pitch comes from the bridge (ji) position, so the speaking length goes as 1/f from 0.95 m at G3 (estimate). Tighter than the gayageum, so a hard pluck starts only 9 cents sharp (gayageum 22).
+- **Tuning:** hirajoshi, D3 G3 A3 B♭3 D4 E♭4 G4 A4 B♭4 D5 E♭5 G5 A5. The low first string follows modern practice (estimate). Other notes are pressed (oshide): tension only, fundamental T60 ÷ (1 + 0.06·semitones), highs ÷ (1 + 0.12·semitones).
+- **Tsume:** a hard plate lets the string go at once (0.12 ms base release time against 0.5 ms for the fingertip) and clicks a little; plucked 35 mm from the fixed bridge (estimates).
+- **Ring:** fundamental T60 4.2 s at 220 Hz, highs 1.5 s (estimates). Measured by rendering: 20 dB down after 0.85 s on D3, 0.59 s on A4, 0.38 s on C6.
+- **Body:** air resonance 85 Hz and first plate mode 100 Hz (published for a koto by K. Coaldrake, ICA 2019); their Q and all higher modes are estimates.
+- **Left hand:** no vibrato by default; a score `vibrato` moves upward only (2 × depth). Bends are continuous up to 300 cents.
+
+| add-on | Target | What changes physically |
+|---|---|---|
+| `koto.sukui` | koto | Sukui-zume: the back of the pick scoops the string the other way: reversed polarity, 0.75× the strength, pluck point 0.8×, 2× the click. |
+| `koto.hikiiro` | koto | Hiki-iro: the string is pulled toward the bridge, tension drops and returns. weight 1 = −100 cents. Starts at 0.18 s (earlier on short notes), lasts up to 0.55 s. |
+| `koto.tsukiiro` | koto | Tsuki-iro: pushed down and let go within 0.16 s. weight 1 = +200 cents. Shares a slot with hiki-iro. |
+
+### 4-13c. Shamisen, shakuhachi and Japanese percussion
+
+Every size, loss and depth below is a design estimate unless a source is named; the source files list the details.
+
+- **Shamisen** (`physical/shamisen.ts`): modal strings. String 1 grazes a ridge 5 mm from the nut through a one-sided spring, computed with oversampling: the contact feeds the high partials (sawari). String 1 also sounds in sympathy with the played string. The plectrum lands on the skin, whose modes, with the air of the body, radiate the sound. Published targets: sawari raises 3–5 kHz and lengthens the decay (Kokubun et al., JSME Kanto 2012); the model raises 3–8 kHz by about 8 dB (loud) to 16 dB (soft) on the open string, but lengthens the decay only in part.
+- **Shakuhachi** (`physical/shakuhachi.ts`): the flute's jet drive on a bore 54.5 cm long with five holes; the blown end is a window that the face covers. Lowering the head covers it more, so pitch, level and colour change together (meri, kari, yuri).
+- **Taiko and tsuzumi** (`physical/drums.ts`, `physical/drum_pieces.ts`): the drum model with thick hide heads (cowhide 3.5 GPa, Suzuki et al. 2009) coupled by the enclosed air. Rolls strike the head while it still moves. The tsuzumi's cords change the head tension while it rings: on pon the hand grips at the stroke and lets go, so the pitch falls.
+- **Small percussion** (`physical/struck.ts`): struck solid bodies as sets of modes with a nonlinear contact. Atarigane = round plate, hyoshigi = two bars bending in two planes and twisting, pitch computed from their size (three sizes), one end touching about 8 ms before the whole face, mokugyo = hollow body driven by its air, rin = thick bowl whose mode pairs beat.
 
 ### 4-14. Taepyeongso (`instruments/taepyeongso_phys.ts`, reusing the oboe's `physical/doublereed.ts`)
 
@@ -564,7 +591,7 @@ Physical models have a different radiation efficiency for each fingering, so not
 AIs writing scores often add glides between notes or scoops from below as "expression". But flute, oboe, clarinet, trumpet, horn, piano, harp and mallets cannot slide pitch continuously. At first we turned wide glides into semitone steps, but even semitone steps 0.05 seconds apart sounded like a smeared "zuuung" to the ear. So each instrument has a range it can slide continuously (`slideCents`) and whether it runs across frets beyond that (`slideRuns`).
 - Strings, trombone, choir, synths: no limit
 - Guitars (100–200 cents) and geomungo (400 cents): beyond that, a slide running across the frets
-- Gayageum: pressed notes up to 300 cents; beyond that, straight to the next note
+- Gayageum, koto: pressed notes up to 300 cents; beyond that, straight to the next note
 - Winds, keyboards, mallets, harp: 0. A glide is just a slur (hold the previous note, then go straight to the next), and bends are rounded to semitones.
 
 ### 6-9. Instruments need their own seats to blend
@@ -594,6 +621,10 @@ Front-to-back distance (`row`) does only what distance does to sound in a hall (
 | Acoustic, electric, bass guitar | Physical model: steel-string waveguide + pick contact + body modes / pickup, coil, tubes, speaker, 4 technique add-ons (added 2026-12-18, not yet listening-evaluated) |
 | Taepyeongso | Physical model: reuses the oboe double-reed voice, free reed inside the mouth + wide cone + metal bell (added 2026-12-18, not yet listening-evaluated) |
 | Gayageum, geomungo | Physical model: silk-string waveguide (pressing = tension, gwae) + finger/suldae contact + paulownia body modes + suldae–daemo collision, upward nonghyeon (added 2026-12-18). Geomungo suldae techniques: suldae velocity model, tteul, jachul, multi-string sweep (added 2026-12-19, not yet listening-evaluated) |
+| Koto | Physical model: the gayageum's string waveguide with one-gauge tense strings + hard fingerpick + long paulownia body, 3 technique add-ons (added 2026-12, sound approved by listening) |
+| Shamisen | Physical model: modal strings + sawari ridge contact + sympathetic string 1 + skin body, 9 add-ons (added 2026-12, sound approved by listening) |
+| Shakuhachi | Physical model: jet + face-covered window + five-hole bore, 8 add-ons (added 2026-12, not yet listening-evaluated) |
+| Taiko, tsuzumi, small Japanese percussion | Physical model: hide heads with air coupling, struck solid bodies, 3 add-ons (added 2026-12, listening evaluation in progress) |
 | Female voice | Physical model v4: geometric glottis (Titze/Birkholz) + flow-driven aspiration + Kelly–Lochbaum vocal tract, subglottal tube and nasal tract with walls and losses, vowels a, e (Korean e), i, o (Korean o), u + humming, formant tuning (added 2026-12-19, v3–v5 on 2026-12-20; v3 "much better", v5 "so much better", v7 "really good overall", v10b "better", v11 option D adopted (2026-12-20)) |
 | Choir | On hold (keeps its additive formant voice) |
 
@@ -718,6 +749,9 @@ The header of each source file has more detailed sources and their verification 
 **Gayageum, geomungo**
 - Follows the string and commuted-body literature for the guitar (under "Strings" and "Guitar" above).
 - We could not find and verify acoustic literature that measured the body modes, string tensions or gwae positions of the two instruments (to be verified). All numbers are design values derived from physical formulas.
+
+**Koto**
+- K. Coaldrake, "Measurement and modelling of the Japanese koto: Problems and solutions", Proc. ICA 2019, Aachen (air resonance and first plate mode; as cited in the source file).
 
 ---
 
