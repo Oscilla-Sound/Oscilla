@@ -237,7 +237,25 @@ function drawFamily(id,g,path,L,M,D){
  }
 }
 
+// Voice: singers and words of the popup. Low voices sing an octave down (their range).
+const SINGERS=[
+ {id:'clear_female',label:'Woman, clear'},{id:'warm_female',label:'Woman, warm'},
+ {id:'clear_male',label:'Man, clear',low:true},{id:'warm_male',label:'Man, deep',low:true},
+ {id:'kpop_girl_clear',label:'Girl group'},{id:'kpop_boy_tenor',label:'Boy group',low:true},
+ {id:'choir_soprano',label:'Choir, high'},{id:'choir_bass',label:'Choir, low',low:true},
+ {id:'choir_kids',label:"Children's choir"},{id:'elder_male',label:'Old man',low:true},
+]
+const WORDS=[
+ {label:'반짝반짝 작은 별',syllables:[...'반짝반짝작은별'],key:'별'},
+ {label:'La la la',syllables:Array(7).fill('la'),key:'la'},
+ {label:'Ah',syllables:Array(7).fill('a'),key:'a'},
+]
+function voicePhrase(singer=SINGERS[0],words=WORDS[0]){
+ return {style:'model',bpm:104,seed:7,humanize:0,reverb:.12,tracks:[{instrument:'voice',voice:singer.id,
+  notes:[60,60,67,67,69,69,67].map((n,j)=>({pitch:n-(singer.low?12:0),start_beat:j,duration_beats:j===6?1.8:.95,velocity:.75,syllable:words.syllables[j]}))}]}
+}
 function phrase(id){
+ if(id==='voice')return voicePhrase()
  const custom={
   drum_kit:[36,42,38,42,36,36,38,46],
   janggu:[35,38,36,38,35,36,38,35],
@@ -336,7 +354,7 @@ const FAMILY_ARTS = {
  Brass: ['staccato','legato','accent','marcato','trill','flutter'],
  Percussion: ['staccato','accent','marcato','tremolo'],
  Synths: ['staccato','legato','accent','marcato','tremolo'],
- Voices: ['staccato','legato','accent','marcato'],
+ Voices: ['staccato','legato','accent'],
 }
 const CUSTOM_ARTS = {
  violin: ['pizzicato','tremolo','trill','sul_ponticello','harmonics','col_legno'],
@@ -352,6 +370,24 @@ const CUSTOM_ARTS = {
  xylophone: ['staccato','accent','tremolo'],
  bell: ['staccato','accent'],
 }
+// Plain names for the add-ons; the id an agent writes is the button's tooltip. geomungo.sweep needs a chord, so the
+// popup's single notes cannot show it; flutter is already a technique.
+const ADDON_LABELS = {
+ 'mute.string': 'Muted string', 'mute.straight': 'Straight mute', 'mute.harmon': 'Harmon mute', 'mute.cup': 'Cup mute',
+ 'mute.horn': 'Hand-stopped', 'brass.bite': 'Sharp attack', 'bowed.jitter': 'Rough bow',
+ 'guitar.palm_mute': 'Palm mute', 'guitar.pick': 'Hard pick', 'guitar.drive': 'Overdrive', 'guitar.pickup': 'Bridge pickup',
+ 'guitar.buzz': 'Fret buzz', 'bass.slap': 'Slap', 'bass.pop': 'Finger pop', 'synth.filter': 'Filter sweep',
+ 'synth.unison': 'Thick unison', 'synth.fm': 'FM tone', 'hat.open': 'Open hi-hat', 'snare.off': 'Snare wires off',
+ 'snare.buzz': 'Buzz stroke', 'drum.flam': 'Flam', 'drum.drag': 'Drag', 'kick.mute': 'Muted kick',
+ 'korean.nonghyeon': 'Deep nonghyeon', 'geomungo.stroke': 'Up-pluck (tteul)', 'geomungo.jachul': 'Left-hand pluck (jachul)',
+ 'airjet.chiff': 'Pipe chiff',
+}
+const HIDDEN_ADDONS = ['geomungo.sweep', 'flutter']
+// the engine takes only one of each group
+const EXCLUSIVE_ADDONS = [
+ ['mute.straight', 'mute.harmon', 'mute.cup', 'mute.horn'], ['bass.slap', 'bass.pop'], ['drum.flam', 'drum.drag'],
+ ['geomungo.stroke', 'geomungo.jachul'],
+]
 const DRUM_KEYS = [
  { label: 'Kick', pitch: 36 }, { label: 'Snare', pitch: 38 }, { label: 'Clap', pitch: 39 },
  { label: 'Rim', pitch: 37 }, { label: 'Hat C', pitch: 42 }, { label: 'Hat O', pitch: 46 },
@@ -359,14 +395,14 @@ const DRUM_KEYS = [
 ]
 const JANGGU_KEYS = [
  { label: 'Deong', pitch: 35 }, { label: 'Kung', pitch: 36 }, { label: 'Hand', pitch: 37 },
- { label: 'Deok', pitch: 38 }, { label: 'Gideok', pitch: 39 }, { label: 'Rim', pitch: 40 },
+ { label: 'Deok', pitch: 38 }, { label: 'Gideok', pitch: 39 }, { label: 'Rim deok', pitch: 40 },
 ]
-function keysFor(item) {
+function keysFor(item, lowVoice) {
  if (item.id === 'drum_kit') return DRUM_KEYS
  if (item.id === 'janggu') return JANGGU_KEYS
  const low = ['contrabass','bass_synth','bass_guitar','geomungo','cello','trombone','french_horn','timpani'].includes(item.id)
  const high = ['bell','xylophone'].includes(item.id)
- const oct = low ? 2 : high ? 5 : 4
+ const oct = lowVoice ? 3 : low ? 2 : high ? 5 : 4
  return ['C','D','E','F','G','A','B'].map(n => ({ label: n + oct, pitch: n + oct })).concat([{ label: 'C' + (oct + 1), pitch: 'C' + (oct + 1) }])
 }
 const fmtLabel = s => s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
@@ -386,7 +422,9 @@ function inspect(id) {
  const i = instruments.findIndex(item => item.id === id)
  const item = instruments[i], card = grid.children[i]
  const arts = CUSTOM_ARTS[id] || FAMILY_ARTS[item.family] || ['staccato','accent']
- const instAddons = ALL_ADDONS[id] || []
+ const isVoice = id === 'voice'
+ const instAddons = isVoice ? [] : (ALL_ADDONS[id] || []).filter(a => !HIDDEN_ADDONS.includes(a))
+ let singer = SINGERS[0], words = WORDS[0]
  let art = 'normal'
  const activeAddons = {}
  dialog.style.setProperty('--tone', item.tone)
@@ -398,9 +436,12 @@ function inspect(id) {
  <div class="g-main"><div class="g-art"><canvas width="992" height="800" aria-hidden="true"></canvas></div>
  <div class="g-controls"><h2 id="g-title">${item.name}</h2><small class="g-sub">${item.family} · ${item.range}</small>
  <div class="g-panel">
+  ${isVoice ? `<span class="g-panel-label">Singer</span><div class="g-row g-singers"></div>
+  <span class="g-panel-label">Words</span><div class="g-row g-words"></div>` : ''}
   <span class="g-panel-label">Techniques</span>
   <div class="g-row g-arts"></div>
-  ${instAddons.length ? '<span class="g-panel-label">Add-ons (model)</span><div class="g-row g-addons"></div>' : ''}
+  ${instAddons.length ? '<span class="g-panel-label">Special effects</span><div class="g-row g-addons"></div>' : ''}
+  ${isVoice ? '<p class="g-more"><a href="./instruments.html">All 24 singers and your own words ↗</a></p>' : ''}
  </div>
  <div class="g-actions"><button type="button" class="g-play">▶ Play phrase</button><button type="button" class="g-stop">■ Stop</button></div>
  <div role="status">Ready</div></div></div>
@@ -410,8 +451,8 @@ function inspect(id) {
   b.onclick = () => j === 2 ? dialog.close() : inspect(ids[(i + (j ? 1 : ids.length - 1)) % ids.length])
  }
  function score(note) {
-  const s = phrase(id), track = s.tracks[0]
-  if (note != null) track.notes = [{ pitch: note, start_beat: 0, duration_beats: .8, velocity: .8 }]
+  const s = isVoice ? voicePhrase(singer, words) : phrase(id), track = s.tracks[0]
+  if (note != null) track.notes = [{ pitch: note, start_beat: 0, duration_beats: isVoice ? 1.6 : .8, velocity: .8, ...(isVoice && { syllable: words.key }) }]
   if (art !== 'normal') track.notes.forEach(n => n.articulation = art)
   const chosen = {}
   for (const [k, v] of Object.entries(activeAddons)) if (v > 0) chosen[k] = v
@@ -421,6 +462,26 @@ function inspect(id) {
  const listen = note => preview(card, item, score(note))
  find('.g-play').onclick = () => listen()
  find('.g-stop').onclick = stop
+
+ // one-of-many buttons
+ function choices(box, list, pick) {
+  for (const [j, it] of list.entries()) {
+   const b = document.createElement('button')
+   b.type = 'button'
+   b.textContent = it.label
+   b.setAttribute('aria-pressed', String(j === 0))
+   b.onclick = () => {
+    pick(it)
+    for (const other of box.children) other.setAttribute('aria-pressed', String(other === b))
+    listen()
+   }
+   box.append(b)
+  }
+ }
+ if (isVoice) {
+  choices(find('.g-singers'), SINGERS, it => { singer = it; drawKeys() })
+  choices(find('.g-words'), WORDS, it => { words = it })
+ }
 
  const artsBox = find('.g-arts')
  for (const a of ['normal', ...arts]) {
@@ -441,18 +502,18 @@ function inspect(id) {
   for (const aid of instAddons) {
    const b = document.createElement('button')
    b.type = 'button'
-   b.textContent = aid
+   b.textContent = ADDON_LABELS[aid] || fmtLabel(aid.split('.').pop())
+   b.title = aid
+   b.dataset.addon = aid
    b.setAttribute('aria-pressed', 'false')
    b.onclick = () => {
     const next = !activeAddons[aid]
-    if (next && aid.startsWith('mute.')) {
-     for (const other of Object.keys(activeAddons)) {
-      if (other !== aid && other.startsWith('mute.')) activeAddons[other] = 0
-     }
+    if (next) {
+     for (const group of EXCLUSIVE_ADDONS) if (group.includes(aid)) for (const other of group) activeAddons[other] = 0
     }
     activeAddons[aid] = next ? 1 : 0
     for (const btn of addonBox.querySelectorAll('button')) {
-     btn.setAttribute('aria-pressed', String(!!activeAddons[btn.textContent]))
+     btn.setAttribute('aria-pressed', String(!!activeAddons[btn.dataset.addon]))
     }
     listen()
    }
@@ -461,13 +522,17 @@ function inspect(id) {
  }
 
  const keysBox = find('.g-keys')
- for (const k of keysFor(item)) {
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.textContent = k.label
-  b.onclick = () => listen(k.pitch)
-  keysBox.append(b)
+ function drawKeys() {
+  keysBox.replaceChildren()
+  for (const k of keysFor(item, isVoice && singer.low)) {
+   const b = document.createElement('button')
+   b.type = 'button'
+   b.textContent = k.label
+   b.onclick = () => listen(k.pitch)
+   keysBox.append(b)
+  }
  }
+ drawKeys()
 
  if (!dialog.open) dialog.showModal()
  find('[aria-label=Close]').focus()

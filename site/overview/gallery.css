@@ -57,6 +57,8 @@ body:has(#gallery dialog[open]){overflow:hidden}
 .g-panel-label:first-child{margin-top:0}
 .g-row{display:flex;flex-wrap:wrap;gap:6px}
 .g-panel p{margin:0 0 12px;color:var(--ds-sub);font-size:13.5px}
+.g-panel .g-more{margin:14px 0 0}
+.g-more a{color:var(--tone)}
 .g-actions{display:flex;align-items:center;gap:8px;margin-top:4px}
 #gallery dialog .g-play{color:#101116;background:var(--tone);font-weight:700}
 #gallery dialog .g-play:is(:hover,:focus-visible){color:#101116;background:var(--tone);filter:brightness(1.08);box-shadow:none}

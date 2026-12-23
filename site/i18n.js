@@ -81,6 +81,23 @@
     "Oscilla — Apache-2.0 License · 44.1 kHz / 16-bit pure-math synthesis in the browser": "Oscilla — Apache-2.0 라이선스 · 브라우저에서 돌아가는 44.1 kHz / 16비트 순수 수학 합성",
     "Preview failed · Retry": "미리 듣기 실패 · 다시 시도",
     "Sound style": "사운드 스타일", "Live waveform oscilloscope": "실시간 파형 오실로스코프", "Instrument families": "악기 분류", "Instrument catalog": "악기 목록",
+    "Techniques": "주법", "Special effects": "특수 효과", "Singer": "가수", "Words": "가사", "▶ Play phrase": "▶ 들어 보기",
+    "Ready": "준비됨", "Playing": "재생 중", "Synthesizing…": "합성 중…",
+    "Previous instrument": "이전 악기", "Next instrument": "다음 악기", "Close": "닫기",
+    "Accent": "악센트", "Marcato": "마르카토", "Sul Ponticello": "술 폰티첼로", "Col Legno": "콜 레뇨", "Flutter": "플러터 텅잉",
+    "Woman, clear": "맑은 여성", "Woman, warm": "따뜻한 여성", "Man, clear": "맑은 남성", "Man, deep": "낮은 남성",
+    "Girl group": "걸그룹", "Boy group": "보이그룹", "Choir, high": "높은 합창", "Choir, low": "낮은 합창",
+    "Children's choir": "어린이 합창", "Old man": "할아버지", "La la la": "라라라", "Ah": "아",
+    "All 24 singers and your own words ↗": "가수 24명 모두 듣고 가사 직접 넣기 ↗",
+    "Muted string": "현 뮤트", "Straight mute": "스트레이트 뮤트", "Harmon mute": "하몬 뮤트", "Cup mute": "컵 뮤트",
+    "Hand-stopped": "손으로 막기", "Sharp attack": "날카로운 어택", "Rough bow": "거친 활",
+    "Palm mute": "팜 뮤트", "Hard pick": "딱딱한 피크", "Overdrive": "오버드라이브", "Bridge pickup": "브리지 픽업",
+    "Fret buzz": "프렛 버즈", "Slap": "슬랩", "Finger pop": "팝", "Filter sweep": "필터 스윕", "Thick unison": "두꺼운 유니즌",
+    "FM tone": "FM 음색", "Open hi-hat": "하이햇 열기", "Snare wires off": "스네어 줄 풀기", "Buzz stroke": "버즈 스트로크",
+    "Flam": "플램", "Drag": "드래그", "Muted kick": "킥 뮤트", "Deep nonghyeon": "깊은 농현", "Up-pluck (tteul)": "뜰 (올려 뜯기)",
+    "Left-hand pluck (jachul)": "자출 (왼손 뜯기)", "Pipe chiff": "파이프 발음 소리",
+    "Kick": "킥", "Snare": "스네어", "Clap": "클랩", "Rim": "림", "Hat C": "하이햇 (닫음)", "Hat O": "하이햇 (엶)", "Tom": "탐", "Crash": "크래시",
+    "Deong": "덩", "Kung": "쿵", "Hand": "손", "Deok": "덕", "Gideok": "기덕", "Rim deok": "변죽",
 
     // instruments
     "02 INSTRUMENTS · WEB WORKER + LIVE FX": "02 악기 · 웹 워커 + 실시간 이펙트",
@@ -184,11 +201,13 @@
 
   const KEYS = { major: "장조", minor: "단조" };
   // the same English word meaning something else in one place: CSS selector → { English: Korean }
-  const CONTEXT = { "#meta": { Time: "박자" } };
+  const CONTEXT = { "#meta": { Time: "박자" }, "#gallery .g-arts": { Pizzicato: "피치카토", Normal: "기본" } };
   const RULES = [
     [/^(.+) ↗$/, (m) => (NAMES[m[1]] ? NAMES[m[1]] + " ↗" : null)],
     [/^(Strings|Plucked|Keys|Winds|Brass|Percussion|Synths|Voices) · (.+)$/, (m) => `${FAMILIES[m[1]]} · ${m[2]}`],
     [/^(Strings|Plucked|Keys|Winds|Brass|Percussion|Synths|Voices)$/, (m) => FAMILIES[m[1]]],
+    [/^Playing · (\w+)$/, (m) => (FAMILIES[m[1]] ? `재생 중 · ${FAMILIES[m[1]]}` : null)],
+    [/^Stop (.+)$/, (m) => (NAMES[m[1]] ? `${NAMES[m[1]]} 정지` : null)],
     [/^Preview (.+)$/, (m) => (NAMES[m[1]] ? `${NAMES[m[1]]} 미리 듣기` : null)],
     [/^(.+) details$/, (m) => (NAMES[m[1]] ? `${NAMES[m[1]]} 자세히` : null)],
     [/^Range (.+)$/, (m) => `음역 ${m[1]}`],
