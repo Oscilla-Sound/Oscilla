@@ -2,6 +2,8 @@
 
 General playing guidance, tuned to how Oscilla's `model` style responds. Copy the ideas, not the notes.
 
+**⛔ Stop: did the user explicitly ask for singing, vocals or sung lyrics?** If not, don't use `voice`; give the melody to an instrument. A request for a "song" (노래) is not a request for a voice. It is an unfinished beta: words are not pronounced clearly and it is not optimized yet. If the user did ask, tell them so.
+
 One singer or a small choir, one syllable per note, one note at a time. Listeners catch simple words only partly, so choose sounds that sing well first and meaning second. Choose the singer, then stay in that range:
 - **Solo:** `clear_female` A3–G5 · `clear_soprano` C4–A5 · `warm_female` F3–E5 · `powerful_female` A3–A5 · `breathy_female` G3–D5 · `husky_middle_female` F3–C5 · `clear_male` C3–A4 · `warm_male` G2–E4 · `husky_male` A2–F4 · `neutral` C3–C5
 - **Choir** (four singers in stereo): `choir_soprano` C4–A5 · `choir_alto` G3–E5 · `choir_tenor` C3–A4 · `choir_bass` F2–D4 · `choir_kids` B3–F5

@@ -7,6 +7,13 @@ description: Compose game music (BGM loops, jingles, boss themes, orchestral and
 
 You can't hear audio. This skill gives you the rules to write music that sounds right anyway, plus the numbers to check after rendering.
 
+> **⛔ Do not use the instrument `voice` unless the user explicitly asked for singing, vocals, sung lyrics or a voice.**
+> It is an unfinished beta: words are not pronounced clearly and it is not optimized yet.
+> - "Make me a song", "노래 만들어줘", "a pop song", "a ballad" do **not** ask for a voice. Write an instrumental and give the melody to an instrument (violin, flute, piano, trumpet, `lead_8bit`…).
+> - For a choir colour use `choir`, the wordless pad.
+> - Don't add a voice as a surprise or an extra. You may say in the report that a beta voice exists.
+> - If the user did ask: use it, and tell them it is a beta and the words will be unclear.
+
 ## 1. Tools
 
 | Tool | When | Key arguments |
@@ -14,8 +21,11 @@ You can't hear audio. This skill gives you the rules to write music that sounds 
 | `list_instruments` | Once per session, before composing | — |
 | `get_guide` | After picking the mood and instruments, before writing notes | `instruments` (e.g. `["flute"]`), optional `mood`. Returns the arranging basics plus those guides; call with no arguments to list them |
 | `check_score` | After each section and before rendering; instant, renders nothing | `score` **or** `score_path`, optional `section_bars` (default 8; 4 for short loops). Returns density per track and section, plus suspects by bar |
+| `edit_score` | Any change to a score that is saved as a file: a few notes, bars, a track, the tempo | `score_path` and `edits`, or `undo` / `redo` / `show`. See "Editing a score" below |
 | `render_music` | Every piece of music | `score` (object) **or** `score_path`, `output_path`, optional `style` (forces every track). Also measures the sound and returns `audio_check` (`check_audio: false` turns it off, `section_bars` sets its sections) |
 | `generate_sfx` | Sound effects | `preset`, `output_path`, optional `seed`, `volume` |
+
+To let the user listen right away, `oscilla play score.json` (CLI) opens a player in their browser that starts while the piece is still rendering.
 
 No MCP? Use the CLI instead: write the score to a file, then run
 `npx --package=oscilla-mcp oscilla render score.json -o music.wav [--style chip|retro|model]` or `npx --package=oscilla-mcp oscilla sfx coin -o coin.wav --seed 3`.
@@ -27,7 +37,7 @@ Every instrument has three sound styles. The same score can be rendered in any o
 |---|---|---|
 | `chip` | NES / 8-bit: stepped volume, pulse and triangle waves, noise drums | Pixel-art games, retro jingles, Game Boy and NES nostalgia |
 | `retro` (default) | 16-bit console synth (SNES or Genesis era) | Classic JRPG or arcade sound, the "synth orchestra" look |
-| `model` | Acoustic instruments as physical models: bowed and plucked strings, reeds, lips and air jets driving a bore, drum membranes, a singing voice; the synths are designed partials. Knows the extra techniques (pizzicato, trill, flutter, mutes, sul ponticello, harmonics, col legno, choke) and add-ons. Hall reverb, stage seating and live-player timing by default. | Realistic, orchestral, cinematic or acoustic music, piano pieces, band and Korean instruments |
+| `model` | Acoustic instruments as physical models: bowed and plucked strings, reeds, lips and air jets driving a bore, drum membranes; the synths are designed partials. Knows the extra techniques (pizzicato, trill, flutter, mutes, sul ponticello, harmonics, col legno, choke) and add-ons. Hall reverb, stage seating and live-player timing by default. | Realistic, orchestral, cinematic or acoustic music, piano pieces, band and Korean instruments |
 
 - Set `"style"` on the score for every track, or on a single track to mix styles (e.g. a `model` piano under a `chip` lead).
 - Pick the style from the user's wording:
@@ -48,6 +58,31 @@ Every instrument has three sound styles. The same score can be rendered in any o
    - Run `check_score` on the score so far (CLI: `oscilla check score.json --section-bars 4`). Compare the density with your plan and the mood guide's targets, and look at the suspects: semitone clashes, notes out of range or past `length_beats`, `bar` tags that don't match `start_beat`. They are information, not errors; keep the ones you meant.
 5. **Mix and render.** Set track `volume`, `pan`, reverb and other effects, then call `render_music` (with `loop: true` for background music). Read `warnings`, `clipped_samples`, `limiter_max_reduction_db` and `audio_check` (is the melody's `heard_pct` high in every section, and what covers it; low is normal for accompaniment and percussion, so don't turn them up for it; notes off pitch or barely sounding; loudness per section; for loops, `click` or `level_step_unusual`); fix and render once more if needed. If problems remain after that, stop and list them in the report rather than rewriting again. Rendering in `model` style takes a while, so render here and not after every edit. There is no mastering step: the master chain is fixed.
 6. **Report.** Give the file path, the duration and a one-line description per track. Then mark each goal from step 1 as **achieved**, **missed** or **unverified**, with evidence: render statistics, warnings, or the score itself (bar count, ranges, loop length). You cannot hear the result, so anything that needs listening (e.g. "sounds warm") is **unverified**; say so rather than claiming it.
+
+### Editing a score
+Once the score is a file, don't send or rewrite all of it to change a part: call `edit_score` with only the changes, then `render_music` with the same `score_path` (unchanged notes are reused). To start, pass `score` together with a new `score_path`, or write the file yourself.
+
+```json
+{ "score_path": "theme.json", "edits": [
+  { "op": "change", "where": { "track": "flute", "bars": 9 }, "transpose": 1 },
+  { "op": "copy", "bars": "5-8", "to_bar": 13 },
+  { "op": "track", "track": "drums", "set": { "volume": 0.5 } } ] }
+```
+
+| `op` | Does | Fields |
+|---|---|---|
+| `change` | changes the notes picked by `where` | `transpose`, `velocity_scale`, `velocity_add`, `duration_scale`, `move_beats`, `set` (any note field; `null` removes it) |
+| `add` | adds notes | `track`, `notes` (with `start_beat`, or `bar` and `beat`, both from 1) |
+| `delete` | removes the notes picked by `where` | |
+| `copy` | copies bars, replacing what is there | `bars`, `to_bar`, optional `track`, `times`, `transpose`, `replace: false` |
+| `track`, `add_track`, `delete_track` | mix settings, new or removed tracks | `track`, `set` |
+| `song` | tempo, reverb, length… | `set` |
+
+- `where` = `track` (name or index), `bars` (`5`, `"5-8"`, `"1-4, 9"`), `beat`, `pitch`, `notes` (numbers from `show`). Leave one out and it does not filter. Bars and beats go by where a note **starts**; add `"held": true` to include notes held over from an earlier bar (the reply names the ones left out). Pitches are as written, before the track's `transpose`.
+- `"show": {"track": "flute", "bars": "5-8"}` lists notes; only `score_path` gives an overview of the tracks.
+- All edits of a call are applied, or none. `new_suspects` lists clashes and range problems the edit brought in; `undo: 1` takes it back.
+- `copy` moves notes only, not `dynamics`, `filter`, pedals or tempo changes. A track with `repeat` is written out as notes when only some of its bars change.
+- CLI: `oscilla edit theme.json '{"op":"change","where":{"track":"flute","bars":9},"transpose":1}'`, `--undo`, `--redo`, `--show "flute:5-8"`, `--dry-run`.
 
 ## 2. Score format
 
@@ -158,7 +193,7 @@ Every instrument has three sound styles. The same score can be rendered in any o
 | `oboe` | pastoral solo | Bb3–G6 (best D4–D6) | Nasal and singing, with vibrato |
 | `clarinet` | mellow melody / inner voice | D3–A#6 (best D3–F#6) | Hollow, no vibrato |
 | `timpani` | percussion | D2–C4 (tune to tonic and dominant) | Hits on downbeats. `tremolo` plus a `dynamics` crescendo gives the classic roll. |
-| `choir` | pad | C3–C6 (best D3–A5) | Choir pad, always "aah": background chords for epic or sacred moments, a whole chord on one track. For words or a real choir, use `voice` with one track per part. |
+| `choir` | pad | C3–C6 (best D3–A5) | Choir pad, always "aah": background chords for epic or sacred moments, a whole chord on one track. Use this for any choir colour. Sung words need the beta `voice`, only if the user asked for them. |
 
 **Guitars** (style `model`, physical models, no recordings are used):
 
@@ -263,7 +298,7 @@ Bends are continuous up to 300 cents. `staccato` / `choke` = hand damping, `trem
 
 Bends and slides are continuous up to 200 cents (wider ones step), so the Korean ornaments work with `pitch_bend`: kkeongneun sori (꺾는 소리) `[{ "t": 0, "cents": 0 }, { "t": 0.12, "cents": 100 }, { "t": 0.3, "cents": 0 }]`, a rise or a fall at the end of a note, and `glide_beats` between notes up to a whole tone. `flutter`, `trill`, `staccato`, `accent` and `marcato` work as on the other winds. It is loud: give it a lower `volume` than the other melody tracks.
 
-**Voice (beta)** (style `model`, physical model, no recordings are used):
+**Voice (beta): only when the user explicitly asked for singing or vocals** (see the top of this file; style `model`, physical model, no recordings are used):
 
 | Instrument | Role | Sweet spot | Character |
 |---|---|---|---|

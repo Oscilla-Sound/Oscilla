@@ -19,7 +19,7 @@ A lo-fi hip-hop "study beat": a desk at night, rain on the window, a cosy menu o
 | Role | First choice | Alternatives |
 |---|---|---|
 | Chords (the heart) | `fm_ep`, rootless 7th/9th/13th voicings in E3–E4 | `piano` (soft, `staccato`-free), `electric_guitar` clean, `organ` soft |
-| Melody (short phrases) | `piano` C5–C6, velocity 0.35–0.45 | `flute` p, `fm_ep` C5–C6, `voice` hum (`"m"`), `electric_guitar` |
+| Melody (short phrases) | `piano` C5–C6, velocity 0.35–0.45 | `flute` p, `fm_ep` C5–C6, `electric_guitar` |
 | Bass | `bass_guitar` (fingers), roots + 5ths + a chromatic approach | `contrabass` `pizzicato`, `bass_synth` `retro` |
 | Drums | `drum_kit` `model`: kick, snare/rimshot, soft 16th hats, a ghost snare | kick with `"kick.mute"` 0.5–0.7 for a short, padded thump |
 | Texture | none available (see "When the rules change") | |

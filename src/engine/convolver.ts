@@ -73,64 +73,80 @@ export class FFT {
   }
 }
 
+/** partition size: the convolver works in blocks of this many samples */
+export const BLOCK = 8192;
+
 /**
- * Convolve one input with several IRs (e.g. L and R) using uniformly partitioned
- * overlap-add. Returns `outLen` samples per IR.
+ * Convolves one input with several IRs (e.g. L and R) by uniformly partitioned overlap-add, fed piece by piece.
+ * Every piece but the last must be a multiple of BLOCK long.
  */
-export function convolve(input: Float32Array, irs: Float32Array[], outLen: number): Float32Array[] {
-  const B = 8192;
-  const N = 2 * B;
-  const fft = new FFT(N);
-  const P = Math.max(1, Math.ceil(Math.max(...irs.map((r) => r.length)) / B));
-  // IR partition spectra
-  const H = irs.map((ir) =>
-    Array.from({ length: P }, (_, p) => {
-      const re = new Float64Array(N);
-      const im = new Float64Array(N);
-      for (let i = 0; i < B; i++) re[i] = ir[p * B + i] ?? 0;
-      fft.run(re, im, false);
-      return { re, im };
-    }),
-  );
-  const fdl = Array.from({ length: P }, () => ({ re: new Float64Array(N), im: new Float64Array(N), silent: true }));
-  const outs = irs.map(() => new Float32Array(outLen));
-  const yr = new Float64Array(N);
-  const yi = new Float64Array(N);
-  const blocks = Math.ceil(outLen / B);
-  for (let blk = 0; blk < blocks; blk++) {
-    const slot = fdl[blk % P];
-    slot.re.fill(0);
-    slot.im.fill(0);
-    let silent = true;
-    for (let i = 0; i < B; i++) {
-      const v = input[blk * B + i] ?? 0;
-      if (v !== 0) silent = false;
-      slot.re[i] = v;
-    }
-    slot.silent = silent;
-    if (!silent) fft.run(slot.re, slot.im, false);
-    for (let c = 0; c < irs.length; c++) {
-      yr.fill(0);
-      yi.fill(0);
-      let any = false;
-      for (let p = 0; p < P && p <= blk; p++) {
-        const X = fdl[(blk - p) % P];
-        if (X.silent) continue;
-        any = true;
-        const Hp = H[c][p];
-        for (let k = 0; k < N; k++) {
-          yr[k] += X.re[k] * Hp.re[k] - X.im[k] * Hp.im[k];
-          yi[k] += X.re[k] * Hp.im[k] + X.im[k] * Hp.re[k];
-        }
-      }
-      if (!any) continue;
-      fft.run(yr, yi, true);
-      const o = outs[c];
-      const base = blk * B;
-      for (let i = 0; i < N && base + i < outLen; i++) o[base + i] += yr[i];
-    }
+export class Convolver {
+  private fft = new FFT(2 * BLOCK);
+  private H: { re: Float64Array; im: Float64Array }[][];
+  /** spectra of the last inputs */
+  private past: { re: Float64Array; im: Float64Array; silent: boolean }[];
+  /** what the block before still adds */
+  private over: Float32Array[];
+  private yr = new Float64Array(2 * BLOCK);
+  private yi = new Float64Array(2 * BLOCK);
+  private blk = 0;
+  constructor(irs: Float32Array[]) {
+    const N = 2 * BLOCK;
+    const P = Math.max(1, Math.ceil(Math.max(...irs.map((r) => r.length)) / BLOCK));
+    this.H = irs.map((ir) =>
+      Array.from({ length: P }, (_, p) => {
+        const re = new Float64Array(N);
+        const im = new Float64Array(N);
+        for (let i = 0; i < BLOCK; i++) re[i] = ir[p * BLOCK + i] ?? 0;
+        this.fft.run(re, im, false);
+        return { re, im };
+      }),
+    );
+    this.past = Array.from({ length: P }, () => ({ re: new Float64Array(N), im: new Float64Array(N), silent: true }));
+    this.over = irs.map(() => new Float32Array(BLOCK));
   }
-  return outs;
+
+  next(input: Float32Array): Float32Array[] {
+    const N = 2 * BLOCK;
+    const { fft, H, past, over, yr, yi } = this;
+    const P = past.length;
+    const outs = H.map(() => new Float32Array(input.length));
+    for (let base = 0; base < input.length; base += BLOCK, this.blk++) {
+      const blk = this.blk;
+      const slot = past[blk % P];
+      slot.re.fill(0);
+      slot.im.fill(0);
+      let silent = true;
+      for (let i = 0; i < BLOCK; i++) {
+        const v = input[base + i] ?? 0;
+        if (v !== 0) silent = false;
+        slot.re[i] = v;
+      }
+      slot.silent = silent;
+      if (!silent) fft.run(slot.re, slot.im, false);
+      for (let c = 0; c < H.length; c++) {
+        yr.fill(0);
+        yi.fill(0);
+        let any = false;
+        for (let p = 0; p < P && p <= blk; p++) {
+          const X = past[(blk - p) % P];
+          if (X.silent) continue;
+          any = true;
+          const Hp = H[c][p];
+          for (let k = 0; k < N; k++) {
+            yr[k] += X.re[k] * Hp.re[k] - X.im[k] * Hp.im[k];
+            yi[k] += X.re[k] * Hp.im[k] + X.im[k] * Hp.re[k];
+          }
+        }
+        if (any) fft.run(yr, yi, true); // else both are zero
+        const o = outs[c];
+        const n = Math.min(BLOCK, input.length - base);
+        for (let i = 0; i < n; i++) o[base + i] = over[c][i] + yr[i];
+        for (let i = 0; i < BLOCK; i++) over[c][i] = yr[BLOCK + i];
+      }
+    }
+    return outs;
+  }
 }
 
 // ---------------------------------------------------------------------------

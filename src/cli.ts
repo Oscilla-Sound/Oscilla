@@ -3,35 +3,57 @@
  * oscilla CLI
  *
  *   oscilla render <score.json> [-o out.wav]
+ *   oscilla play <score.json> [-o out.wav] [--style s]
+ *   oscilla stream <score.json> [--style s] > (a player)
  *   oscilla check <score.json> [--section-bars N]
+ *   oscilla edit <score.json> [edits] [--undo] [--redo] [--show track:bars] [--dry-run]
  *   oscilla midi <score.json> [-o out.mid]
  *   oscilla sfx <preset> [-o out.wav] [--seed N] [--volume 0.85]
  *   oscilla demo [out_dir]
  *   oscilla list
  *   oscilla guide [instrument...] [--mood name]
  */
-import { readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScore, formatAudit, formatCheck } from "./check.js";
+import { type EditRequest, editScoreFile } from "./edit.js";
 import { getBasics, getGuides } from "./guides.js";
 import {
   SFX_PRESETS,
   type SfxPreset,
   instrumentCatalog,
   loadScoreFile,
-  renderMusicToFile,
+  parseScore,
+  renderMusicToFileAsync,
   renderSfxToFile,
+  streamScore,
+  writeWav,
   writeMidiFile,
 } from "./engine/index.js";
+
+import { pcm16, wavHeader } from "./engine/wav.js";
+import { openBrowser, startPlayer } from "./player.js";
+import { voiceNotice } from "./voiceRule.js";
 
 const HELP = `oscilla — pure-math headless synthesizer
 
 Usage:
-  oscilla render <score.json> [-o out.wav] [--style chip|retro|model] [--check [--section-bars N]]
+  oscilla render <score.json> [-o out.wav] [--style chip|retro|model] [--check [--section-bars N]] [--no-cache]
                                                  Render a Score JSON to .wav (--style forces one style;
-                                                 --check measures how it sounds)
+                                                 --check measures how it sounds; notes that did not change
+                                                 since an earlier render are reused, --no-cache renders all)
+  oscilla play <score.json> [-o out.wav] [--style s] [--no-open]
+                                                 Listen in the browser while the rest is still rendering
+                                                 (-o also saves the finished .wav)
+  oscilla stream <score.json> [--style s] | ffplay -nodisp -autoexit -
+                                                 The same as a .wav on standard output, for another program
   oscilla check <score.json> [--section-bars N]  Density per section and suspect notes, without rendering
+  oscilla edit <score.json> ['<edits>' | edits.json] [--show [track][:bars]] [--dry-run]
+  oscilla edit <score.json> --undo [N] | --redo [N]
+                                                 Change notes, bars or tracks of a score file. Edits are JSON,
+                                                 e.g. '{"op":"change","where":{"track":"flute","bars":9},"transpose":1}'
+                                                 (one or a list; see SKILL.md). Alone: an overview
   oscilla midi <score.json> [-o out.mid]         Export a Score JSON as a Standard MIDI File
   oscilla sfx <preset> [-o out.wav] [--seed N] [--volume V]
                                                  Presets: ${SFX_PRESETS.join(", ")}
@@ -60,7 +82,64 @@ function positional(args: string[]): string[] {
   return out;
 }
 
-function printMusic(res: ReturnType<typeof renderMusicToFile>) {
+/** Strict: a misspelt --dry-run must not save. */
+function editArgs(args: string[]): Omit<EditRequest, "score_path"> & { file: string } {
+  const plain: string[] = [];
+  const req: Omit<EditRequest, "score_path"> = {};
+  for (let i = 0; i < args.length; i++) {
+    const [name, given] = /^--[a-z-]+=/.test(args[i]) ? [args[i].slice(0, args[i].indexOf("=")), args[i].slice(args[i].indexOf("=") + 1)] : [args[i], undefined];
+    if (name === "--dry-run" && given === undefined) req.dry_run = true;
+    else if (name === "--undo" || name === "--redo") {
+      const n = given ?? (/^-?\d+$/.test(args[i + 1] ?? "") ? args[++i] : "1");
+      if (!/^[1-9]\d*$/.test(n)) throw new Error(`edit: ${name} takes a number of versions, 1 or more`);
+      req[name === "--undo" ? "undo" : "redo"] = Number(n);
+    } else if (name === "--show") {
+      const v = given ?? args[++i];
+      if (!v) throw new Error('edit: --show needs a track, bars or both, e.g. --show "flute:5-8"');
+      const m = /^(.*?)(?::([\d\s,-]+))?$/.exec(v)!;
+      req.show = { ...(m[1] ? { track: m[1] } : {}), ...(m[2] ? { bars: m[2] } : {}) };
+    } else if (args[i].startsWith("-")) throw new Error(`edit: unknown option ${args[i]} (known: --undo, --redo, --show, --dry-run). Nothing was changed.`);
+    else plain.push(args[i]);
+  }
+  const [file, text, ...more] = plain;
+  if (!file) throw new Error("edit: missing <score.json>");
+  if (more.length) throw new Error(`edit: one argument too many: ${more[0].slice(0, 60)} (several edits go in one JSON list). Nothing was changed.`);
+  if (text !== undefined) {
+    const inline = /^\s*[[{]/.test(text);
+    if (!inline && !existsSync(text)) throw new Error(`edit: there is no edits file ${text}`);
+    let json: unknown;
+    try {
+      json = JSON.parse(inline ? text : readFileSync(text, "utf8").replace(/^\uFEFF/, ""));
+    } catch (e) {
+      throw new Error(`edit: the edits are not valid JSON: ${(e as Error).message}${inline ? " (if your shell changes the quotes, put the edits in a file and give its name)" : ""}`);
+    }
+    req.edits = (Array.isArray(json) ? json : [json]) as EditRequest["edits"];
+  }
+  return { file, ...req };
+}
+
+const STYLE_NAMES = ["chip", "retro", "model", "real"] as const;
+/** A score file as a stream, for `play` and `stream`. */
+function openStream(cmd: string, args: string[]) {
+  const [file] = positional(args);
+  if (!file) throw new Error(`${cmd}: missing <score.json>`);
+  const style = flag(args, "style") as (typeof STYLE_NAMES)[number] | undefined;
+  if (style && !STYLE_NAMES.includes(style)) throw new Error("--style must be chip, retro or model");
+  const score = parseScore(loadScoreFile(file));
+  if (style) {
+    score.style = style;
+    for (const t of score.tracks) t.style = undefined;
+  }
+  return { file, score, stream: streamScore(score, { remember: `${realpathSync(file)}|${style ?? ""}` }) };
+}
+
+/** For agents that use the command line: the beta voice needs the user's request. */
+function warnVoice(score: unknown) {
+  const notice = voiceNotice(score);
+  if (notice) console.error(`  ⚠ ${notice}`);
+}
+
+function printMusic(res: Awaited<ReturnType<typeof renderMusicToFileAsync>>) {
   const s = res.stats;
   console.log(`✔ ${res.output_path}`);
   console.log(
@@ -70,25 +149,61 @@ function printMusic(res: ReturnType<typeof renderMusicToFile>) {
   if (res.audio_check) console.log(formatAudit(res.audio_check));
 }
 
-function main() {
+async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   switch (cmd) {
     case "render": {
       const audit = rest.includes("--check");
-      const args = rest.filter((a) => a !== "--check");
+      const args = rest.filter((a) => a !== "--check" && a !== "--no-cache");
       const [file] = positional(args);
       if (!file) throw new Error("render: missing <score.json>");
       const out = flag(rest, "out", "o") ?? file.replace(/\.json$/i, "") + ".wav";
       const style = flag(rest, "style");
       if (style && !["chip", "retro", "model", "real"].includes(style)) throw new Error("--style must be chip, retro or model");
-      printMusic(renderMusicToFile(loadScoreFile(file), out, { style: style as "chip" | "retro" | "real" | "model" | undefined, audit: audit && { section_bars: Number(flag(args, "section-bars") ?? 8) } }));
+      const score = loadScoreFile(file);
+      printMusic(await renderMusicToFileAsync(score, out, { style: style as "chip" | "retro" | "real" | "model" | undefined, cache: !rest.includes("--no-cache"), audit: audit && { section_bars: Number(flag(args, "section-bars") ?? 8) } }));
+      warnVoice(score);
+      break;
+    }
+    case "play": {
+      const quiet = rest.includes("--no-open");
+      const { file, score, stream } = openStream("play", rest.filter((a) => a !== "--no-open"));
+      const out = flag(rest, "out", "o");
+      const player = await startPlayer(stream, score.title ?? basename(file, ".json"));
+      const opened = !quiet && (await openBrowser(player.url));
+      console.log(`${opened ? "Playing in your browser" : "Open this address to listen"}: ${player.url}\nClose the page or press Ctrl+C to stop.`);
+      const saved = stream.result.then((r) => {
+        for (const w of r.warnings) console.log(`  ⚠ ${w}`);
+        if (out) console.log(`✔ ${writeWav(out, r.channels)}`);
+      });
+      // with -o the file is finished even if the page is closed early
+      await (out ? Promise.all([player.closed, saved]) : Promise.race([player.closed, saved.then(() => player.closed)]));
+      process.exit(0);
+    }
+    case "stream": {
+      if (process.stdout.isTTY) throw new Error("stream: send the sound to a program or a file, e.g. oscilla stream song.json | ffplay -nodisp -autoexit -");
+      const { stream } = openStream("stream", rest);
+      let gone = false;
+      process.stdout.on("error", () => (gone = true)); // the player was closed
+      process.stdout.write(wavHeader(stream.channels, stream.sampleRate));
+      for await (const block of stream) {
+        if (gone) break;
+        await new Promise((done) => process.stdout.write(pcm16(block), done));
+      }
       break;
     }
     case "check": {
       const [file] = positional(rest);
       if (!file) throw new Error("check: missing <score.json>");
       const sec = flag(rest, "section-bars");
-      console.log(formatCheck(checkScore(loadScoreFile(file), { section_bars: sec === undefined ? undefined : Number(sec) })));
+      const score = loadScoreFile(file);
+      console.log(formatCheck(checkScore(score, { section_bars: sec === undefined ? undefined : Number(sec) })));
+      warnVoice(score);
+      break;
+    }
+    case "edit": {
+      const { file, ...req } = editArgs(rest);
+      console.log(JSON.stringify(editScoreFile({ score_path: file, ...req }), null, 2));
       break;
     }
     case "midi": {
@@ -120,10 +235,10 @@ function main() {
       const here = dirname(fileURLToPath(import.meta.url));
       const examples = join(here, "..", "examples");
       for (const f of readdirSync(examples).filter((f) => f.endsWith(".json")).sort()) {
-        printMusic(renderMusicToFile(loadScoreFile(join(examples, f)), join(outDir, basename(f, ".json") + ".wav")));
+        printMusic(await renderMusicToFileAsync(loadScoreFile(join(examples, f)), join(outDir, basename(f, ".json") + ".wav")));
       }
       for (const style of ["chip", "retro", "model"] as const) {
-        printMusic(renderMusicToFile(loadScoreFile(join(examples, "epic_overture.json")), join(outDir, "styles", `epic_overture_${style}.wav`), { style }));
+        printMusic(await renderMusicToFileAsync(loadScoreFile(join(examples, "epic_overture.json")), join(outDir, "styles", `epic_overture_${style}.wav`), { style }));
       }
       for (const p of SFX_PRESETS) {
         const res = renderSfxToFile(p, join(outDir, "sfx", `${p}.wav`));
@@ -170,7 +285,7 @@ function main() {
 }
 
 try {
-  main();
+  await main();
 } catch (e) {
   console.error(`✖ ${(e as Error).message}`);
   process.exit(1);

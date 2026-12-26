@@ -5,23 +5,14 @@
 
 export const SAMPLE_RATE = 44100;
 
-export function encodeWav(channels: Float32Array[], sampleRate = SAMPLE_RATE): Buffer {
-  if (channels.length < 1 || channels.length > 2) {
-    throw new Error(`encodeWav: expected 1 or 2 channels, got ${channels.length}`);
-  }
-  const numChannels = channels.length;
-  const numFrames = channels[0].length;
-  for (const ch of channels) {
-    if (ch.length !== numFrames) throw new Error("encodeWav: channel lengths differ");
-  }
-  const bytesPerSample = 2;
-  const blockAlign = numChannels * bytesPerSample;
-  const dataSize = numFrames * blockAlign;
-  const buf = Buffer.alloc(44 + dataSize);
-
+/** The 44 bytes before the samples. Leave `frames` out when the length is not known yet (a stream). */
+export function wavHeader(numChannels: number, sampleRate = SAMPLE_RATE, frames?: number): Buffer {
+  const blockAlign = numChannels * 2;
+  const dataSize = frames === undefined ? 0xffffffff : frames * blockAlign;
+  const buf = Buffer.alloc(44);
   // RIFF chunk descriptor
   buf.write("RIFF", 0, "ascii");
-  buf.writeUInt32LE(36 + dataSize, 4);
+  buf.writeUInt32LE(frames === undefined ? 0xffffffff : 36 + dataSize, 4);
   buf.write("WAVE", 8, "ascii");
   // fmt sub-chunk
   buf.write("fmt ", 12, "ascii");
@@ -35,11 +26,17 @@ export function encodeWav(channels: Float32Array[], sampleRate = SAMPLE_RATE): B
   // data sub-chunk
   buf.write("data", 36, "ascii");
   buf.writeUInt32LE(dataSize, 40);
+  return buf;
+}
 
-  let offset = 44;
+/** Interleaved 16-bit samples. */
+export function pcm16(channels: Float32Array[]): Buffer {
+  const numFrames = channels[0].length;
+  const buf = Buffer.alloc(numFrames * channels.length * 2);
+  let offset = 0;
   for (let i = 0; i < numFrames; i++) {
-    for (let c = 0; c < numChannels; c++) {
-      let s = channels[c][i];
+    for (const ch of channels) {
+      let s = ch[i];
       if (!Number.isFinite(s)) s = 0;
       if (s > 1) s = 1;
       else if (s < -1) s = -1;
@@ -48,4 +45,14 @@ export function encodeWav(channels: Float32Array[], sampleRate = SAMPLE_RATE): B
     }
   }
   return buf;
+}
+
+export function encodeWav(channels: Float32Array[], sampleRate = SAMPLE_RATE): Buffer {
+  if (channels.length < 1 || channels.length > 2) {
+    throw new Error(`encodeWav: expected 1 or 2 channels, got ${channels.length}`);
+  }
+  for (const ch of channels) {
+    if (ch.length !== channels[0].length) throw new Error("encodeWav: channel lengths differ");
+  }
+  return Buffer.concat([wavHeader(channels.length, sampleRate, channels[0].length), pcm16(channels)]);
 }

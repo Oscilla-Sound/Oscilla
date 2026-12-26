@@ -15,7 +15,7 @@ A lounge, a detective's office, a late-night bar scene: relaxed but alive. The g
 ## Palette & roles
 | Role | Instrument | How |
 |---|---|---|
-| Melody ("head") | `trumpet` (open, `mute.harmon` or `mute.cup` at night), `trombone`, `flute`, `clarinet`, `voice` scat syllables | D4–F5; riffs and answers, accents on off-beats |
+| Melody ("head") | `trumpet` (open, `mute.harmon` or `mute.cup` at night), `trombone`, `flute`, `clarinet` | D4–F5; riffs and answers, accents on off-beats |
 | Comping | `piano` (or `fm_ep`, `organ` `retro`, clean `electric_guitar`) | rootless 4-note voicings A3–G4, 1–2 short hits a bar, rhythms that change every bar |
 | Walking bass | `contrabass` with `"articulation": "pizzicato"` (or `bass_guitar`) | one note every beat, E1–Eb3 |
 | Drums | `drum_kit` | ride `D#3` on 1, 2, and-of-2, 3, 4, and-of-4; pedal hat `G#2` on 2 and 4; feathered kick 0.2 with `kick.mute` |

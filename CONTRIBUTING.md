@@ -62,6 +62,9 @@ src/model/                    the "model" style: add-on engine and physical mode
    A voice renders ONE note into a fresh buffer: mono `Float32Array`, or
    `[left, right]` for wide instruments. Every voice needs an envelope and
    some filtering, so no raw waveform reaches the mix.
+   Its sound may depend only on the `ctx` it gets, never on notes rendered
+   before it: notes are rendered in any order, on several threads, and kept
+   in a cache (`src/engine/parallel.ts`).
 
 2. Register it in `src/engine/instruments/index.ts`: one `import` line, and
    one key in `INSTRUMENTS`. The order there is the listing order.

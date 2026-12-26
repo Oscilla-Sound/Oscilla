@@ -14,7 +14,7 @@ Loss, farewell, a memory, a game over, a quiet aftermath. The music makes room f
 ## Palette & roles
 | Role | First choice | Alternatives |
 |---|---|---|
-| Melody (one, voice-like) | `violin`, `oboe` | `flute`, `cello` (lower, darker), `voice` (`"vowel": "o"` or `"m"`), `clarinet` |
+| Melody (one, voice-like) | `violin`, `oboe` | `flute`, `cello` (lower, darker), `clarinet` |
 | Moving accompaniment (busy layer, one) | `piano` slow broken chords | `harp` arpeggios, `acoustic_guitar` fingerpicked |
 | Harmony bed (enters late) | `string_section` soft, whole bars | `pad_strings`, `choir` pp |
 | Bass | the accompaniment's low notes | `cello` or `contrabass` long roots in the second half |

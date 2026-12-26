@@ -660,9 +660,10 @@ console.log("\nMCP server (stdio)");
   await client.connect(transport);
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
-  check(JSON.stringify(names) === JSON.stringify(["check_score", "generate_sfx", "get_guide", "list_instruments", "render_music"]), `tools: ${names.join(", ")}`);
+  check(JSON.stringify(names) === JSON.stringify(["check_score", "edit_score", "generate_sfx", "get_guide", "list_instruments", "render_music"]), `tools: ${names.join(", ")}`);
 
   check(/get_guide/.test(client.getInstructions() ?? ""), "server instructions point agents to get_guide");
+  check((client.getInstructions() ?? "").startsWith("NEVER use the instrument `voice` unless"), "server instructions start with the rule for the beta voice");
   const guide = await client.callTool({ name: "get_guide", arguments: { instruments: ["flute", "nope"] } });
   const g = JSON.parse(guide.content[0].text);
   check(g.guides.length === 2 && g.guides[0].kind === "basics" && /^# flute/.test(g.guides[1].text) && g.missing[0] === "nope" && g.available.instruments.includes("gayageum"),
@@ -694,6 +695,8 @@ console.log("\nMCP server (stdio)");
 
   const checked = await client.callTool({ name: "check_score", arguments: { score: { bpm: 100, tracks: [{ instrument: "flute", notes: [{ pitch: "C5", start_beat: 4, bar: 1 }] }] }, section_bars: 4 } });
   check(!checked.isError && JSON.parse(checked.content[0].text).suspects.bar_tag_mismatches.total === 1, "check_score (inline score) succeeded and sees the bar tags");
+  const noticeOf = async (instrument) => JSON.parse((await client.callTool({ name: "check_score", arguments: { score: { bpm: 100, tracks: [{ instrument, notes: [{ pitch: "A4", start_beat: 1 }] }] } } })).content[0].text).voice_notice;
+  check(/^STOP/.test(await noticeOf("voice")) && (await noticeOf("choir")) === undefined, "a score with the beta voice gets a notice, others don't");
   check((await client.callTool({ name: "check_score", arguments: {} })).isError === true, "check_score without a score → isError");
 
   const viaPath = await client.callTool({ name: "render_music", arguments: { score_path: join(root, "examples", "cozy_village.json"), output_path: join(OUT, "mcp_village.wav") } });

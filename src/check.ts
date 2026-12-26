@@ -39,7 +39,6 @@ export interface SuspectList<T> {
   items: T[];
 }
 
-const list = <T>(items: T[]): SuspectList<T> => ({ total: items.length, items: items.slice(0, MAX_LISTED) });
 const r1 = (x: number) => Math.round(x * 10) / 10;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
@@ -68,7 +67,8 @@ function ranges(bars: Iterable<number>): string {
   return out.join(", ");
 }
 
-export function checkScore(input: unknown, opts: { section_bars?: number } = {}) {
+export function checkScore(input: unknown, opts: { section_bars?: number; max_listed?: number } = {}) {
+  const list = <T>(items: T[]): SuspectList<T> => ({ total: items.length, items: items.slice(0, opts.max_listed ?? MAX_LISTED) });
   const score = parseScore(input);
   const sectionBars = opts.section_bars ?? 8;
   if (!Number.isInteger(sectionBars) || sectionBars < 1) throw new Error("section_bars must be a whole number, 1 or more.");

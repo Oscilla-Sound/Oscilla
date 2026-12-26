@@ -17,7 +17,7 @@ A space station, a ship's bridge, a lab, a futuristic city, a first look at an a
 |---|---|---|
 | Pulse (busy layer, one) | `lead_8bit` `chip` arpeggio in eighths or sixteenths | `fm_ep` (bell-like arpeggio), `xylophone`, `harp` `retro` |
 | Pad (harmony bed) | `pad_strings` with a `filter` sweep and some `resonance` | `organ`, `choir` pp, `string_section` `tremolo` (hybrid) |
-| Lead | `lead_8bit` `retro`, wide vibrato, `glide_beats` between long notes | `synth_brass` (`model`, `synth.*` add-ons), `voice` on `"u"`/`"m"`, `violin` with glides |
+| Lead | `lead_8bit` `retro`, wide vibrato, `glide_beats` between long notes | `synth_brass` (`model`, `synth.*` add-ons), `violin` with glides |
 | Bass | `bass_synth` `model` pedal in eighths | `bass_synth` `retro` (darker), long roots |
 | Percussion | `drum_kit` `chip`: a "heartbeat" kick and soft hats | `retro` kit, `timpani` for a hybrid score, none for space ambient |
 

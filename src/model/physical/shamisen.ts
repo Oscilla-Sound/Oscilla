@@ -372,7 +372,7 @@ export function shamisenVoice(c: ShamisenCfg): PhysicalVoice {
   const reY = (f: number) => {
     const k = Math.round(f * 2);
     let v = mobCache.get(k);
-    if (v === undefined) mobCache.set(k, (v = mobility(c.body, f)));
+    if (v === undefined) mobCache.set(k, (v = mobility(c.body, k / 2))); // at the step itself, not at the first f that asked
     return v;
   };
   const sLo = 6.908 / c.t60;

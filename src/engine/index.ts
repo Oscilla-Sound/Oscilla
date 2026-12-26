@@ -11,15 +11,17 @@ import { ARTICULATIONS, type InstrumentDef } from "./types.js";
 import { DRUM_MAP } from "./voices/retroDrums.js";
 import { ADDONS } from "../model/addons/index.js";
 import { RenderAudit, type RenderAuditReport } from "./audit.js";
-import { RenderStats, renderScore } from "./renderer.js";
+import { type RenderResult, RenderStats, renderScore } from "./renderer.js";
+import { type ParallelOptions, renderScoreAsync } from "./parallel.js";
+import { type ScoreStream, type StreamOptions, streamScore } from "./stream.js";
 import { SFX_DESCRIPTIONS, SFX_PRESETS, SfxOptions, SfxPreset, generateSfx } from "./sfx.js";
 import { SAMPLE_RATE, encodeWav } from "./wav.js";
 import { GM_PROGRAM, scoreToMidi } from "./midi.js";
 import { partList, scoreToAbc } from "./notation.js";
 import { availableGuides } from "../guides.js";
 
-export { renderScore, generateSfx, encodeWav, SAMPLE_RATE, INSTRUMENTS, INSTRUMENT_NAMES, DRUM_MAP, SFX_PRESETS };
-export type { RenderStats, SfxPreset, SfxOptions, ScoreInput, Style };
+export { renderScore, renderScoreAsync, streamScore, generateSfx, encodeWav, SAMPLE_RATE, INSTRUMENTS, INSTRUMENT_NAMES, DRUM_MAP, SFX_PRESETS };
+export type { ParallelOptions, ScoreStream, StreamOptions, RenderStats, SfxPreset, SfxOptions, ScoreInput, Style };
 export { STYLES, scoreToMidi, GM_PROGRAM, scoreToAbc, partList };
 
 export function writeWav(path: string, channels: Float32Array[], sampleRate = SAMPLE_RATE): string {
@@ -78,19 +80,32 @@ export function writeMidiFile(score: unknown, outputPath: string) {
 
 /** Validate a score (throws a readable error on bad input), render it, write a .wav. */
 export function renderMusicToFile(score: unknown, outputPath: string, opts: RenderOptions = {}): MusicResult {
+  const { data, listener } = prepare(score, opts);
+  return writeMusic(outputPath, renderScore(data, SAMPLE_RATE, undefined, listener));
+}
+
+/** The same .wav, faster: on several CPU cores, and only the notes that changed since an earlier render. */
+export async function renderMusicToFileAsync(score: unknown, outputPath: string, opts: RenderOptions & Pick<ParallelOptions, "workers" | "cache" | "onProgress"> = {}): Promise<MusicResult> {
+  const { data, listener } = prepare(score, opts);
+  return writeMusic(outputPath, await renderScoreAsync(data, { audit: listener, workers: opts.workers, cache: opts.cache, onProgress: opts.onProgress }));
+}
+
+function prepare(score: unknown, opts: RenderOptions) {
   const data = parseScore(score);
   if (opts.style) {
     data.style = opts.style;
     for (const t of data.tracks) t.style = undefined;
   }
-  const listener = opts.audit ? new RenderAudit(opts.audit === true ? undefined : opts.audit.section_bars) : undefined;
-  const { channels, stats, warnings, audit } = renderScore(data, SAMPLE_RATE, undefined, listener);
+  return { data, listener: opts.audit ? new RenderAudit(opts.audit === true ? undefined : opts.audit.section_bars) : undefined };
+}
+
+function writeMusic(outputPath: string, { channels, stats, warnings, audit }: RenderResult): MusicResult {
   const output_path = writeWav(outputPath, channels);
   return { output_path, stats, warnings, ...(audit ? { audio_check: audit } : {}) };
 }
 
 export function loadScoreFile(path: string): unknown {
-  return JSON.parse(readFileSync(resolve(path), "utf8"));
+  return JSON.parse(readFileSync(resolve(path), "utf8").replace(/^\uFEFF/, "")); // some Windows programs put a mark in front
 }
 
 export function renderSfxToFile(preset: SfxPreset, outputPath: string, opts: SfxOptions = {}) {

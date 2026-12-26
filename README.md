@@ -10,6 +10,13 @@ English | [한국어](README.ko.md)
 https://github.com/user-attachments/assets/5ca77a65-d27a-4c86-84d2-e5d4a642095c
 
 
+> **Oscilla is not an AI music generation model.** No neural network makes the audio, and nothing was trained on anyone's recordings. Your AI agent (or you) writes the score; Oscilla is the instrument that plays it.
+>
+> - **Top-quality sound, computed with math.** Every instrument is calculated sample by sample from equations: vibrating strings, air columns, drum skins, oscillators. No samples, and none of the smeared, compressed sound that generated audio often has.
+> - **High-resolution files.** Lossless 44.1 kHz / 16-bit stereo `.wav` (CD quality), never an MP3.
+> - **Every note is yours to edit.** A piece is a readable score, not a finished recording: change one note, one instrument or the tempo, and the rest stays the same. The same score always gives the same file.
+> - **Instrumental first.** The singing voice is an early beta with unclear words, so agents are told to use it only when you ask for it.
+
 **A music generation MCP server: a headless synthesizer for AI coding agents.** Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity and other agents can write game BGM, orchestral cues, piano pieces and retro sound effects as JSON and render them to lossless `.wav`, in an 8-bit, 16-bit or physically modelled acoustic style. Rendering runs offline and is deterministic. The synthesis is plain TypeScript math: no FFmpeg, no soundfonts, no native modules.
 
 ```
@@ -25,7 +32,7 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
   - **Band:** acoustic, electric (pickups, tube amp, speaker) and bass guitar, with palm mute, pick, drive, fret buzz and slap/pop.
   - **Korean:** gayageum (가야금), geomungo (거문고, with 술대 stick strokes), taepyeongso (태평소, a double-reed shawm) and janggu (장구).
   - **Japanese:** koto (箏, 13 strings, hard fingerpicks, with left-hand pitch colours), shamisen (三味線, with the buzzing sawari string and Tsugaru strokes), shakuhachi (尺八, pitch bent with the head), taiko (太鼓, three drums), tsuzumi (鼓, hand drums whose pitch slides) and small percussion (atarigane, hyoshigi, mokugyo, rin).
-  - **Voice (beta):** `voice`, singers and small choirs from a physical model of the vocal folds and vocal tract. 24 presets (women, men, choirs of four, pop voices, children, old voices), adjustable gender, age, depth, breath, firmness, vibrato, pitch drift, diction and number of singers. Sings one syllable per note, in Hangul ("별") or Latin letters ("la"); simple words are only partly understandable so far.
+  - **Voice (beta):** `voice`, singers and small choirs from a physical model of the vocal folds and vocal tract. 24 presets (women, men, choirs of four, pop voices, children, old voices), adjustable gender, age, depth, breath, firmness, vibrato, pitch drift, diction and number of singers. Sings one syllable per note, in Hangul ("별") or Latin letters ("la"); simple words are only partly understandable so far, so agents use it only when you ask for singing.
 - **Expressive orchestral scoring:** per-track dynamics (`pp`→`ff` crescendos), articulations (`staccato`, `legato`, `accent`, `marcato`, `tremolo`/rolls), and tempo maps with ritardando and accelerando.
 - **8 procedural SFX presets:** coin, jump, laser, explosion, hit, powerup, select, heal. A seed produces repeatable variations.
 - **Seating:** `model` tracks without a `pan` sit where the instrument usually sits on stage, left to right and front to back. Players further back are a little quieter, later, duller and wetter. Set `pan`/`row` per track, or `"seating": "none"` to turn it off.
@@ -80,6 +87,7 @@ Example prompt:
 | `list_instruments` | — | instruments, descriptions, recommended ranges, articulations, dynamic marks, drum map, SFX presets |
 | `get_guide` | `instruments?`, `mood?` | how to play an instrument: phrasing, note changes, register, what to avoid, with an example score. `mood` adds a guide for a scene, feeling or genre (21, e.g. `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | mono `.wav` + duration |
+| `edit_score` | `score_path`, `edits` / `undo` / `redo` / `show` | changes notes, bars, tracks or the tempo of a saved score with short edits, reports new clashes, can undo |
 | `check_score` | `score` **or** `score_path`, `section_bars?` | without rendering: density per track and section, plus suspects by bar (semitone clashes, notes out of range or past the end, wrong `bar` tags) |
 | `render_music` | `score` **or** `score_path`, `output_path` | stereo `.wav` + stats (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + `audio_check`, measured from the sound (is each track heard, notes off pitch or barely sounding, loudness per section, loop seam) |
 
@@ -92,9 +100,40 @@ oscilla midi examples/frost_palace_waltz.json -o waltz.mid   # Standard MIDI Fil
 oscilla sfx explosion -o boom.wav --seed 42
 oscilla list            # JSON catalog
 oscilla guide flute     # playing guide
+oscilla play song.json                           # listen in the browser while it is still rendering
 oscilla check song.json # density + suspect notes, no rendering
+oscilla edit song.json '{"op":"change","where":{"track":"flute","bars":9},"transpose":1}'
+oscilla edit song.json --undo
 oscilla demo out/
 ```
+
+**Fast renders.** Notes render on several CPU cores (macOS, Windows, Linux), and notes that did not change since an
+earlier render are reused, so a small edit takes a second or two. The sound is the same, bit for bit, as on one core. The
+notes are kept in the system's cache folder (`~/Library/Caches/oscilla`, `%LOCALAPPDATA%\oscilla\Cache` or
+`~/.cache/oscilla`), at most 1 GB; it can be deleted at any time (its
+`history` folder holds the earlier versions `edit_score` can undo to).
+
+**Streaming.** `oscilla play song.json` starts playing after a moment, while the rest is still being rendered (`-o song.wav`
+also saves the file). `oscilla stream song.json | ffplay -nodisp -autoexit -` sends the same sound to another program. In
+code:
+
+```ts
+import { parseScore, streamScore } from "oscilla-mcp";
+
+const stream = streamScore(parseScore(score));
+for await (const channels of stream) play(channels); // Float32Array per channel, stream.sampleRate
+const { channels, stats } = await stream.result;     // the finished piece, as renderScore returns it
+```
+
+The sound is that of the file, sample for sample, except for the overall level: a file is raised so that its loudest moment
+reaches −1 dBFS, which is only known at the end. The first time a piece may therefore play quieter than its file; after
+that the level is remembered. It never changes in the middle. A `loop` score is played once and rings out.
+
+| Variable | Default | |
+|---|---|---|
+| `OSCILLA_WORKERS` | cores − 2, at most 8 | number of threads, `0` = none |
+| `OSCILLA_CACHE` | system cache folder | another folder, or `off` |
+| `OSCILLA_CACHE_MB` | `1024` | size limit |
 
 ## Score format
 
@@ -233,6 +272,8 @@ src/
     convolver.ts     FFT partitioned convolution + procedural hall/room IRs
     sfx.ts           8 procedural SFX
     renderer.ts      sequencer, tempo map, dynamics, articulations, panning, reverb/delay, compressor + limiter
+    stream.ts        the same render from its beginning on, for listening while it renders
+    parallel.ts      the same render on several cores; voiceWorker.ts, voiceCache.ts (notes kept on disk)
   model/           "model" style (design values, no recordings)
     types.ts         ModelSpec, AddOnDef, InstrumentModel
     engine.ts        6-stage pipeline: source → pitch → spectrum (+resonator) → sines + noise → amp
@@ -246,6 +287,9 @@ src/
     pitch.ts         note-name parsing
     index.ts         public API (renderMusicToFile, renderSfxToFile, …)
   schema.ts          Zod schemas (Score, SFX request)
+  edit.ts            score edits with undo (edit_score, oscilla edit); scoreText.ts writes only what changed
+  voiceRule.ts       tells agents not to use the beta voice unasked
+  player.ts          the page of `oscilla play`
   mcp.ts             MCP stdio server
   cli.ts             CLI
 scripts/verify.mjs   end-to-end checks: RIFF headers, non-silence, zero clipping, determinism, tempo/dynamics/articulation, MIDI structure, ABC parse, every instrument × style, MCP round-trip

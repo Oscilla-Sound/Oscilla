@@ -502,7 +502,7 @@ function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): F
 
 /** rms of the additive path's harmonic sum (amplitudes normalised to 0.25 power), the common loudness reference */
 const REF_RMS = 0.25 / Math.SQRT2;
-const CAL = new WeakMap<ModelSpec, Map<number, number>>();
+const CAL = new WeakMap<ModelSpec, Map<string, number>>();
 
 /**
  * Level for a physical model: a reference note (velocity 0.7, 0.6 s, normal) is rendered once per
@@ -516,7 +516,8 @@ function physLevel(m: ModelSpec, midi: number, sr: number): number {
     mp = new Map();
     CAL.set(m, mp);
   }
-  let g = mp.get(b);
+  const key = `${b}|${sr}`;
+  let g = mp.get(key);
   if (g === undefined) {
     const f0 = 440 * Math.pow(2, (b - 69) / 12);
     const skip = m.levelSkip ?? 0;
@@ -527,7 +528,7 @@ function physLevel(m: ModelSpec, midi: number, sr: number): number {
     for (let i = i0; i < i0 + N; i++) a += x[i] * x[i];
     const rms = Math.sqrt(a / Math.max(1, N));
     g = rms > 1e-9 ? REF_RMS / rms : 1;
-    mp.set(b, g);
+    mp.set(key, g);
   }
   return g;
 }
@@ -546,7 +547,7 @@ const LEAD_MAX = 0.15;
 function onsetLead(m: ModelSpec, n: NoteInfo, sr: number): number {
   const b = Math.round(n.midi / 3) * 3;
   const v = Math.round(n.vel * 10) / 10;
-  const key = `${b}|${v}|${n.articulation}`;
+  const key = `${b}|${v}|${n.articulation}|${sr}`;
   let mp = LEAD.get(m);
   if (!mp) LEAD.set(m, (mp = new Map()));
   let lead = mp.get(key);

@@ -40,7 +40,7 @@ Range C3–C6. A 2-operator FM electric piano: a bell-like tine at the start, th
 
 ## Partners
 - `bass_synth` or `bass_guitar` on the roots, `drum_kit` with soft hats.
-- A lead (`flute`, `lead_8bit`, `voice`) an octave above the voicings. Pan the EP a little to the side.
+- A lead (`flute`, `lead_8bit`, `violin`) an octave above the voicings. Pan the EP a little to the side.
 
 ## Avoid
 - Usually: root-position chords doubling the bass. Exception: no bass track.

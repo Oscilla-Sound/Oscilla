@@ -7,25 +7,30 @@
  *   get_guide         – how to play an instrument / write for a mood
  *   generate_sfx      – procedural retro sound effect → .wav
  *   check_score       – density and suspect notes of a Score JSON, without rendering
+ *   edit_score        – change notes, bars, tracks of a Score JSON file, with undo
  *   render_music      – Score JSON → mixed, limited stereo .wav
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { instrumentCatalog, loadScoreFile, renderMusicToFile, renderSfxToFile } from "./engine/index.js";
+import { instrumentCatalog, loadScoreFile, renderMusicToFileAsync, renderSfxToFile } from "./engine/index.js";
 import { ScoreSchema, SfxRequestSchema } from "./schema.js";
 import { getGuides } from "./guides.js";
 import { checkScore } from "./check.js";
+import { EditRequestSchema, editScoreFile } from "./edit.js";
+import { VOICE_RULE, voiceNotice } from "./voiceRule.js";
 
 const INSTRUCTIONS = [
+  VOICE_RULE,
   "Oscilla renders JSON scores to WAV. Before writing notes: call list_instruments, pick the mood and instruments, then call get_guide with them and follow it (it starts with the arranging basics).",
   "Plan which tracks play in which bars first: usually one melody, one harmony bed per register, one or two busy layers, one bass; save the full ensemble for one climax.",
   "Call check_score after each section: it is instant and shows density per section and suspect notes by bar (information, not errors).",
+  "To change a score that is saved as a file, call edit_score with only the changes (it can undo them) instead of sending the whole score again, then render with score_path.",
   "After rendering, read audio_check: is the melody's heard_pct high in every section (low is normal for accompaniment and percussion: don't turn them up for it), are notes off pitch or barely sounding, does the climax measure louder?",
   "Render at milestones, fix what the render reports, render once more at most, then report each goal as achieved, missed or unverified (you cannot hear the result).",
 ].join(" ");
 
-const server = new McpServer({ name: "oscilla-mcp", version: "0.1.5" }, { instructions: INSTRUCTIONS });
+const server = new McpServer({ name: "oscilla-mcp", version: "0.1.6" }, { instructions: INSTRUCTIONS });
 
 const ok = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 const fail = (e: unknown) => ({
@@ -38,7 +43,7 @@ server.registerTool(
   {
     title: "List instruments",
     description:
-      "Returns every instrument (name, description, role, recommended octave range), the drum_kit pitch mapping, and the SFX presets. Call this once before composing.",
+      "Returns every instrument (name, description, role, recommended octave range), the drum_kit pitch mapping, and the SFX presets. Call this once before composing. " + VOICE_RULE,
     inputSchema: {},
   },
   async () => ok(instrumentCatalog()),
@@ -95,7 +100,28 @@ server.registerTool(
     try {
       const score = args.score ?? (args.score_path ? loadScoreFile(args.score_path) : undefined);
       if (!score) throw new Error("Provide either `score` or `score_path`.");
-      return ok(checkScore(score, { section_bars: args.section_bars }));
+      const notice = voiceNotice(score);
+      return ok({ ...(notice ? { voice_notice: notice } : {}), ...checkScore(score, { section_bars: args.section_bars }) });
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+server.registerTool(
+  "edit_score",
+  {
+    title: "Edit score",
+    description:
+      "Changes a saved Score JSON file with short edits, instead of rewriting the whole score. Ops: change (transpose, velocity, length, timing or any note field of the notes picked by `where`), add, delete, copy (bars to another place), track (volume, pan, dynamics…), add_track, delete_track, song (bpm, reverb, length…). " +
+      'Example, flute bar 9 a semitone up and the chorus copied: edits: [{"op":"change","where":{"track":"flute","bars":9},"transpose":1},{"op":"copy","bars":"5-8","to_bar":13}]. ' +
+      "All edits are applied or none. Returns what changed and new_suspects: clashes, out-of-range notes and the like that were not there before (information, not errors). " +
+      "`undo` / `redo` go back and forth through the file's versions, `show` lists notes, only score_path gives an overview. Pitches are as written, before a track's transpose. Render again with render_music and score_path: only the changed notes are rendered.",
+    inputSchema: EditRequestSchema, // the schema itself, not its shape: a misspelt option must be an error
+  },
+  async (args) => {
+    try {
+      return ok(editScoreFile(args));
     } catch (e) {
       return fail(e);
     }
@@ -107,10 +133,11 @@ server.registerTool(
   {
     title: "Render music score",
     description:
-      "Renders a multi-track Score JSON into a stereo 44.1 kHz 16-bit .wav with reverb, optional delay, and a master soft limiter (never clips). " +
+      "Renders a multi-track Score JSON into a stereo 44.1 kHz 16-bit .wav with reverb, optional delay, and a master soft limiter (never clips). Notes that did not change since an earlier render are reused, so rendering again after a small edit is quick. " +
       "Every instrument has sound styles: chip (8-bit), retro (16-bit synth, default) and model (acoustic instruments as physical models) — set score.style, track.style, or the `style` argument. " +
       "Provide either `score` (object) or `score_path` (path to a .json file). Returns duration, loudness stats and warnings (e.g. notes outside an instrument's range), plus `audio_check`, measured from the sound itself: how well each track is heard per section and what covers it, notes that sound off pitch or barely sound, loudness per section, tonal balance, silent gaps and the loop seam. " +
-      "Timing is in beats: start_beat is absolute from song start; one beat = the time signature's denominator note.",
+      "Timing is in beats: start_beat is absolute from song start; one beat = the time signature's denominator note. " +
+      "Never put the beta instrument `voice` in a score unless the user explicitly asked for singing or vocals; asking for a \"song\" is not that.",
     inputSchema: {
       score: ScoreSchema.optional().describe("The score object. See SKILL.md for the format."),
       score_path: z.string().optional().describe("Alternative to `score`: path to a Score JSON file."),
@@ -127,7 +154,9 @@ server.registerTool(
     try {
       const score = args.score ?? (args.score_path ? loadScoreFile(args.score_path) : undefined);
       if (!score) throw new Error("Provide either `score` or `score_path`.");
-      return ok(renderMusicToFile(score, args.output_path, { style: args.style, audit: args.check_audio && { section_bars: args.section_bars } }));
+      const notice = voiceNotice(score);
+      const result = await renderMusicToFileAsync(score, args.output_path, { style: args.style, audit: args.check_audio && { section_bars: args.section_bars } });
+      return ok({ ...(notice ? { voice_notice: notice } : {}), ...result });
     } catch (e) {
       return fail(e);
     }

@@ -16,7 +16,7 @@ A confession, a dance, two characters finally meeting, a quiet moment between th
 ## Palette & roles
 | Role | First choice | Alternatives |
 |---|---|---|
-| Melody (one, singing) | `violin`, `vibrato: "subtle"`, `"expressive"` on the peak | `cello` (lower, warmer), `flute`, `oboe`, `voice` (legato, `"a"`/`"o"`), `piano` alone |
+| Melody (one, singing) | `violin`, `vibrato: "subtle"`, `"expressive"` on the peak | `cello` (lower, warmer), `flute`, `oboe`, `piano` alone |
 | Countermelody (duet) | `cello` in A2–E4 | `clarinet` (thirds/sixths below), `french_horn` soft |
 | Accompaniment (busy layer, one) | `piano` broken chords, notes held to the barline | `harp` arpeggios, `acoustic_guitar` fingerpicked |
 | Lush bed (late) | `string_section` p → mf, whole-bar chords C4–A4 | `pad_strings`, strings `tremolo` pp under a quiet passage |

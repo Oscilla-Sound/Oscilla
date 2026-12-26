@@ -163,7 +163,7 @@ voice: z
     .enum([...VOICE_PRESET_NAMES, "child"])
     .transform((v): VoicePresetName => (v === "child" ? "kid_elementary" : v))
     .optional()
-    .describe(`Singer of a "voice" track (style "model"): ${Object.entries(VOICE_PRESETS).map(([k, v]) => `"${k}" = ${v.label} (${v.range[0]}–${v.range[1]})`).join(", ")}. Default "clear_female". Adjust with addons ${Object.keys(VOICE_SETTING_IDS).join(", ")}.`),
+    .describe(`Only for the beta instrument "voice", which needs the user's explicit request for singing. Singer of the track (style "model"): ${Object.entries(VOICE_PRESETS).map(([k, v]) => `"${k}" = ${v.label} (${v.range[0]}–${v.range[1]})`).join(", ")}. Default "clear_female". Adjust with addons ${Object.keys(VOICE_SETTING_IDS).join(", ")}.`),
   notes: z.array(NoteSchema).max(20000),
 });
 

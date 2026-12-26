@@ -5,7 +5,7 @@ General playing guidance, tuned to how Oscilla's `model` style responds. Copy th
 Range C3–C6, best D3–A5. A choir pad singing "aah": every note is sung by 8 slightly detuned singers spread across the stereo field in `model` (6 voices in `retro`, one pulse voice in `chip`).
 There is no physical model yet (additive formant voices): the vowel is always "aah" (`vowel` works only on `voice`), and each chord swells in over about a third of a second.
 
-**`choir` or `voice`?** `choir` is a background pad: long "aah" chords, a whole chord on one track. For words, or a choir that is heard as singers, use `voice` with one track per part (`choir_soprano`, `choir_alto`, `choir_tenor`, `choir_bass`).
+**`choir` or `voice`?** `choir` is a background pad: long "aah" chords, a whole chord on one track. Use it for every choir colour. `voice` is an unfinished beta with unclear words: only when the user explicitly asked for singing, then with one track per part (`choir_soprano`, `choir_alto`, `choir_tenor`, `choir_bass`).
 
 ## Chords
 - Write one note per chord with `"pitch": [...]`, bass to soprano, 3–4 notes.
@@ -37,7 +37,7 @@ There is no physical model yet (additive formant voices): the vowel is always "a
 
 ## Partners
 - With `string_section`: the choir sits above the brass and doubles or replaces the upper strings (D4–A5).
-- Over `timpani` and brass for epic moments; under a solo `voice` for sacred ones (keep the choir `pp`–`mp` there).
+- Over `timpani` and brass for epic moments; under a solo `violin` or `oboe` for sacred ones (keep the choir `pp`–`mp` there).
 
 ## Avoid
 - Fast notes, and plain (unaccented) stabs; accented or `marcato` stabs work (see below).

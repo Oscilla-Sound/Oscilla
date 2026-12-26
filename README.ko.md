@@ -11,6 +11,13 @@
 
 https://github.com/user-attachments/assets/9a04d776-79bc-42a0-b8ff-809d158f61b5
 
+> **Oscilla는 AI 음악 생성 모델이 아니다.** 신경망이 소리를 만들지 않고, 누구의 녹음도 학습하지 않았다. 악보는 AI 에이전트(또는 사람)가 쓰고, Oscilla는 그 악보를 연주하는 악기다.
+>
+> - **수학으로 만드는 최상급 소리.** 줄의 떨림, 관 속의 공기, 북의 막, 오실레이터를 수식으로 풀어 모든 악기 소리를 샘플 하나하나 계산한다. 녹음 샘플을 쓰지 않고, 생성된 오디오에서 흔한 뭉개지고 압축된 듯한 소리도 없다.
+> - **고음질 파일.** MP3가 아닌 무손실 44.1 kHz / 16-bit 스테레오 `.wav`(CD 음질)로 나온다.
+> - **음 하나까지 고칠 수 있다.** 결과물이 완성된 녹음이 아니라 읽을 수 있는 악보라서 음 하나, 악기 하나, 빠르기만 바꾸고 나머지는 그대로 둘 수 있다. 같은 악보는 항상 같은 파일을 만든다.
+> - **연주곡이 기본이다.** 노래하는 목소리는 발음이 아직 또렷하지 않은 초기 베타라서, 사용자가 요청할 때만 쓰도록 에이전트에게 안내한다.
+
 **음악 생성 MCP 서버: AI 코딩 에이전트를 위한 headless 신시사이저.** Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity 같은 에이전트가 게임 BGM, 오케스트라 큐, 피아노곡, 레트로 효과음을 JSON으로 작성하고 무손실 `.wav`로 렌더링할 수 있다. 스타일은 8-bit, 16-bit, 물리 모델 어쿠스틱 중에서 고른다. 렌더링은 오프라인에서 돌고 결정론적이다. 합성은 순수 TypeScript 수학으로만 이루어진다. FFmpeg도, 사운드폰트도, 네이티브 모듈도 쓰지 않는다.
 
 ```
@@ -26,7 +33,7 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
   - **밴드:** 어쿠스틱 기타, 일렉트릭 기타(픽업, 진공관 앰프, 스피커), 베이스 기타. 팜 뮤트, 피킹, 드라이브, 프렛 버즈, 슬랩/팝을 지원한다.
   - **국악기:** 가야금, 거문고(술대 주법 포함), 태평소(겹리드 관악기), 장구.
   - **일본 악기:** 고토(13현, 단단한 손톱 피크로 뜯고 왼손으로 음을 내리거나 튕겨 올리는 주법 포함), 샤미센(윙윙 울리는 사와리 줄과 쓰가루식 강타), 샤쿠하치(고개로 음을 휘는 대나무 피리), 타이코(북 3종), 츠즈미(음이 휘는 손북), 소형 타악기(아타리가네, 효시기, 모쿠교, 린).
-  - **목소리 (베타):** `voice`. 성대와 성도의 물리 모델로 노래하는 솔로와 작은 합창. 프리셋 24개(여성, 남성, 4인 합창, 팝, 어린이, 노인)를 고르고 성별, 나이, 울림 깊이, 숨, 단단함, 비브라토, 음 흔들림, 발음, 인원수를 조절합니다. 음마다 한 음절씩 한글("별")이나 로마자("la")로 부릅니다. 쉬운 낱말도 아직 일부만 또렷하게 들립니다.
+  - **목소리 (베타):** `voice`. 성대와 성도의 물리 모델로 노래하는 솔로와 작은 합창. 프리셋 24개(여성, 남성, 4인 합창, 팝, 어린이, 노인)를 고르고 성별, 나이, 울림 깊이, 숨, 단단함, 비브라토, 음 흔들림, 발음, 인원수를 조절합니다. 음마다 한 음절씩 한글("별")이나 로마자("la")로 부릅니다. 쉬운 낱말도 아직 일부만 또렷하게 들려서, 사용자가 노래를 요청할 때만 쓰도록 안내합니다.
 - **표현력 있는 오케스트라 작곡:** 트랙별 다이내믹(`pp`→`ff` 크레셴도), 아티큘레이션(`staccato`, `legato`, `accent`, `marcato`, `tremolo`/롤), 리타르단도와 아첼레란도가 들어간 템포 맵.
 - **8가지 절차적 SFX 프리셋:** coin, jump, laser, explosion, hit, powerup, select, heal. 시드를 주면 반복 가능한 변형이 나온다.
 - **배치:** `pan`이 없는 `model` 트랙은 무대에서 그 악기가 보통 앉는 자리에 놓인다(좌우, 앞뒤). 뒤쪽 연주자는 조금 더 작고, 늦고, 어둡고, 잔향이 많다. 트랙마다 `pan`/`row`를 지정하거나 `"seating": "none"`으로 끌 수 있다.
@@ -81,6 +88,7 @@ claude mcp add oscilla -- node /absolute/path/to/oscilla/dist/mcp.js
 | `list_instruments` | — | 악기, 설명, 권장 음역, 아티큘레이션, 다이내믹 기호, 드럼 맵, SFX 프리셋 |
 | `get_guide` | `instruments?`, `mood?` | 악기 연주 가이드: 프레이즈, 음 연결, 음역, 피할 것, 예시 악보. `mood`를 주면 장면·분위기·장르 가이드도 함께 (22개, 예: `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | 모노 `.wav` + 길이 |
+| `edit_score` | `score_path`, `edits` / `undo` / `redo` / `show` | 저장된 악보의 음, 마디, 트랙, 빠르기를 짧은 명령으로 고치고, 새로 생긴 충돌을 알려 주며, 되돌릴 수 있음 |
 | `check_score` | `score` **또는** `score_path`, `section_bars?` | 렌더링 없이 트랙·구간별 밀도와 의심 지점을 마디 번호로 표시 (반음 충돌, 음역 이탈, 곡 길이를 넘는 음, 잘못된 `bar` 태그) |
 | `render_music` | `score` **또는** `score_path`, `output_path` | 스테레오 `.wav` + 통계 (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + 실제 소리를 측정한 `audio_check` (트랙별로 잘 들리는지, 음정이 틀리거나 거의 안 들리는 음, 구간별 음량, 루프 이음새) |
 
@@ -93,9 +101,39 @@ oscilla midi examples/frost_palace_waltz.json -o waltz.mid   # Standard MIDI Fil
 oscilla sfx explosion -o boom.wav --seed 42
 oscilla list            # JSON catalog
 oscilla guide flute     # playing guide
+oscilla play song.json                           # 렌더링하는 동안 브라우저에서 바로 듣기
 oscilla check song.json # density + suspect notes, no rendering
+oscilla edit song.json '{"op":"change","where":{"track":"flute","bars":9},"transpose":1}'
+oscilla edit song.json --undo
 oscilla demo out/
 ```
+
+**빠른 렌더링.** 음을 여러 CPU 코어에서 동시에 만들고(macOS, Windows, Linux), 이전 렌더에서 바뀌지 않은 음은 다시 쓴다.
+그래서 조금 고친 곡은 1~2초면 다시 나온다. 소리는 코어 하나로 만들 때와 비트 단위까지 같다. 만든 음은 시스템 캐시
+폴더(`~/Library/Caches/oscilla`, `%LOCALAPPDATA%\oscilla\Cache`, `~/.cache/oscilla`)에 최대 1GB까지 저장하며, 언제든 지워도 된다 (`history` 폴더에는 `edit_score`로
+되돌릴 수 있는 이전 악보가 들어 있다).
+
+**스트리밍.** `oscilla play song.json`을 실행하면 뒷부분을 렌더링하는 동안 앞부분부터 바로 들을 수 있다(`-o song.wav`를 붙이면
+파일도 저장한다). `oscilla stream song.json | ffplay -nodisp -autoexit -`는 같은 소리를 다른 프로그램으로 보낸다. 코드에서는
+이렇게 쓴다.
+
+```ts
+import { parseScore, streamScore } from "oscilla-mcp";
+
+const stream = streamScore(parseScore(score));
+for await (const channels of stream) play(channels); // 채널마다 Float32Array, stream.sampleRate
+const { channels, stats } = await stream.result;     // 완성된 곡, renderScore의 결과와 같음
+```
+
+소리는 전체 음량만 빼고 파일과 샘플 하나까지 같다. 파일은 가장 큰 순간이 −1 dBFS가 되도록 전체를 키우는데, 그 순간은 끝까지
+만들어야 알 수 있기 때문이다. 그래서 처음 듣는 곡은 파일보다 작게 들릴 수 있고, 그다음부터는 음량을 기억한다. 곡 중간에
+음량이 바뀌지는 않는다. `loop` 악보는 한 번 연주하고 여운까지 들려준다.
+
+| 환경 변수 | 기본값 | |
+|---|---|---|
+| `OSCILLA_WORKERS` | 코어 수 − 2, 최대 8 | 스레드 수, `0` = 사용 안 함 |
+| `OSCILLA_CACHE` | 시스템 캐시 폴더 | 다른 폴더, 또는 `off` |
+| `OSCILLA_CACHE_MB` | `1024` | 용량 제한 |
 
 ## 악보 포맷
 
@@ -234,6 +272,8 @@ src/
     convolver.ts     FFT partitioned convolution + procedural hall/room IRs
     sfx.ts           8 procedural SFX
     renderer.ts      sequencer, tempo map, dynamics, articulations, panning, reverb/delay, compressor + limiter
+    stream.ts        같은 렌더를 앞에서부터 내보냄 (렌더링하면서 듣기)
+    parallel.ts      같은 렌더를 여러 코어로; voiceWorker.ts, voiceCache.ts (디스크에 저장한 음)
   model/           "model" style (design values, no recordings)
     types.ts         ModelSpec, AddOnDef, InstrumentModel
     engine.ts        6-stage pipeline: source → pitch → spectrum (+resonator) → sines + noise → amp
@@ -247,6 +287,9 @@ src/
     pitch.ts         note-name parsing
     index.ts         public API (renderMusicToFile, renderSfxToFile, …)
   schema.ts          Zod schemas (Score, SFX request)
+  edit.ts            악보 수정과 되돌리기 (edit_score, oscilla edit); scoreText.ts는 바뀐 부분만 파일에 씀
+  voiceRule.ts       요청 없이 베타 목소리를 쓰지 않도록 에이전트에게 알림
+  player.ts          `oscilla play`의 재생 화면
   mcp.ts             MCP stdio server
   cli.ts             CLI
 scripts/verify.mjs   end-to-end checks: RIFF headers, non-silence, zero clipping, determinism, tempo/dynamics/articulation, MIDI structure, ABC parse, every instrument × style, MCP round-trip

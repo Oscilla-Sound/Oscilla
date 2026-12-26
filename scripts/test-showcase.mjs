@@ -10,7 +10,7 @@
 import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { INSTRUMENT_NAMES, loadScoreFile, renderMusicToFile } from "../dist/engine/index.js";
+import { INSTRUMENT_NAMES, loadScoreFile, renderMusicToFileAsync } from "../dist/engine/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCORE = join(root, "examples", "model_showcase.json");
@@ -36,7 +36,7 @@ check((score.style ?? "") === "model", 'score style is "model"');
 
 console.log("\nrender");
 const t0 = Date.now();
-const res = renderMusicToFile(score, join(OUT, "model_showcase.wav"));
+const res = await renderMusicToFileAsync(score, join(OUT, "model_showcase.wav"), { cache: false });
 const secs = (Date.now() - t0) / 1000;
 const s = res.stats;
 console.log(`  ${s.duration_sec}s of audio in ${secs.toFixed(1)}s · peak ${s.peak_dbfs} dBFS · rms ${s.rms_dbfs} dBFS`);

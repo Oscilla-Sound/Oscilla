@@ -3,7 +3,7 @@
 General guidance for Oscilla; copy the ideas, not the notes. Read `basics.md`, then the `koto` guide: it holds the techniques and measured limits this guide relies on. Read the `shakuhachi`, `shamisen`, `taiko`, `tsuzumi` or `japanese_perc` guide too when you use that instrument.
 
 ## Purpose & feel
-A shrine or garden, a tea room, an old town, falling snow or blossom, a quiet duel, a memory. Two directions sit under this name: **traditional** (solo koto or a small group, much space, no chords) and **new age with a Japanese colour** (koto over pads and voice, with chords). Choose one first.
+A shrine or garden, a tea room, an old town, falling snow or blossom, a quiet duel, a memory. Two directions sit under this name: **traditional** (solo koto or a small group, much space, no chords) and **new age with a Japanese colour** (koto over pads and flute, with chords). Choose one first.
 
 **How it differs from its neighbours:** `korean_traditional` lives on a drum cycle and wide shaking of the long notes; here the pulse is looser, the notes are plainer and the silence does more. `calm_ambient` has no tune; here there is one, made of few notes.
 
@@ -62,10 +62,10 @@ From `check_score` on the examples below; targets, not rules.
 - Repeat a note (`koto.sukui` on the second) rather than holding it.
 
 ## New age with a Japanese colour
-Koto over soft synthesizers and wordless voice: a wide, warm landscape, with the scale giving the place.
+Koto over soft synthesizers and a flute: a wide, warm landscape, with the scale giving the place.
 - **Key:** G minor / Bb major, chords such as `Gm(add9) – Ebmaj7 – Bb – F(add9)`, one per bar or slower. The koto keeps to its five notes over all of them; over F use D, G and A, and leave Bb and Eb out.
 - **Bed:** one `pad_strings` *or* `choir`, `volume` about 0.45, chords in C4–Bb4. Bass long and soft (`contrabass`, `bass_synth`).
-- **Tune:** the koto first, two bars at a time, with colours on the long notes. Then it steps back to a soft eighth-note figure and `voice` (open `"a"`, long notes) or `flute` takes over.
+- **Tune:** the koto first, two bars at a time, with colours on the long notes. Then it steps back to a soft eighth-note figure and `flute` (long notes) takes over.
 - **Pulse:** none, or a slow, soft low drum. No backbeat in quiet scenes.
 - **Effects:** `reverb` 0.4–0.5. Too much makes the plucks disappear: lower it before you turn the koto up.
 - Write your own tune. Take the general sound of the style, never the melody or arrangement of a known piece.
@@ -157,7 +157,7 @@ Bars 1–4 jo (koto alone, a long silence after bar 4's last note), 5–8 ha (th
 ```
 
 ## Example 2: new age with a Japanese colour (8 bars, 4/4, 80 bpm)
-Bars 1–4 the koto has the tune over pad and bass; in bars 5–8 it accompanies and the voice sings. `check_score`: average active 2.9 / 3.5, max busy 1; it lists four short semitone rubs (A against Bb, D against Eb): the 9ths and 7ths of the chords, meant. Render: no warnings, 0 clipped, limiter 0 dB.
+Bars 1–4 the koto has the tune over pad and bass; in bars 5–8 it accompanies and the flute has the tune. `check_score`: average active 2.9 / 3.5, max busy 1; it lists four short semitone rubs (A against Bb, D against Eb): the 9ths and 7ths of the chords, meant. Render: no warnings, 0 clipped, limiter 0 dB.
 
 ```json
 {
@@ -225,13 +225,13 @@ Bars 1–4 the koto has the tune over pad and bass; in bars 5–8 it accompanies
    {"bar":8, "pitch":"G4", "start_beat":30, "duration_beats":0.5, "velocity":0.45},
    {"bar":8, "pitch":"D4", "start_beat":30.5, "duration_beats":0.5, "velocity":0.45}
   ]},
-  {"name": "voice", "instrument": "voice", "voice": "breathy_female", "volume": 0.55, "notes": [
-   {"bar":5, "pitch":"D4", "start_beat":16.5, "duration_beats":1.5, "velocity":0.5, "syllable":"a", "//":"open vowel, no words"},
-   {"bar":5, "pitch":"G4", "start_beat":18, "duration_beats":1.75, "velocity":0.55, "syllable":"a", "articulation":"legato"},
-   {"bar":6, "pitch":"Bb4", "start_beat":20.5, "duration_beats":3, "velocity":0.6, "syllable":"a"},
-   {"bar":7, "pitch":"G4", "start_beat":24.5, "duration_beats":1.5, "velocity":0.6, "syllable":"a"},
-   {"bar":7, "pitch":"Bb4", "start_beat":26, "duration_beats":1.5, "velocity":0.6, "syllable":"a", "articulation":"legato"},
-   {"bar":8, "pitch":"A4", "start_beat":28.5, "duration_beats":3, "velocity":0.5, "syllable":"a"}
+  {"name": "flute", "instrument": "flute", "volume": 0.55, "notes": [
+   {"bar":5, "pitch":"D4", "start_beat":16.5, "duration_beats":1.5, "velocity":0.5},
+   {"bar":5, "pitch":"G4", "start_beat":18, "duration_beats":1.75, "velocity":0.55, "articulation":"legato"},
+   {"bar":6, "pitch":"Bb4", "start_beat":20.5, "duration_beats":3, "velocity":0.6},
+   {"bar":7, "pitch":"G4", "start_beat":24.5, "duration_beats":1.5, "velocity":0.6},
+   {"bar":7, "pitch":"Bb4", "start_beat":26, "duration_beats":1.5, "velocity":0.6, "articulation":"legato"},
+   {"bar":8, "pitch":"A4", "start_beat":28.5, "duration_beats":3, "velocity":0.5}
   ]}
  ]
 }
