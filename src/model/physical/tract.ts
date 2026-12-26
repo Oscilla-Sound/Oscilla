@@ -44,7 +44,7 @@ export class Articulator {
   x: number;
   v = 0;
   target: number;
-  readonly omega: number;
+  omega: number;
   constructor(initial: number, hz: number) {
     this.x = initial;
     this.target = initial;
@@ -76,6 +76,18 @@ export interface Closures {
   dorsWidth: number;
 }
 
+/** What makes one singer's tube differ from another's of the same length. */
+export interface TractBody {
+  /** > 0: longer throat, shorter mouth (share of the length the border moves by) */
+  throat: number;
+  /** × the area of throat and mouth */
+  throatWide: number;
+  mouthWide: number;
+}
+const NEUTRAL_BODY: TractBody = { throat: 0, throatWide: 1, mouthWide: 1 };
+/** where a place of the average tube (0 = folds … 1 = lips) lies in this singer's */
+export const placeIn = (body: TractBody, place: number): number => (body.throat === 0 ? place : place + body.throat * Math.sin(Math.PI * Math.min(1, Math.max(0, place))));
+
 /**
  * Compute a smooth 37-section (or `N`-section) vocal tract area function (cm²)
  * from the 4 articulatory coordinates + speaker parameters.
@@ -93,6 +105,7 @@ export function buildTractAreas(
   lipRound: number,
   cons: Closures | null = null,
   hiHorn = 0,
+  body: TractBody = NEUTRAL_BODY,
 ): Float64Array {
   // Neutral open pharynx–mouth profile (cm²) beyond the epilarynx
   for (let k = 0; k < N; k++) {
@@ -104,7 +117,9 @@ export function buildTractAreas(
     }
 
     // Normalized position along main vocal tract: 0 = just above epilarynx, 1 = lips
-    const x = (k - epiN) / Math.max(1, N - 1 - epiN);
+    // (`throat` moves the border between throat and mouth: the same tongue sits elsewhere in another singer's tube)
+    const x0 = (k - epiN) / Math.max(1, N - 1 - epiN);
+    const x = body.throat === 0 ? x0 : x0 - body.throat * Math.sin(Math.PI * x0);
 
     // Base neutral tube (~4.2 cm² wide pharynx, gentle expansion to oral cavity)
     let a = 3.8 + 1.4 * Math.sin(Math.PI * Math.pow(x, 0.85));
@@ -133,6 +148,12 @@ export function buildTractAreas(
 
     a += 6.8 * frontOpen + 6.0 * mouthOpen + 5.2 * backPharOpen + 5.5 * roundPocket;
 
+    // This singer's throat and mouth are wide or narrow on every vowel
+    if (body.throatWide !== 1 || body.mouthWide !== 1) {
+      const front = 1 / (1 + Math.exp(-(x - 0.5) / 0.07));
+      a *= body.throatWide + (body.mouthWide - body.throatWide) * front;
+    }
+
     // Apply tongue narrowing down to a realistic constriction area (~0.32–0.50 cm²)
     const minArea = 0.30 + 0.22 * (1 - tongueHigh) - 0.14 * Math.pow(tongueFront * tongueHigh, 3);
     // Close vowels (i, u, eu) bring the tongue right up to the palate; open ones leave more room
@@ -150,7 +171,7 @@ export function buildTractAreas(
     if (x > 0.78) {
       const lw = Math.pow((x - 0.78) / 0.22, 1.2);
       const lipMin = 0.24 + 0.55 * (1 - lipRound);
-      const roundBlend = Math.min(1, lw * lipRound * 1.15);
+      const roundBlend = softLimit(lw * lipRound * 1.15);
       a = a * (1 - roundBlend) + lipMin * roundBlend;
     }
 
@@ -181,6 +202,11 @@ export function buildTractAreas(
 }
 
 const CLOSE = 0.9;
+/** min(1, q) with a rounded corner: the lips reach their narrowest without a jerk, which would be heard as a tick (o to u) */
+const CORNER = 0.011;
+function softLimit(q: number): number {
+  return q <= 1 - CORNER ? q : 1 - CORNER * Math.exp((1 - CORNER - q) / CORNER);
+}
 function narrow(out: Float64Array, N: number, epiN: number, place: number, wSec: number, ap: number): void {
   if (!(ap < 14)) return;
   const kc = place * (N - 1);
@@ -194,6 +220,74 @@ function narrow(out: Float64Array, N: number, epiN: number, place: number, wSec:
     const v = a / Math.sqrt(Math.sqrt(1 + r * r * r * r));
     out[k] = v + (a - v) * fade;
   }
+}
+
+/**
+ * The two lowest resonances (Hz) of a tube closed at the folds and open at the lips: where the flow at the lips grows without
+ * bound (chain matrix of lossless sections, zero crossings). A quick estimate for fitVowels; the sound comes from VocalTract.
+ */
+function twoResonances(cm2: Float64Array, N: number, dx: number): [number, number] {
+  const end = 0.85 * Math.sqrt((cm2[N - 1] * 1e-4) / Math.PI); // the air just outside the lips moves along
+  const D = (f: number): number => {
+    // pressure and flow (flow × rho c, so that both stay real) from the lips back to the folds
+    const k = (TAU * f) / C;
+    let p = Math.tan(k * end) / cm2[N - 1], u = 1;
+    const c = Math.cos(k * dx), s = Math.sin(k * dx);
+    for (let i = N - 1; i >= 0; i--) {
+      const q = p * c + (u * s) / cm2[i];
+      u = u * c - p * s * cm2[i];
+      p = q;
+    }
+    return u;
+  };
+  const found: number[] = [];
+  let f0 = 120, d0 = D(f0);
+  for (let f = 160; f < 5000 && found.length < 2; f += 40) {
+    const d = D(f);
+    if (d0 * d < 0) found.push(f0 + (40 * d0) / (d0 - d));
+    f0 = f;
+    d0 = d;
+  }
+  return [found[0] ?? 500, found[1] ?? 1500];
+}
+
+/** a mouth: jaw, tongue front, tongue high, lips */
+export type Pose = [number, number, number, number];
+/** the two lowest resonances (Hz) of a pose */
+export function resonancesOf(pose: Pose, N: number, epiN: number, epiAreaCm2: number, dx: number, body?: TractBody): [number, number] {
+  return twoResonances(buildTractAreas(new Float64Array(N), N, epiN, epiAreaCm2, pose[0], pose[1], pose[2], pose[3], null, 0, body), N, dx);
+}
+/**
+ * The pose nearest to `pose` that has the two resonances `goal` (Hz) in this mouth. A singer with an unusual throat or mouth
+ * still sings the same vowels: jaw, tongue and lips find the place where the two lowest resonances, which make the vowel, are
+ * right. The higher ones, which make the person, stay their own. Least squares with a small cost for moving far.
+ */
+export function fitVowel(pose: Pose, goal: [number, number], N: number, epiN: number, epiAreaCm2: number, body: TractBody, dx: number): Pose {
+  const g0 = Math.log(goal[0]), g1 = Math.log(goal[1]);
+  const COST = 0.02;
+  const miss = (q: Pose) => {
+    const [f1, f2] = resonancesOf(q, N, epiN, epiAreaCm2, dx, body);
+    return (Math.log(f1) - g0) ** 2 + (Math.log(f2) - g1) ** 2 + COST * q.reduce((s, x, i) => s + (x - pose[i]) ** 2, 0);
+  };
+  let q = pose, now = miss(q);
+  let step = 0.12;
+  // coordinate search with a shrinking step: robust where a resonance jumps, and always ends at least as good as it began
+  while (step > 0.004) {
+    let better = false;
+    for (let i = 0; i < 4; i++)
+      for (const s of [step, -step]) {
+        const t = [...q] as Pose;
+        t[i] = Math.min(1, Math.max(0, t[i] + s));
+        const m = miss(t);
+        if (m < now - 1e-9) {
+          q = t;
+          now = m;
+          better = true;
+        }
+      }
+    if (!better) step /= 2;
+  }
+  return q;
 }
 
 /** yielding walls: mass, stiffness, resistance per m² */

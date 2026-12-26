@@ -21,6 +21,8 @@ Tension and release on a steady pulse: a filtered, drumless breakdown, a build t
 | Clap & hats | `drum_kit` | clap `D#2` on 2 and 4, open hat `A#2` on every off-beat, closed `F#2` 16ths at 0.35 |
 | Build | `drum_kit` snare | quarters → eighths → sixteenths, `dynamics` p → ff, stop a beat before the drop |
 
+**Modern club and K-pop sound**: `supersaw` for the chords and lead of the drop, `synth_pluck` for verse arpeggios, `drum_machine` for the drums, `transition_fx` for risers and impacts, `wobble_bass` or `bass_808` when the bass is the star. The table above is the lighter, game-like palette. Read the guide of each one you pick.
+
 Put the kick on its own track so `duck` can name it (`"source": "kick"`), or use `"pitch": "C2"` on a shared drum track.
 
 ## Density targets
@@ -60,7 +62,7 @@ Write sharps as `#` and flats as `b`. A natural minor `A B C D E F G`; the progr
 ## When the rules change
 - **Measured filter behaviour** (`retro`, energy above ~2 kHz vs unfiltered): `lead_8bit` 0.5 −20 dB, 0.6 −12, 0.72 −4, 0.85 −0.6; `pad_strings` 0.5 −14, 0.6 −6.6, 0.72 −1.4. The `retro` FM EP is already dark (0.5 −1.8 dB): close it to 0.35 for an audible muffle.
 - **Measured duck**: `amount_db` 6 / release 200 ms → −5.5 dB at 10–30 ms after the kick, −2.8 dB at 100–120 ms, 0 by 400 ms; 8 / 220 → −7.5 / −4.1; 12 / 200 → −11.1 / −5.6.
-- **Dubstep / trap drops**: 140 bpm half-time (snare on 3), long `bass_synth` notes with `glide_beats` and `filter` wobbles written as filter points every quarter or eighth. There is no supersaw, wavetable or distortion: `synth_brass` with `"synth.unison": 1` (`model`) is the closest to a wide lead; Oscilla has no filter LFO, so wobbles are written out.
+- **Dubstep / trap drops**: 140 bpm half-time (snare on 3), long `bass_synth` notes with `glide_beats` and `filter` wobbles written as filter points every quarter or eighth. Better: `wobble_bass` with a different `wobble.beats` on each note, or `bass_808` with slides, over `drum_machine` (`kit.deep` 1 for trap).
 - **Chiptune dance** (`chip`): same form, `lead_8bit` arpeggios replace the pad, noise drums; `duck` and `filter` work in every style.
 - **Game loop**: drop + breakdown, no build, `loop: true`; keep the build for one-shot cues.
 - **Departs from basics.md**: four busy layers in the drop and a flat-velocity kick are correct here; breathe with the breakdown, not with rests.

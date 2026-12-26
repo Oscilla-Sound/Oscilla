@@ -13,9 +13,24 @@ export interface SungNote {
   vel?: number;
   /** the note's own `voice.glide` */
   slide?: number;
+  /** settings of this note (track + note merged), and those of them the track chose; absent = as the first note */
+  addons?: Record<string, number>;
+  addonsFromTrack?: string[];
+  vibrato?: Vibrato;
   /** the score's pitch bend or glide on this note: frequency multiplier at t s into it; held = it starts from the note before */
   bend?: (t: number) => number;
   held?: boolean;
+  /** first note of a breath: what happens before it (InstrumentDef.breathIn) */
+  breath?: BreathIn;
+}
+
+/** The time before a sung phrase, all in seconds: `lead` is what the phrase needs before its first syllable; inside it the singer
+ * breathes in for `inhale`, with `flow` (1 = a normal breath); `room` is left after the phrase before the next one. */
+export interface BreathIn {
+  lead: number;
+  inhale: number;
+  flow: number;
+  room: number;
 }
 
 export interface NoteContext {
@@ -67,6 +82,8 @@ export interface NoteContext {
   /** winds and brass ("model"): the next note is tongued, so the tongue stops this one at the end of `dur` (a fast
    * stop of the breath instead of the breath release) */
   tongueStop?: boolean;
+  /** seconds per beat where the note starts (instruments with `machine`): for movement in time with the music */
+  beat?: number;
 }
 
 /** Score-level vibrato, resolved from a preset or an object. */
@@ -163,14 +180,21 @@ export interface InstrumentDef {
   phrase?: boolean;
   /** seconds the note's syllable needs before its beat (consonants are sung ahead, the vowel lands on the beat) */
   leadIn?: (syllable: string | undefined, articulation?: string) => number;
+  /** what a singer does before a phrase: from the silence before it (`first` = nothing was sung before) and what is to be sung */
+  breathIn?: (q: { voice?: string; addons?: Record<string, number>; gapSec: number; first: boolean; phraseSec: number; vel: number; bare: boolean }) => Omit<BreathIn, "room">;
   /**
    * A chord is one stroke of the stick / hand across the strings (geomungo suldae, 술대): its pitches share one humanize
    * timing, and the voice staggers them itself in string order (NoteContext.chord). Absent = chord pitches are
    * independent voices.
    */
   chordStroke?: boolean;
+  /**
+   * An electronic instrument: "retro" and "model" are the same voice, so its add-ons work in both; notes are not humanized
+   * unless the score asks for it (a sequencer plays them); and the voice is told the length of a beat (NoteContext.beat).
+   */
+  machine?: boolean;
   /** family, for documentation */
-  family?: "orchestral" | "retro" | "keys" | "percussion" | "guitar" | "korean" | "japanese" | "vocal";
+  family?: "orchestral" | "retro" | "keys" | "percussion" | "guitar" | "korean" | "japanese" | "vocal" | "electronic";
   /** one renderer per style; "retro" is required */
   styles: { retro: StyleFn } & Partial<Record<Exclude<Style, "retro">, StyleFn>>;
 }

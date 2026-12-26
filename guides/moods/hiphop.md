@@ -55,7 +55,7 @@ Write sharps as `#` and flats as `b`. In C minor think `C D Eb F G Ab Bb`; G7♭
 
 ## When the rules change
 - **Lo-fi / chill**: 70–85 bpm, `swing` 0.6–0.62, the whole loop filtered at 0.55–0.65 throughout, softer kick (`"kick.mute": 0.5`) and side stick `C#2` instead of the snare, reverb 0.3.
-- **Trap**: 130–150 bpm written as half-time (snare on beat 3 only), straight 16th or 32nd hats with rolls, long sub notes with `glide_beats` slides; `swing` 0.5. Oscilla has no 808 sample: `bass_synth` is the sub, and it has no distortion.
+- **Trap**: 130–150 bpm written as half-time (snare on beat 3 only), straight 16th or 32nd hats with rolls, long sub notes with `glide_beats` slides; `swing` 0.5. Use `bass_808` for the bass (`synth.drive` sets the distortion) and `drum_machine` with `kit.deep` 1 for the drums.
 - **Jazz-rap**: walking or upright `contrabass` pizzicato instead of the sub, muted trumpet hook, ride `D#3` instead of hats.
 - **No vocals**: Oscilla sings vowels and syllables, not words; there is no rapper. The hook instrument fills that space; keep it sparse so it doesn't tire.
 - **Departs from basics.md**: no breath in the groove; the hat is a permanent busy layer.

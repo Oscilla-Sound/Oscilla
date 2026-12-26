@@ -15,6 +15,8 @@ export interface VowelTarget {
   tongueHigh: number;
   lipRound: number;
   velum: number;
+  /** × lung pressure: a narrow mouth lets less sound out, and a singer gives it more breath */
+  effort: number;
 }
 export interface Consonant {
   /** what closes the mouth; absent = no closure (h, w, y) */
@@ -39,6 +41,13 @@ export interface Consonant {
   glide?: string;
   isStop?: boolean;
   isTense?: boolean;
+  /** × the time the organ needs to come and go (a tap is thrown, not placed), and × how far it pulls the tongue body along */
+  swing?: number;
+  pull?: number;
+  /** where the tongue body goes meanwhile: front, high, how strongly (default by place) */
+  body?: [number, number, number];
+  /** between two voiced sounds this one is sung instead (plain stops, h) */
+  between?: Consonant;
   isAffricate?: boolean;
   isNasal?: boolean;
   isLateral?: boolean;
@@ -49,6 +58,7 @@ export interface Coda {
   place: number;
   width: number;
   durMs: number;
+  body?: [number, number, number];
   nasal: number;
   isNasal?: boolean;
   isLateral?: boolean;
@@ -57,15 +67,17 @@ export interface Coda {
 }
 
 export const VOWEL_TARGETS: Record<string, VowelTarget> = {
-  a: { jaw: 0.92, tongueFront: 0.14, tongueHigh: 0.78, lipRound: 0.02, velum: 0.0 },
-  eo: { jaw: 0.32, tongueFront: 0.15, tongueHigh: 0.74, lipRound: 0.5, velum: 0.0 },
-  ae: { jaw: 0.72, tongueFront: 0.85, tongueHigh: 0.68, lipRound: 0, velum: 0.0 },
-  e: { jaw: 0.46, tongueFront: 0.89, tongueHigh: 0.83, lipRound: 0.02, velum: 0.0 },
-  i: { jaw: 0.02, tongueFront: 0.94, tongueHigh: 1, lipRound: 0, velum: 0.0 },
-  o: { jaw: 0.6, tongueFront: 0.02, tongueHigh: 0.96, lipRound: 0.86, velum: 0.0 },
-  u: { jaw: 0.02, tongueFront: 0.41, tongueHigh: 1, lipRound: 0.93, velum: 0.0 },
-  eu: { jaw: 0.06, tongueFront: 0.27, tongueHigh: 1, lipRound: 0.35, velum: 0.0 },
-  m: { jaw: 0.02, tongueFront: 0.50, tongueHigh: 0.35, lipRound: 0.35, velum: 1.0 },
+  a: { jaw: 0.92, tongueFront: 0.14, tongueHigh: 0.78, lipRound: 0.02, velum: 0.0, effort: 1 },
+  eo: { jaw: 0.42, tongueFront: 0.15, tongueHigh: 0.86, lipRound: 0.5, velum: 0.0, effort: 1.12 },
+  ae: { jaw: 0.72, tongueFront: 0.85, tongueHigh: 0.68, lipRound: 0, velum: 0.0, effort: 1.08 },
+  e: { jaw: 0.46, tongueFront: 0.89, tongueHigh: 0.83, lipRound: 0.02, velum: 0.0, effort: 1.2 },
+  i: { jaw: 0.02, tongueFront: 0.94, tongueHigh: 1, lipRound: 0, velum: 0.0, effort: 1.4 },
+  o: { jaw: 0.5, tongueFront: 0.02, tongueHigh: 0.96, lipRound: 0.86, velum: 0.0, effort: 1.25 },
+  // the open o of English (on, all, long)
+  aw: { jaw: 0.75, tongueFront: 0.02, tongueHigh: 0.96, lipRound: 0.8, velum: 0.0, effort: 1.25 },
+  u: { jaw: 0.02, tongueFront: 0.3, tongueHigh: 1, lipRound: 0.95, velum: 0.0, effort: 1.4 },
+  eu: { jaw: 0.1, tongueFront: 0.25, tongueHigh: 1, lipRound: 0.2, velum: 0.0, effort: 1.4 },
+  m: { jaw: 0.02, tongueFront: 0.50, tongueHigh: 0.35, lipRound: 0.35, velum: 1.0, effort: 1 },
 };
 
 /** Times are ms from the start of the vowel (negative = before it). */
@@ -77,32 +89,45 @@ export const CONSONANTS: Record<string, Consonant> = {
   t:  { organ: "tip",  place: 0.88, width: 0.070, closeMs: [-110, -72, -14, 10], votMs: 74, slitCm2: 0.008, voicing: 0.0, spread: 0.95, nasal: 0.0, noise: 0.95, noiseHz: 4200, isStop: true },
   k:  { organ: "dors", place: 0.58, width: 0.080, closeMs: [-110, -72, -14, 10], votMs: 74, slitCm2: 0.008, voicing: 0.0, spread: 0.95, nasal: 0.0, noise: 1.0, noiseHz: 2400, isStop: true },
   pp: { organ: "lip",  place: 0.98, width: 0.055, closeMs: [-150, -112, -10, 12], votMs: 12, slitCm2: 0.008, voicing: 0.0, spread: 0.3, nasal: 0.0, noise: 1.8, noiseHz: 1700, isStop: true, isTense: true },
-  tt: { organ: "tip",  place: 0.88, width: 0.070, closeMs: [-150, -112, -10, 12], votMs: 12, slitCm2: 0.008, voicing: 0.0, spread: 0.3, nasal: 0.0, noise: 2.2, noiseHz: 4000, isStop: true, isTense: true },
+  tt: { organ: "tip",  place: 0.88, width: 0.070, closeMs: [-150, -112, -10, 12], votMs: 12, slitCm2: 0.008, voicing: 0.0, spread: 0.4, nasal: 0.0, noise: 2.2, noiseHz: 4000, isStop: true, isTense: true },
   kk: { organ: "dors", place: 0.58, width: 0.080, closeMs: [-150, -112, -10, 12], votMs: 16, slitCm2: 0.008, voicing: 0.0, spread: 0.3, nasal: 0.0, noise: 2.2, noiseHz: 2300, isStop: true, isTense: true },
   j:  { organ: "tip",  place: 0.83, width: 0.080, closeMs: [-72, -46, -22, 18], slitCm2: 0.016, voicing: 0.35, spread: 0.32, nasal: 0.0, noise: 1.5, noiseHz: 3700, isStop: true, isAffricate: true },
   ch: { organ: "tip",  place: 0.83, width: 0.080, closeMs: [-112, -76, -30, 12], votMs: 70, slitCm2: 0.014, voicing: 0.0, spread: 0.95, nasal: 0.0, noise: 0.7, noiseHz: 3800, isStop: true, isAffricate: true },
   jj: { organ: "tip",  place: 0.83, width: 0.080, closeMs: [-150, -112, -20, 14], votMs: 24, slitCm2: 0.012, voicing: 0.0, spread: 0.3, nasal: 0.0, noise: 1.2, noiseHz: 3900, isStop: true, isAffricate: true, isTense: true },
-  s:  { votMs: 26, floorCm2: 0.075, organ: "tip",  place: 0.94, width: 0.045, closeMs: [-100, -66, -16, 12], slitCm2: 0.075, voicing: 0.0, spread: 0.85, nasal: 0.0, noise: 0.72, noiseHz: 8500, isStop: false },
+  s:  { votMs: 40, floorCm2: 0.075, organ: "tip",  place: 0.94, width: 0.045, closeMs: [-100, -66, -16, 12], slitCm2: 0.075, voicing: 0.0, spread: 0.85, nasal: 0.0, noise: 0.72, noiseHz: 8500, isStop: false },
   ss: { floorCm2: 0.062, organ: "tip",  place: 0.94, width: 0.045, closeMs: [-150, -110, -8, 12], slitCm2: 0.062, voicing: 0.0, spread: 0.85, nasal: 0.0, noise: 0.84, noiseHz: 9000, isStop: false, isTense: true },
   z:  { floorCm2: 0.07, organ: "tip",  place: 0.94, width: 0.045, closeMs: [-110, -75, -20, 15], slitCm2: 0.070, voicing: 0.70, spread: 0.28, nasal: 0.0, noise: 1.05, noiseHz: 4800, isStop: false },
-  sh: { floorCm2: 0.11, organ: "tip",  place: 0.82, width: 0.090, closeMs: [-95, -62, -16, 14], slitCm2: 0.11, voicing: 0.0, spread: 0.85, nasal: 0.0, noise: 0.68, noiseHz: 3600, isStop: false },
+  sh: { floorCm2: 0.11, organ: "tip",  place: 0.82, width: 0.090, closeMs: [-95, -62, -16, 14], slitCm2: 0.11, voicing: 0.0, spread: 0.85, nasal: 0.0, noise: 0.85, noiseHz: 3600, isStop: false },
   f:  { floorCm2: 0.09, organ: "lip",  place: 0.97, width: 0.055, closeMs: [-120, -85, -22, 14], slitCm2: 0.09, voicing: 0.0, spread: 0.80, nasal: 0.0, noise: 0.60, noiseHz: 4600, isStop: false },
   v:  { floorCm2: 0.08, organ: "lip",  place: 0.97, width: 0.055, closeMs: [-100, -68, -18, 16], slitCm2: 0.08, voicing: 0.72, spread: 0.22, nasal: 0.0, noise: 0.78, noiseHz: 4200, isStop: false },
   h:  { place: 0.0, width: 0.0, closeMs: [-105, -70, -24, 10], voicing: 0.12, spread: 0.5, nasal: 0.0, noise: 0.0, noiseHz: 3000, isStop: false },
   l:  { organ: "tip",  place: 0.87, width: 0.070, closeMs: [-115, -75, -18, 28], voicing: 1.0, spread: 0.0, nasal: 0.0, noise: 0.0, noiseHz: 2500, isLateral: true, lateralAreaCm2: 0.22 },
-  r:  { floorCm2: 0.1, organ: "tip",  place: 0.86, width: 0.070, closeMs: [-46, -24, -14, 10], slitCm2: 0.012, voicing: 0.75, spread: 0.0, nasal: 0.0, noise: 0.0, noiseHz: 2500, isStop: false },
+  r:  { swing: 0.55, pull: 0.5, floorCm2: 0.05, organ: "tip",  place: 0.78, width: 0.050, body: [0.66, 0.74, 0.75], closeMs: [-46, -24, -14, 10], slitCm2: 0.012, voicing: 1.0, spread: 0.0, nasal: 0.0, noise: 0.0, noiseHz: 2500, isStop: false },
   m:  { organ: "lip",  place: 0.98, width: 0.055, closeMs: [-115, -80, -14, 24], slitCm2: 0.010, voicing: 1.0, spread: 0.0, nasal: 1.0, noise: 0.0, noiseHz: 2000, isNasal: true },
   n:  { organ: "tip",  place: 0.87, width: 0.070, closeMs: [-110, -75, -14, 24], slitCm2: 0.010, voicing: 1.0, spread: 0.0, nasal: 1.0, noise: 0.0, noiseHz: 2000, isNasal: true },
   w:  { glide: "u", closeMs: [-110, -70, -25, 38], voicing: 1.0, spread: 0.0, nasal: 0.0, noise: 0.0, noiseHz: 2000 },
   y:  { glide: "i", closeMs: [-110, -70, -25, 38], voicing: 1.0, spread: 0.0, nasal: 0.0, noise: 0.0, noiseHz: 2000 },
 };
 
+/**
+ * Korean plain stops between voiced sounds: the folds go on, the closure is short and not quite tight, and there is hardly a
+ * burst (Cho, Jun & Ladefoged 2002; Silva 2006 on lenis voicing). h loses most of its breath there.
+ */
+const WEAK = { closeMs: [-46, -26, -8, 16] as [number, number, number, number], voicing: 0.92, spread: 0.06 };
+Object.assign(CONSONANTS.b, { between: { ...CONSONANTS.b, ...WEAK, floorCm2: 0.01, slitCm2: 0.01, noise: 0.8 } });
+Object.assign(CONSONANTS.d, { between: { ...CONSONANTS.d, closeMs: [-54, -32, -8, 16], voicing: 0.6, spread: 0.2, noise: 0.8, swing: 0.8 } });
+Object.assign(CONSONANTS.g, { between: { ...CONSONANTS.g, ...WEAK, closeMs: [-50, -28, -8, 18], floorCm2: 0.01, slitCm2: 0.01, noise: 1.4 } });
+Object.assign(CONSONANTS.j, { between: { ...CONSONANTS.j, closeMs: [-64, -42, -24, 22], voicing: 0.4, spread: 0.28, noise: 2.2 } });
+Object.assign(CONSONANTS.h, { between: { ...CONSONANTS.h, closeMs: [-70, -42, -20, 14], voicing: 0.55, spread: 0.45 } });
+/** s before i and y is made further back, with the tongue against the palate */
+const PALATAL_SS: Consonant = { ...CONSONANTS.ss, place: 0.82, width: 0.09, floorCm2: 0.09, slitCm2: 0.09, noise: 0.8, noiseHz: 3900 };
+
 /** The 7 final sounds of Korean (받침). */
 export const CODAS: Record<string, Coda> = {
   n:  { organ: "tip",  place: 0.87, width: 0.070, durMs: 130, nasal: 1.0, isNasal: true },
   m:  { organ: "lip",  place: 0.98, width: 0.055, durMs: 130, nasal: 1.0, isNasal: true },
   ng: { organ: "dors", place: 0.58, width: 0.080, durMs: 130, nasal: 1.0, isNasal: true },
-  l:  { organ: "tip",  place: 0.87, width: 0.070, durMs: 110, nasal: 0.0, isLateral: true, lateralAreaCm2: 0.22 },
+  l:  { organ: "tip",  place: 0.8, width: 0.050, body: [0.6, 0.65, 0.9], durMs: 140, nasal: 0.0, isLateral: true, lateralAreaCm2: 0.22 },
   k:  { organ: "dors", place: 0.58, width: 0.080, durMs: 95, nasal: 0.0, isUnreleasedStop: true },
   t:  { organ: "tip",  place: 0.88, width: 0.070, durMs: 95, nasal: 0.0, isUnreleasedStop: true },
   p:  { organ: "lip",  place: 0.98, width: 0.055, durMs: 95, nasal: 0.0, isUnreleasedStop: true },
@@ -138,7 +163,7 @@ const HG_JONG = [
   "p", "l", "m", "p", "p", "t", "t", "ng","t", "t", "k", "t", "p", "t",
 ];
 
-const ROM_VOWELS = ["eo", "eu", "ae", "a", "e", "i", "o", "u"];
+const ROM_VOWELS = ["eo", "eu", "ae", "aw", "a", "e", "i", "o", "u"];
 const ROM_CODAS = ["ng", "n", "m", "l", "k", "t", "p"];
 
 export interface Syllable {
@@ -147,6 +172,8 @@ export interface Syllable {
   /** the vowel starts from this one (ya, wa, 여, 와 …) */
   glide: string | null;
   coda: Coda | null;
+  /** written in Hangul: sung with Korean habits */
+  korean?: boolean;
 }
 
 const read = (syl: string): Syllable | null => {
@@ -157,7 +184,9 @@ const read = (syl: string): Syllable | null => {
     const c = HG_CHO[Math.floor(code / 588)];
     const j = HG_JUNG[Math.floor((code % 588) / 28)];
     const f = HG_JONG[code % 28];
-    return { vowel: j.vowel, consonant: c ? CONSONANTS[c] : null, glide: j.glide ?? null, coda: f ? CODAS[f] : null };
+    const palatal = j.glide === "i" || (j.vowel === "i" && j.glide !== "eu");
+    const first = palatal && c === "s" ? CONSONANTS.sh : palatal && c === "ss" ? PALATAL_SS : c ? CONSONANTS[c] : null;
+    return { vowel: j.vowel, consonant: first, glide: j.glide === "i" && /^(j|jj|ch)$/.test(c) ? null : j.glide ?? null, coda: f ? CODAS[f] : null, korean: true };
   }
   // Latin letters: consonant + (y / w) + vowel + final
   let rest = s;

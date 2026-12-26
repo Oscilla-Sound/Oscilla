@@ -1,5 +1,6 @@
 import { adsr, type ADSR, Biquad, Osc, TAU } from "../oscillators.js";
 import { parseSyllable, syllableLead } from "../../model/physical/syllable.js";
+import { voiceBreathIn } from "../../model/instruments/voice_phys.js";
 import type { InstrumentDef, NoteContext, Rendered } from "../types.js";
 import { chip } from "../voices/chip.js";
 import { att, buffer, velAmp, vibRamp } from "../voices/common.js";
@@ -15,6 +16,7 @@ const RETRO_FORMANTS: Record<string, [number, number, number]> = {
   eo: [650, 1050, 2800],
   eu: [400, 1450, 2800],
   ae: [700, 2150, 2950],
+  aw: [600, 900, 2700],
   u: [370, 950, 2670],
   m: [280, 1030, 2490],
 };
@@ -43,11 +45,12 @@ function retroVoice(ctx: NoteContext): Rendered {
 export default {
   name: "voice",
   description:
-    'BETA: DO NOT USE unless the user explicitly asked for singing, vocals or sung lyrics (a request for a "song" is not that): words are unclear and it is not optimized yet. Singer or small choir, one melody line, one syllable per note. model: a physical model of the vocal folds, windpipe, throat, mouth and nose, no recordings. Pick the singer with track "voice": solo women, men and in between ("clear_female" default, "warm_male"…), choirs of four ("choir_soprano", "choir_alto", "choir_tenor", "choir_bass", "choir_kids"), pop, children and old voices; each has its own comfortable range (see the schema of `voice`). Set the syllable per note or track with "syllable": a Hangul syllable ("별"), or Latin letters: consonant + vowel + final ("la", "ha", "byeol"); "m" hums. Consonants are sung just before the beat, the vowel lands on it; notes that touch are sung in one breath. Words are only partly understandable: simple open syllables work best. Fine-tune with addons voice.gender, voice.age, voice.depth, voice.breath, voice.firmness, voice.nasal, voice.vibrato, voice.drift, voice.glide, voice.falsetto, voice.diction, voice.singers (0..1). Slides freely. retro / chip: vowels only, no singers.',
+    'BETA: DO NOT USE unless the user explicitly asked for singing, vocals or sung lyrics (a request for a "song" is not that): words are unclear and it is not optimized yet. Singer or small choir, one melody line, one syllable per note. model: a physical model of the vocal folds, windpipe, throat, mouth and nose, no recordings. Pick the singer with track "voice": solo women, men and in between ("clear_female" default, "warm_male"…), choirs of four ("choir_soprano", "choir_alto", "choir_tenor", "choir_bass", "choir_kids"), pop, children and old voices; each has its own comfortable range (see the schema of `voice`). Set the syllable per note or track with "syllable": a Hangul syllable ("별"), or Latin letters: consonant + vowel + final ("la", "ha", "byeol"); "m" hums. Consonants are sung just before the beat, the vowel lands on it; notes that touch are sung in one breath. Words are only partly understandable: simple open syllables work best. Fine-tune with addons voice.gender, voice.age, voice.depth, voice.throat, voice.larynx, voice.breath, voice.firmness, voice.nasal, voice.vibrato, voice.drift, voice.glide, voice.falsetto, voice.diction, voice.singers (0..1; all but gender, age, depth, throat, larynx and singers can change from note to note); at the edges of a breath voice.onset, voice.scoop, voice.inhale, voice.support (first note) and voice.ending (last note). Slides freely. retro / chip: vowels only, no singers.',
   role: ["melody"],
   range: ["F2", "A5"],
   calNotes: [70],
   leadIn: syllableLead,
+  breathIn: voiceBreathIn,
   phrase: true,
   gain: 0.5,
   family: "vocal",

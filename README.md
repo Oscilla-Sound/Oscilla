@@ -4,7 +4,7 @@
 
 English | [한국어](README.ko.md)
 
-**[▶ Try it in your browser](https://oscilla-sound.github.io/Oscilla/)**: compare the three styles, play all 38 instruments with their add-ons, and listen to full songs with their scores. Everything is synthesized live on the page; there are no audio files.
+**[▶ Try it in your browser](https://oscilla-sound.github.io/Oscilla/)**: compare the three styles, play all 44 instruments with their add-ons, and listen to full songs with their scores. Everything is synthesized live on the page; there are no audio files.
 
 
 https://github.com/user-attachments/assets/5ca77a65-d27a-4c86-84d2-e5d4a642095c
@@ -25,14 +25,15 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
 ```
 
 - **Three sound styles.** One score renders as `chip` (NES 8-bit), `retro` (16-bit synth) or `model` (acoustic instruments as physical models, with playing techniques and add-ons; see below). Each style is calibrated against the others for loudness, so switching style keeps the mix balanced. Set the style per score, per track, or with `--style` when rendering.
-- **38 instruments built from synthesis code** (no samples):
+- **44 instruments built from synthesis code** (no samples):
   - **Retro and keys:** 25% pulse chiptune lead, swept synth brass, retro bass, stereo pad, DX7-style FM electric piano, drawbar organ, FM bell, FM xylophone, and a drum kit mapped to General MIDI pitches.
   - **Orchestra:** violin, cello, contrabass and a string section (bowed waveguide strings), French horn, trumpet and trombone (lips driving a bore), flute (air jet), oboe and clarinet (reeds), concert harp, pizzicato strings, timpani, and a choir pad.
   - **Piano:** an acoustic piano model (inharmonic strings, hammer, damper, soundboard).
   - **Band:** acoustic, electric (pickups, tube amp, speaker) and bass guitar, with palm mute, pick, drive, fret buzz and slap/pop.
   - **Korean:** gayageum (가야금), geomungo (거문고, with 술대 stick strokes), taepyeongso (태평소, a double-reed shawm) and janggu (장구).
   - **Japanese:** koto (箏, 13 strings, hard fingerpicks, with left-hand pitch colours), shamisen (三味線, with the buzzing sawari string and Tsugaru strokes), shakuhachi (尺八, pitch bent with the head), taiko (太鼓, three drums), tsuzumi (鼓, hand drums whose pitch slides) and small percussion (atarigane, hyoshigi, mokugyo, rin).
-  - **Voice (beta):** `voice`, singers and small choirs from a physical model of the vocal folds and vocal tract. 24 presets (women, men, choirs of four, pop voices, children, old voices), adjustable gender, age, depth, breath, firmness, vibrato, pitch drift, diction and number of singers. Sings one syllable per note, in Hangul ("별") or Latin letters ("la"); simple words are only partly understandable so far, so agents use it only when you ask for singing.
+  - **Electronic:** supersaw, synth pluck, 808 bass, wobble bass, a drum machine (club to trap kit) and transition effects (risers, reverse cymbal, impact, sub drop), with filter, drive and wobble settings.
+  - **Voice (beta):** `voice`, singers and small choirs from a physical model of the vocal folds and vocal tract. 24 presets (women, men, choirs of four, pop voices, children, old voices), adjustable gender, age, depth, breath, firmness, vibrato, pitch drift, diction and number of singers, also note by note. It breathes in before a phrase, and starts and endings can be shaped. Sings one syllable per note, in Hangul ("별") or Latin letters ("la"); simple words are only partly understandable so far, so agents use it only when you ask for singing.
 - **Expressive orchestral scoring:** per-track dynamics (`pp`→`ff` crescendos), articulations (`staccato`, `legato`, `accent`, `marcato`, `tremolo`/rolls), and tempo maps with ritardando and accelerando.
 - **8 procedural SFX presets:** coin, jump, laser, explosion, hit, powerup, select, heal. A seed produces repeatable variations.
 - **Seating:** `model` tracks without a `pan` sit where the instrument usually sits on stage, left to right and front to back. Players further back are a little quieter, later, duller and wetter. Set `pan`/`row` per track, or `"seating": "none"` to turn it off.

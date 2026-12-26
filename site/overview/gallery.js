@@ -1,7 +1,7 @@
 (() => {
 const root=document.querySelector('#gallery')
 const grid=root.querySelector('.g-grid')
-const tones={Strings:'#c5ff43',Plucked:'#ffd474',Keys:'#80bfff',Winds:'#74ffd3',Brass:'#ff996c',Percussion:'#ff729f',Synths:'#bb99ff',Voices:'#83e8ff'}
+const tones={Strings:'#c5ff43',Plucked:'#ffd474',Keys:'#80bfff',Winds:'#74ffd3',Brass:'#ff996c',Percussion:'#ff729f',Synths:'#bb99ff',Electronic:'#ff8af0',Voices:'#83e8ff'}
 const instruments=[
   {id:'violin', name:'Violin', family:'Strings', range:'G3 – A6'},
   {id:'harp', name:'Harp', family:'Plucked', range:'C2 – C7'},
@@ -40,6 +40,12 @@ const instruments=[
   {id:'bass_synth', name:'Bass Synth', family:'Synths', range:'E1 – G3'},
   {id:'pad_strings', name:'String Pad', family:'Synths', range:'C3 – C6'},
   {id:'choir', name:'Choir Pad', family:'Synths', range:'C3 – C6'},
+  {id:'supersaw', name:'Supersaw', family:'Electronic', range:'C3 – C6'},
+  {id:'synth_pluck', name:'Synth Pluck', family:'Electronic', range:'C3 – C7'},
+  {id:'bass_808', name:'808 Bass', family:'Electronic', range:'C1 – C3'},
+  {id:'wobble_bass', name:'Wobble Bass', family:'Electronic', range:'C1 – C3'},
+  {id:'drum_machine', name:'Drum Machine', family:'Electronic', range:'B1 – G#3'},
+  {id:'transition_fx', name:'Risers & Impacts', family:'Electronic', range:'C2 – A2'},
   {id:'voice', name:'Voice (beta)', family:'Voices', range:'F2 – A5'},
 ].map(item=>({...item,tone:tones[item.family]}))
 // Rasterize instrument silhouettes onto a fixed-size character grid.
@@ -248,6 +254,23 @@ function drawFamily(id,g,path,L,M,D){
    path('M'+(x-92)+' '+(y+183)+' q10 -135 92 -77 q86 -58 92 77Z',M)
    if(id==='choir')path('M'+(x-68)+' '+(y+111)+' l68 21 l68 -21 v66 l-68 16 l-68 -16Z',L)
   }
+ }else if(id==='bass_808'){
+  rect(112,24,272,352,M);rect(124,36,248,328,D)
+  oval(248,232,112,112,L);oval(248,232,97,97,D);oval(248,232,86,86,M,9);oval(248,232,62,62,M);oval(248,232,30,30,L)
+  oval(248,78,30,30,L);oval(248,78,21,21,D);oval(248,78,9,9,L)
+  for(const [x,y] of [[137,49],[359,49],[137,351],[359,351]])oval(x,y,7,7,L)
+ }else if(id==='drum_machine'){
+  rect(44,64,408,272,M);rect(56,76,384,248,D)
+  for(let j=0;j<6;j++){oval(88+j*44,112,16,16,L);path('M'+(88+j*44)+' 112 l'+(j%2?9:-9)+' -13',D,5)}
+  rect(356,94,68,36,L)
+  for(let r=0;r<3;r++)for(let c=0;c<8;c++)rect(74+c*45,152+r*54,36,42,[0x91,0x24,0x55][r]>>c&1?L:M)
+ }else if(id==='transition_fx'){
+  for(let j=0;j<17;j++){const h=8+j*j*.62;rect(22+j*14,200-h,8,2*h,j%2?M:L)}
+  for(let j=0;j<14;j++){
+   const a=j*Math.PI/7,r=j%2?76:112
+   path('M'+(364+38*Math.cos(a))+' '+(200+38*Math.sin(a))+' L'+(364+r*Math.cos(a))+' '+(200+r*Math.sin(a)),j%2?M:L,j%2?7:11)
+  }
+  oval(364,200,30,30,L)
  }else{
   if(id==='organ'){
    for(let i=-6;i<=6;i++){const y=28+Math.abs(i)*23;rect(235+i*28,y,21,230-y,M);rect(235+i*28,y,21,10,L)}
@@ -255,6 +278,20 @@ function drawFamily(id,g,path,L,M,D){
    rect(80,149,336,88,M);rect(103,170,125,38,D)
    for(let j=0;j<5;j++)oval(275+26*j,192,8,11,L)
    path('M99 299 L77 367 M390 299 L412 367',L,9)
+  }else if(id==='supersaw'){
+   for(const [y,c] of [[34,M],[92,M],[150,L]])for(let x=0;x<4;x++){
+    const a=65+x*92+(150-y)*.16
+    path('M'+a+' '+(y+54)+' L'+(a+78)+' '+y+' V'+(y+54),c,c===L?10:6)
+   }
+  }else if(id==='synth_pluck'){
+   for(let k=0;k<3;k++)for(let j=0;j<9;j++){const h=88*Math.exp(-j*.42);rect(70+k*124+j*13,136-h,8,2*h,j%2?M:L)}
+  }else if(id==='wobble_bass'){
+   for(const [w,c] of [[1,L],[-1,L]]){
+    g.beginPath()
+    for(let x=0;x<366;x++)g.lineTo(65+x,132+w*(12+76*Math.abs(Math.sin(x*Math.PI/122))))
+    g.strokeStyle=c;g.lineWidth=7;g.stroke()
+   }
+   for(let x=6;x<366;x+=12){const h=76*Math.abs(Math.sin(x*Math.PI/122));rect(65+x,132-h,5,2*h,M)}
   }else{
    const type=['lead_8bit','synth_brass','bass_synth','pad_strings'].indexOf(id)
    for(let j=0;j<(type===3?4:1);j++){
@@ -274,7 +311,7 @@ function drawFamily(id,g,path,L,M,D){
  }
 }
 
-// Voice: singers and words of the popup. Low voices sing an octave down (their range).
+// Voice: singers and vowels of the popup. Low voices sing an octave down (their range).
 const SINGERS=[
  {id:'clear_female',label:'Woman, clear'},{id:'warm_female',label:'Woman, warm'},
  {id:'clear_male',label:'Man, clear',low:true},{id:'warm_male',label:'Man, deep',low:true},
@@ -282,17 +319,58 @@ const SINGERS=[
  {id:'choir_soprano',label:'Choir, high'},{id:'choir_bass',label:'Choir, low',low:true},
  {id:'choir_kids',label:"Children's choir"},{id:'elder_male',label:'Old man',low:true},
 ]
-const WORDS=[
- {label:'반짝반짝 작은 별',syllables:[...'반짝반짝작은별'],key:'별'},
- {label:'La la la',syllables:Array(7).fill('la'),key:'la'},
- {label:'Ah',syllables:Array(7).fill('a'),key:'a'},
+// No lyrics here: the singers show vowels only. Two joined lines with time to breathe in between.
+const tune=text=>[
+ [60,63,65,68,65].map((p,j)=>[text[j],p,[0,1,2,3,5][j],[1,1,1,2,2][j]]),
+ [65,68,65,63,60].map((p,j)=>[text[j],p,[0,1,2,3,4][j],[1,1,1,1,3][j]]),
 ]
-function voicePhrase(singer=SINGERS[0],words=WORDS[0]){
- return {style:'model',bpm:104,seed:7,humanize:0,reverb:.12,tracks:[{instrument:'voice',voice:singer.id,
-  notes:[60,60,67,67,69,69,67].map((n,j)=>({pitch:n-(singer.low?12:0),start_beat:j,duration_beats:j===6?1.8:.95,velocity:.75,syllable:words.syllables[j]}))}]}
+const WORDS=[
+ {label:'A E I O U',key:'아',lines:tune('아에이오우')},
+ ...[['Ah','아'],['Eh','에'],['Ee','이'],['Oh','오'],['Oo','우']].map(([label,v])=>({label,key:v,lines:tune(v.repeat(5))})),
+]
+const BPM=96,GAP=1.4
+// Ways of singing: settings that replace the singer's own
+const WAYS=[
+ {label:"Singer's own"},
+ {label:'Airy',addons:{'voice.breath':.5,'voice.firmness':.25,'voice.onset':.08,'voice.inhale':.7,'voice.ending':.9}},
+ {label:'Powerful',addons:{'voice.breath':.02,'voice.firmness':.9,'voice.onset':.9,'voice.falsetto':.1,'voice.inhale':.6,'voice.ending':.2}},
+ {label:'Falsetto',addons:{'voice.falsetto':1,'voice.firmness':.25,'voice.breath':.25,'voice.onset':.2,'voice.ending':.6}},
+ {label:'Opera',addons:{'voice.larynx':0,'voice.throat':.85,'voice.firmness':.75,'voice.vibrato':.65,'voice.support':1}},
+ {label:'Nasal',addons:{'voice.nasal':.8}},
+ {label:'Slide in',addons:{'voice.scoop':.8,'voice.glide':.6}},
+]
+// starts after a short silence: the singer breathes in
+function voicePhrase(singer=SINGERS[0],words=WORDS[0],way=WAYS[0]){
+ const notes=[];let from=.45*BPM/60
+ for(const l of words.lines){
+  const top=Math.max(...l.map(n=>n[1])),low=Math.min(...l.map(n=>n[1])),end=l.at(-1)[2]+l.at(-1)[3]
+  l.forEach(([s,p,at,d],j)=>notes.push({pitch:p-(singer.low?12:0),start_beat:from+at,duration_beats:d,
+   // louder toward the top of the line, softer at its end
+   velocity:+(.58+.2*(p-low)/Math.max(1,top-low)-(j===l.length-1?.06:0)).toFixed(2),
+   syllable:s,...(j&&{articulation:'legato'}),
+   ...(!way.addons&&j===l.length-1&&{addons:{'voice.ending':.6}})}))
+  from+=end+GAP
+ }
+ return {style:'model',bpm:BPM,seed:7,humanize:.1,reverb:.16,tracks:[{instrument:'voice',voice:singer.id,...(way.addons&&{addons:way.addons}),notes}]}
+}
+// Electronic instruments: what each one is for, not a scale. [pitch or chord, beat, length, velocity, add-ons]
+const ELECTRONIC={
+ supersaw:{bpm:126,notes:[['A3','C4','E4','A4'],['F3','A3','C4','F4'],['G3','C4','E4','G4'],['G3','B3','D4','G4']].flatMap((c,i)=>
+  [[0,.6],[.75,.6],[1.5,.45]].map(([s,d])=>[c,i*2+s,d,.85]))},
+ synth_pluck:{bpm:112,notes:[['A4','C5','E5','A5'],['F4','A4','C5','F5']].flatMap((c,i)=>[0,2,1,3,2,1,3,2].map((k,j)=>[c[k],i*4+j*.5,.5,j%4?.64:.82]))},
+ bass_808:{bpm:140,notes:[['F1',0,1.5,.95],['F1',1.5,.5,.8],['F1',2.5,1,.85],['F2',3.5,.5,.8,,.2],['C#2',4,1.75,.95],['D#1',6,1.5,.9],['F1',7.5,2.5,.95]]},
+ wobble_bass:{bpm:140,notes:[['F1',0,2,.9],['F1',2,1,.9,{'wobble.beats':.333}],['G#1',3,1,.9,{'wobble.beats':.25}],['C#2',4,2,.9,{'wobble.beats':1}],['C2',6,2,.9,{'wobble.beats':.25}]]},
+ drum_machine:{bpm:124,notes:[0,1,2,3,4,5,6,7].flatMap(b=>[['C2',b,.5,.9],['F#2',b+.25,.2,.4],['A#2',b+.5,.4,.6],['F#2',b+.75,.2,.4],...(b%2?[['D#2',b,.5,.85]]:[])]).concat([['G#3',6.5,.5,.6],['G#3',7.25,.5,.6]])},
+ transition_fx:{bpm:124,notes:[['C2',0,6,.85],['D2',2,4,.7],['G2',6,1,1],['F2',6,4,.7]]},
+}
+function electronicPhrase(id){
+ const {bpm,notes}=ELECTRONIC[id]
+ return {style:'model',bpm,seed:7,reverb:.12,tracks:[{instrument:id,notes:notes.map(([pitch,start_beat,duration_beats,velocity,addons,glide_beats])=>
+  ({pitch,start_beat,duration_beats,velocity,...(addons&&{addons}),...(glide_beats&&{glide_beats})}))}]}
 }
 function phrase(id){
  if(id==='voice')return voicePhrase()
+ if(ELECTRONIC[id])return electronicPhrase(id)
  const custom={
   drum_kit:[36,42,38,42,36,36,38,46],
   janggu:[35,38,36,38,35,36,38,35],
@@ -397,6 +475,7 @@ const FAMILY_ARTS = {
  Brass: ['staccato','legato','accent','marcato','trill','flutter'],
  Percussion: ['staccato','accent','marcato','tremolo'],
  Synths: ['staccato','legato','accent','marcato','tremolo'],
+ Electronic: ['staccato','accent','marcato'],
  Voices: ['staccato','legato','accent'],
 }
 const CUSTOM_ARTS = {
@@ -415,6 +494,8 @@ const CUSTOM_ARTS = {
  timpani: ['accent','marcato','tremolo'],
  xylophone: ['staccato','accent','tremolo'],
  bell: ['staccato','accent'],
+ drum_machine: ['accent','choke','tremolo'],
+ transition_fx: ['accent'],
  choir: ['staccato','legato','accent','marcato'],
 }
 // Plain names for the add-ons; the id an agent writes is the button's tooltip. geomungo.sweep needs a chord, so the
@@ -435,6 +516,25 @@ const ADDON_LABELS = {
  'taiko.oroshi': 'Accelerating roll (oroshi)', 'tsuzumi.squeeze': 'Deep pitch fall', 'tsuzumi.rise': 'Playful rise',
  'geomungo.stroke': 'Up-pluck (tteul)', 'geomungo.jachul': 'Left-hand pluck (jachul)',
  'airjet.chiff': 'Pipe chiff',
+}
+// The electronic instruments' settings are knobs (0 is a position too), so their buttons are ready-made positions.
+// Two buttons that turn the same knob switch each other off.
+const KNOB_EFFECTS = {
+ supersaw: [
+  { label: 'Soft pad', set: { 'synth.attack': .5, 'synth.release': .5, 'synth.cutoff': .5 } }, { label: 'Very wide', set: { 'saw.detune': .85 } },
+  { label: 'Dark filter', set: { 'synth.cutoff': .3 } }, { label: 'Long tail', set: { 'synth.release': .6 } },
+ ],
+ synth_pluck: [
+  { label: 'Ringing', set: { 'synth.decay': .85 } }, { label: 'Short tick', set: { 'synth.decay': .1 } }, { label: 'Bright', set: { 'synth.cutoff': .9 } }, { label: 'Dark filter', set: { 'synth.cutoff': .2 } },
+ ],
+ bass_808: [
+  { label: 'Distorted', set: { 'synth.drive': .85 } }, { label: 'Clean sine', set: { 'synth.drive': 0 } }, { label: 'Long boom', set: { 'synth.decay': .9 } }, { label: 'Short thump', set: { 'synth.decay': .15 } },
+ ],
+ wobble_bass: [
+  { label: 'Slow wobble', set: { 'wobble.beats': 1 } }, { label: 'Triplet wobble', set: { 'wobble.beats': .333 } }, { label: 'Fast wobble', set: { 'wobble.beats': .25 } },
+  { label: 'No wobble (reese)', set: { 'wobble.beats': 0 } },
+ ],
+ drum_machine: [{ label: 'Trap kit', set: { 'kit.deep': 1 } }, { label: 'Distorted', set: { 'synth.drive': .9 } }],
 }
 const HIDDEN_ADDONS = ['geomungo.sweep', 'flutter']
 // the engine takes only one of each group
@@ -467,7 +567,17 @@ const STROKE_KEYS = {
   { label: 'Mokugyo L', pitch: 43 }, { label: 'Mokugyo S', pitch: 47 }, { label: 'Rin L', pitch: 48 }, { label: 'Rin S', pitch: 50 },
  ],
 }
+STROKE_KEYS.drum_machine = [
+ { label: 'Kick', pitch: 36 }, { label: 'Hard kick', pitch: 35 }, { label: 'Snare', pitch: 38 }, { label: 'Clap', pitch: 39 }, { label: 'Hat C', pitch: 42 },
+ { label: 'Hat O', pitch: 46 }, { label: 'Tom', pitch: 45 }, { label: 'Crash', pitch: 49 }, { label: 'Cowbell', pitch: 56 },
+]
+STROKE_KEYS.transition_fx = [
+ { label: 'Noise riser', pitch: 36, beats: 4 }, { label: 'Synth riser', pitch: 38, beats: 4 }, { label: 'Reverse cymbal', pitch: 40, beats: 3 },
+ { label: 'Downlifter', pitch: 41, beats: 4 }, { label: 'Impact', pitch: 43, beats: 1 }, { label: 'Sub drop', pitch: 45, beats: 4 },
+]
+const BASS_KEYS = ['F1','G1','A1','B1','C2','D2','E2','F2'].map(n => ({ label: n, pitch: n, beats: 2 }))
 function keysFor(item, lowVoice) {
+ if (item.id === 'bass_808' || item.id === 'wobble_bass') return BASS_KEYS
  if (STROKE_KEYS[item.id]) return STROKE_KEYS[item.id]
  const low = ['contrabass','bass_synth','bass_guitar','geomungo','cello','trombone','french_horn','timpani'].includes(item.id)
  const high = ['bell','xylophone'].includes(item.id)
@@ -492,8 +602,10 @@ function inspect(id) {
  const item = instruments[i], card = grid.children[i]
  const arts = CUSTOM_ARTS[id] || FAMILY_ARTS[item.family] || ['staccato','accent']
  const isVoice = id === 'voice'
- const instAddons = isVoice ? [] : (ALL_ADDONS[id] || []).filter(a => !HIDDEN_ADDONS.includes(a))
- let singer = SINGERS[0], words = WORDS[0]
+ const knobs = KNOB_EFFECTS[id]
+ const instAddons = isVoice || knobs ? [] : (ALL_ADDONS[id] || []).filter(a => !HIDDEN_ADDONS.includes(a))
+ const knobsOn = new Set()
+ let singer = SINGERS[0], words = WORDS[0], way = WAYS[0]
  let art = 'normal'
  const activeAddons = {}
  dialog.style.setProperty('--tone', item.tone)
@@ -506,11 +618,12 @@ function inspect(id) {
  <div class="g-controls"><h2 id="g-title">${item.name}</h2><small class="g-sub">${item.family} · ${item.range}</small>
  <div class="g-panel">
   ${isVoice ? `<span class="g-panel-label">Singer</span><div class="g-row g-singers"></div>
-  <span class="g-panel-label">Words</span><div class="g-row g-words"></div>` : ''}
+  <span class="g-panel-label">Vowels</span><div class="g-row g-words"></div>
+  <span class="g-panel-label">Way of singing</span><div class="g-row g-ways"></div>` : ''}
   <span class="g-panel-label">Techniques</span>
   <div class="g-row g-arts"></div>
-  ${instAddons.length ? '<span class="g-panel-label">Special effects</span><div class="g-row g-addons"></div>' : ''}
-  ${isVoice ? '<p class="g-more"><a href="./instruments.html">All 24 singers and your own words ↗</a></p>' : ''}
+  ${instAddons.length || knobs ? '<span class="g-panel-label">Special effects</span><div class="g-row g-addons"></div>' : ''}
+  ${isVoice ? '<p class="g-more"><a href="./instruments.html">All 24 singers and 19 voice settings ↗</a></p>' : ''}
  </div>
  <div class="g-actions"><button type="button" class="g-play">▶ Play phrase</button><button type="button" class="g-stop">■ Stop</button></div>
  <div role="status">Ready</div></div></div>
@@ -519,16 +632,19 @@ function inspect(id) {
  for (const [j, b] of dialog.querySelectorAll('header button').entries()) {
   b.onclick = () => j === 2 ? dialog.close() : inspect(ids[(i + (j ? 1 : ids.length - 1)) % ids.length])
  }
- function score(note) {
-  const s = isVoice ? voicePhrase(singer, words) : phrase(id), track = s.tracks[0]
-  if (note != null) track.notes = [{ pitch: note, start_beat: 0, duration_beats: isVoice ? 1.6 : .8, velocity: .8, ...(isVoice && { syllable: words.key }) }]
+ function score(note, beats) {
+  const s = isVoice ? voicePhrase(singer, words, way) : phrase(id), track = s.tracks[0]
+  if (note != null) track.notes = [{ pitch: note, start_beat: 0, duration_beats: isVoice ? 1.6 : beats ?? .8, velocity: .8, ...(isVoice && { syllable: words.key }) }]
   if (art !== 'normal') track.notes.forEach(n => n.articulation = art)
   const chosen = {}
   for (const [k, v] of Object.entries(activeAddons)) if (v > 0) chosen[k] = v
-  if (Object.keys(chosen).length) track.addons = chosen
+  for (const effect of knobsOn) Object.assign(chosen, effect.set)
+  // a button wins over what the phrase writes on its notes
+  if (knobsOn.size) for (const n of track.notes) if (n.addons) n.addons = { ...n.addons, ...chosen }
+  if (Object.keys(chosen).length) track.addons = { ...track.addons, ...chosen }
   return s
  }
- const listen = note => preview(card, item, score(note))
+ const listen = (note, beats) => preview(card, item, score(note, beats))
  find('.g-play').onclick = () => listen()
  find('.g-stop').onclick = stop
 
@@ -550,6 +666,7 @@ function inspect(id) {
  if (isVoice) {
   choices(find('.g-singers'), SINGERS, it => { singer = it; drawKeys() })
   choices(find('.g-words'), WORDS, it => { words = it })
+  choices(find('.g-ways'), WAYS, it => { way = it })
  }
 
  const artsBox = find('.g-arts')
@@ -590,6 +707,27 @@ function inspect(id) {
   }
  }
 
+ if (knobs) {
+  const box = find('.g-addons'), buttons = new Map()
+  for (const effect of knobs) {
+   const b = document.createElement('button')
+   b.type = 'button'
+   b.textContent = effect.label
+   b.title = Object.entries(effect.set).map(([k, v]) => `${k} ${v}`).join(', ')
+   b.setAttribute('aria-pressed', 'false')
+   b.onclick = () => {
+    if (!knobsOn.delete(effect)) {
+     for (const other of knobsOn) if (Object.keys(other.set).some(k => k in effect.set)) knobsOn.delete(other)
+     knobsOn.add(effect)
+    }
+    for (const [e, btn] of buttons) btn.setAttribute('aria-pressed', String(knobsOn.has(e)))
+    listen()
+   }
+   buttons.set(effect, b)
+   box.append(b)
+  }
+ }
+
  const keysBox = find('.g-keys')
  function drawKeys() {
   keysBox.replaceChildren()
@@ -597,7 +735,7 @@ function inspect(id) {
    const b = document.createElement('button')
    b.type = 'button'
    b.textContent = k.label
-   b.onclick = () => listen(k.pitch)
+   b.onclick = () => listen(k.pitch, k.beats)
    keysBox.append(b)
   }
  }

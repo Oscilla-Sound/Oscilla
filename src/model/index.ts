@@ -24,6 +24,8 @@ import { TSUZUMI_PHYS } from "./instruments/tsuzumi_phys.js";
 import { JAPANESE_PERC_PHYS } from "./instruments/japanese_perc_phys.js";
 import { PERCUSSION_MODELS } from "./instruments/percussion.js";
 import { ELECTRONIC_MODELS } from "./instruments/electronic.js";
+import { EDM_SYNTH_MODELS } from "./instruments/edm_synths.js";
+import { EDM_DRUM_MODELS } from "./instruments/edm_drums.js";
 
 export const MODELS: Record<string, InstrumentModel<any>> = {
   ...WIND_MODELS,
@@ -32,6 +34,8 @@ export const MODELS: Record<string, InstrumentModel<any>> = {
   ...BOWED_MODELS,
   ...PERCUSSION_MODELS,
   ...ELECTRONIC_MODELS,
+  ...EDM_SYNTH_MODELS,
+  ...EDM_DRUM_MODELS,
   // physical models replace the additive ones as they are finished
   ...PLUCKED_PHYS_MODELS,
   ...PIANO_PHYS_MODELS,

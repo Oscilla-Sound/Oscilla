@@ -26,6 +26,8 @@ export interface ChipCfg {
   ring?: boolean;
   /** pitch multiplier at onset decaying to 1 with this time constant: [mult, tau] */
   sweep?: [number, number];
+  /** climb: [pitch multiplier reached, seconds] */
+  rise?: [number, number];
 }
 
 const CPU = 1789773;
@@ -81,6 +83,7 @@ export function chipTone(ctx: NoteContext, c: ChipCfg): Rendered {
       let f = freq;
       if (c.slide) f *= cents(-c.slide * Math.max(0, 1 - tf / 0.05));
       if (c.sweep) f *= 1 + (c.sweep[0] - 1) * Math.exp(-tf / c.sweep[1]);
+      if (c.rise) f *= c.rise[0] ** Math.min(1, tf / c.rise[1]);
       if (c.vib && tf > c.vib[0]) {
         const x = (tf * c.vib[2]) % 1;
         f *= cents(c.vib[1] * (x < 0.5 ? 4 * x - 1 : 3 - 4 * x));
@@ -121,7 +124,7 @@ class Lfsr {
 function chipPerc(
   ctx: NoteContext,
   len: number,
-  parts: { tri?: (t: number) => number; triEnv?: (t: number) => number; noise?: { short: boolean; rate: number; env: (t: number) => number } },
+  parts: { tri?: (t: number) => number; triEnv?: (t: number) => number; noise?: { short: boolean; rate: number | ((t: number) => number); env: (t: number) => number } },
 ): Float32Array {
   const sr = ctx.sampleRate;
   const n = Math.ceil(len * sr);
@@ -133,6 +136,7 @@ function chipPerc(
   let tl = 0;
   let nl = 0;
   let fq = 0;
+  let nr = 0;
   const vs = 0.4 + 0.6 * ctx.vel;
   for (let i = 0; i < n; i++) {
     const fi = Math.floor(i / frameLen);
@@ -141,6 +145,7 @@ function chipPerc(
       const tf = fi / 60;
       tl = parts.triEnv ? Math.round(parts.triEnv(tf) * vs * 15) / 15 : 0;
       nl = parts.noise ? Math.round(parts.noise.env(tf) * vs * 15) / 15 : 0;
+      nr = parts.noise ? (typeof parts.noise.rate === "number" ? parts.noise.rate : parts.noise.rate(tf)) : 0;
       fq = parts.tri ? nesFreq(parts.tri(tf), true) : 0;
     }
     let s = 0;
@@ -149,7 +154,7 @@ function chipPerc(
       ph -= Math.floor(ph);
       s += TRI32[Math.floor(ph * 32) & 31] * tl;
     }
-    if (lfsr && parts.noise) s += lfsr.next(parts.noise.rate) * nl * 0.6;
+    if (lfsr && parts.noise) s += lfsr.next(nr) * nl * 0.6;
     out[i] = s * 0.5;
   }
   return nesOut(out, sr);
@@ -182,3 +187,24 @@ export const chip = (c: ChipCfg) => (ctx: NoteContext): Rendered => chipTone(ctx
 
 /** Timpani in chip style: a triangle "boom" with a pitch drop. */
 export const chipTimpani = chip({ wave: "triangle", a: 0, d: 0.6, s: 0, r: 0, ring: true, sweep: [1.25, 0.05] });
+
+/** transition_fx in chip style: noise whose clock climbs or falls, or a falling triangle; volume in 60 Hz steps. */
+export function chipFx(ctx: NoteContext): Rendered | null {
+  const D = Math.max(0.1, ctx.dur);
+  const up = (t: number) => (t < D ? 0.1 + 0.9 * (t / D) ** 2 : 0);
+  switch (Math.round(ctx.midi)) {
+    case 36:
+      return chipPerc(ctx, D, { noise: { short: false, rate: (t) => 2000 * 25 ** (t / D), env: up } });
+    case 38:
+      return chipTone({ ...ctx, freq: 147 }, { wave: "pulse25", a: D * 0.95, d: 0, s: 1, r: 0, rise: [4, D] });
+    case 40:
+      return chipPerc(ctx, D, { noise: { short: false, rate: 40000, env: (t) => (t < D ? Math.exp((4 * (t - D)) / D) : 0) } });
+    case 41:
+      return chipPerc(ctx, D, { noise: { short: false, rate: (t) => 40000 * 25 ** (-t / D), env: lin(D) } });
+    case 43:
+      return chipPerc(ctx, 1.2, { tri: (t) => 45 + 150 * Math.exp(-t / 0.05), triEnv: lin(1), noise: { short: false, rate: 6000, env: lin(0.8) } });
+    case 45:
+      return chipPerc(ctx, D, { tri: (t) => 160 * 0.25 ** (t / D), triEnv: lin(D) });
+  }
+  return null;
+}

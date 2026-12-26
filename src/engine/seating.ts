@@ -64,6 +64,12 @@ const SEATS: Partial<Record<InstrumentName, Seat>> = {
   lead_8bit: { pan: 0, depth: 0.1 },
   synth_brass: { pan: 0.25, depth: 0.4 },
   bass_synth: { pan: 0, depth: 0.2 },
+  supersaw: { pan: 0, depth: 0 },
+  synth_pluck: { pan: 0, depth: 0 },
+  bass_808: { pan: 0, depth: 0 },
+  wobble_bass: { pan: 0, depth: 0 },
+  drum_machine: { pan: 0, depth: 0 },
+  transition_fx: { pan: 0, depth: 0 },
   // Korean zithers
   gayageum: { pan: -0.35, depth: 0.2 },
   geomungo: { pan: 0.35, depth: 0.25 },

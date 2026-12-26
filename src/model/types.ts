@@ -68,12 +68,16 @@ export interface NoteInfo {
   vowel?: string;
   prevVowel?: string;
   prevMidi?: number;
+  /** the track's singer */
+  voice?: string;
   /** a sung phrase: its notes, as one voice that moves its own pitch between them */
   segs?: SungNote[];
   /** the dynamic (velocity × track dynamics, 0..1) at t, before it becomes `hAt` */
   velAt?: (t: number) => number;
   /** the next note is tongued: the tongue stops this one at `dur` (pressure off in TONGUE_STOP s, not the breath release) */
   tongueStop?: boolean;
+  /** seconds per beat where the note starts (instruments that move in time with the music: wobble_bass, transition_fx) */
+  beat?: number;
   /** seconds this voice was started before its beat (onsetLead), for techniques that must fall on the beat */
   lead?: number;
 }

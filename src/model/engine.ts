@@ -169,6 +169,13 @@ export function renderModelNote(ctx: NoteContext, spec: ModelSpec, opts: RenderO
   const art = ctx.articulation ?? "normal";
   const { list: resolved, model } = opts.baseOnly ? { list: [] as ResolvedAddOn[], model: spec } : resolveAddOns(spec, art, opts.addons ?? ctx.addons, opts.addons ? undefined : ctx.addonsFromTrack);
   const active = resolved.filter((a) => !(opts.skip ?? []).includes(a.def.id));
+  // the later notes of a sung phrase bring their own settings: the same errors for wrong ones, and a warning for what a
+  // phrase can't change on its way (only physical settings can; the first note's ordinary add-ons act on all of it)
+  for (const s of ctx.segments ?? []) {
+    if (!s.addons) continue;
+    for (const a of resolveAddOns(spec, "normal", s.addons, s.addonsFromTrack).list)
+      if (!a.def.physical && a.def.id in s.addons && !(a.def.id in (ctx.addons ?? {}))) ctx.onIgnoredAddOn?.(a.def.id);
+  }
   const ens = model.ensemble;
   if (ens && ens.players > 1) {
     const rng = mulberry32(Math.floor(ctx.rng() * 4294967296));
@@ -269,8 +276,10 @@ function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): F
   if (ctx.prevVowel) n.prevVowel = ctx.prevVowel;
   if (ctx.prevMidi !== undefined) n.prevMidi = ctx.prevMidi;
   if (ctx.segments) n.segs = ctx.segments;
+  if (ctx.voice) n.voice = ctx.voice;
   if (ctx.dynAt) n.velAt = ctx.dynAt;
   if (ctx.tongueStop) n.tongueStop = true;
+  if (ctx.beat) n.beat = ctx.beat;
   // physical settings go to the model as plain weights (no time function); other models play as normal
   const phys = addons.filter((a) => a.def.physical);
   // physical settings the model actually looks up (a Proxy records each read)
@@ -300,6 +309,7 @@ function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): F
     }
     return out;
   }
+  if (ctx.onIgnoredAddOn) for (const a of phys) if ((ctx.addons?.[a.def.id] ?? 0) > 0) ctx.onIgnoredAddOn(a.def.id); // knobs of physical voices only
   // a damping release (gain after key-up) ends the note: other add-ons' long ring tails don't count then
   const rel = runs.find((r) => r.slot === "release" && r.run.gain && r.run.tail !== undefined);
   const tail = rel ? Math.max(0.02, rel.run.tail!) : Math.max(0.02, ...runs.map((r) => r.run.tail ?? 0));

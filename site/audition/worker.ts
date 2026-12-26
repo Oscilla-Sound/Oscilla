@@ -43,17 +43,20 @@ self.onmessage = (e: MessageEvent) => {
   try {
     for (const item of items) {
       if (cancelledId >= id) return;
+      // the page writes seconds (60 bpm: a beat is a second). A wobble follows the beat, so it gets a dance tempo
+      const bpm = item.instrument === "wobble_bass" ? 140 : 60;
+      const beats = bpm / 60;
       const track: Record<string, unknown> = {
         instrument: item.instrument,
         volume: 0.9,
-        notes: item.notes,
+        notes: beats === 1 ? item.notes : item.notes.map((n) => ({ ...n, start_beat: n.start_beat * beats, duration_beats: n.duration_beats * beats })),
       };
       if (item.trackAddons && Object.keys(item.trackAddons).length > 0) track.addons = item.trackAddons;
       if (item.syllable) track.syllable = item.syllable;
       if (item.voice) track.voice = item.voice;
 
       const parsed = ScoreSchema.safeParse({
-        bpm: 60,
+        bpm,
         style: item.style,
         reverb: 0,
         normalize: false,

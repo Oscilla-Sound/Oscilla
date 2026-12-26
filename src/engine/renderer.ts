@@ -13,7 +13,7 @@ import { type Style, styleRenderer } from "./styles.js";
 import type { StyleInput } from "./types.js";
 import { parseSyllable } from "../model/physical/syllable.js";
 import { VOICE_PRESETS } from "../model/instruments/voice_phys.js";
-import type { Articulation, InstrumentDef, NoteContext, Rendered, SungNote, Vibrato } from "./types.js";
+import type { Articulation, BreathIn, InstrumentDef, NoteContext, Rendered, SungNote, Vibrato } from "./types.js";
 import type { RenderAudit, RenderAuditReport } from "./audit.js";
 import { BLOCK, Convolver, makeImpulseResponse } from "./convolver.js";
 import { Biquad, OnePoleLP, gainToDb, hashSeed, midiToFreq, mulberry32 } from "./oscillators.js";
@@ -295,7 +295,7 @@ function dynamicsCurve(points: { beat: number; level: number | string }[], tempo
 }
 
 /** Instruments that sound one pitch at a time: a slur ends the previous note. */
-const MONO = new Set<string>(["violin", "cello", "contrabass", "trumpet", "french_horn", "trombone", "flute", "oboe", "clarinet", "taepyeongso", "voice", "shakuhachi"]);
+const MONO = new Set<string>(["violin", "cello", "contrabass", "trumpet", "french_horn", "trombone", "flute", "oboe", "clarinet", "taepyeongso", "voice", "shakuhachi", "bass_808", "wobble_bass"]);
 /** Fretted strings: chords ring together, but a slurred or slid single note (hammer-on, pull-off, slide) is played on
  *  the same string as the note before it, so that one stops. */
 const SAME_STRING_SLUR = new Set<string>(["acoustic_guitar", "electric_guitar", "bass_guitar", "gayageum", "geomungo", "koto", "shamisen"]);
@@ -316,6 +316,10 @@ const DEFAULT_SEND: Partial<Record<InstrumentName, { reverb: number; delay: numb
   bass_synth: { reverb: 0.25, delay: 0 },
   bass_guitar: { reverb: 0.25, delay: 0 },
   drum_kit: { reverb: 0.25, delay: 0 },
+  drum_machine: { reverb: 0.15, delay: 0 },
+  bass_808: { reverb: 0.05, delay: 0 },
+  wobble_bass: { reverb: 0.1, delay: 0 },
+  transition_fx: { reverb: 0.6, delay: 0 },
   janggu: { reverb: 0.5, delay: 0 },
   taiko: { reverb: 0.4, delay: 0 },
   tsuzumi: { reverb: 0.7, delay: 0 },
@@ -579,7 +583,7 @@ function refPower(def: InstrumentDef, fn: (ctx: NoteContext) => Rendered | null,
 }
 
 export function styleGain(def: InstrumentDef, style: Style, sr = SAMPLE_RATE): number {
-  if (style === "retro") return 1;
+  if (style === "retro" || def.styles[style] === def.styles.retro) return 1;
   const key = `${def.name}|${style}|${sr}`;
   let g = calCache.get(key);
   if (g === undefined) {
@@ -633,6 +637,8 @@ export interface VoiceJob {
   prevVowel?: string;
   prevMidi?: number;
   tongueStop?: boolean;
+  /** seconds per beat (instruments with `machine`) */
+  beat?: number;
   piano?: PianoControl;
   vib?: Vibrato;
   /** glide and pitch bend */
@@ -711,6 +717,7 @@ export function playVoice(j: VoiceJob): VoiceResult {
       return seg;
     });
   if (j.tongueStop) c.tongueStop = true;
+  if (j.beat) c.beat = j.beat;
   if (phrase) c.dynAt = (t) => Math.max(0.05, Math.min(1, phraseVel(t) * curveAt(t)));
   else if (curve) c.dynAt = (t) => Math.max(0.05, Math.min(1, j.velPre * curveAt(t)));
   if (pitchFn)
@@ -829,6 +836,9 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     /** a sung phrase (instruments with `phrase`): this event carries the whole chain of connected legato notes,
      * itself first; the others are `merged` into it and not rendered on their own */
     segs?: Ev[];
+    /** beats where the sung phrase before this one ends and where the next one starts */
+    after?: number;
+    until?: number;
     merged?: boolean;
   }
   const events: Ev[] = [];
@@ -908,7 +918,8 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
           glissShift = run.shift;
           glide = 0;
         }
-        const vib = n.vibrato !== undefined ? resolveVibrato(n.vibrato) : trackVib;
+        // a note's own voice.vibrato is nearer to it than the track's vibrato
+        const vib = n.vibrato !== undefined ? resolveVibrato(n.vibrato) : n.addons?.["voice.vibrato"] !== undefined ? undefined : trackVib;
         const chordMidis = pitches.length > 1 && !isDrum ? pitches.map((p) => noteMidi(p, tr.transpose, false)).filter((m): m is number => m !== null) : [];
         pitches.forEach((p, pi) => {
           const midi = noteMidi(p, tr.transpose, isDrum);
@@ -964,7 +975,10 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     }
     trackStyle.push(st);
   });
-  const humanize = trackStyle.map((st) => score.humanize ?? (st === "model" ? 0.35 : 0));
+  const machine = score.tracks.map((tr) => !!(INSTRUMENTS[tr.instrument] as InstrumentDef).machine);
+  const humanize = trackStyle.map((st, ti) => score.humanize ?? (st === "model" && !machine[ti] ? 0.35 : 0));
+  /** the track plays connected notes as one voice (`phrase`) */
+  const phrased = score.tracks.map((tr, ti) => !!(INSTRUMENTS[tr.instrument] as InstrumentDef).phrase && (trackStyle[ti] === "model" || (machine[ti] && trackStyle[ti] === "retro")));
   // ---- seating: pan (left–right) and depth (front–back) per track ----
   const seats = resolveSeats(score.tracks, trackStyle, score.seating ?? "auto");
   const shapes = seats.map((st) => depthShape(st.depth, sr));
@@ -973,9 +987,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
   {
     const byTrack = new Map<number, Ev[]>();
     for (const ev of events) {
-      const d: InstrumentDef = INSTRUMENTS[score.tracks[ev.track].instrument];
-      const st = trackStyle[ev.track];
-      if (!d.phrase || ev.chord || st !== "model") continue;
+      if (!phrased[ev.track] || ev.chord) continue;
       let l = byTrack.get(ev.track);
       if (!l) byTrack.set(ev.track, (l = []));
       l.push(ev);
@@ -989,7 +1001,11 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
           (head.segs ??= [head]).push(ev);
           ev.merged = true;
           head.cutAt = ev.cutAt;
-        } else head = ev;
+        } else {
+          if (tail) ev.after = tail.start + tail.dur;
+          if (head) head.until = ev.start;
+          head = ev;
+        }
         tail = ev;
       }
     }
@@ -1180,8 +1196,17 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     const hr = mulberry32(hashSeed(ev.key, 0x68756d));
     const beat0 = tempo.sec(ev.start);
     // a syllable's consonant is sung before the beat; at the very start of the piece there is no room, so the vowel comes late
-    const sung = def.leadIn && def.phrase && trackStyle[ev.track] === "model" && !ev.chord ? def.leadIn(ev.vowel, ev.art) : 0;
-    if (def.phrase && trackStyle[ev.track] === "model" && !ev.chord) ev.segs ??= [ev];
+    let sung = def.leadIn && phrased[ev.track] && !ev.chord ? def.leadIn(ev.vowel, ev.art) : 0;
+    if (phrased[ev.track] && !ev.chord) ev.segs ??= [ev];
+    // before that the singer breathes in, as far as the silence allows
+    let breath: BreathIn | undefined;
+    if (ev.segs && def.breathIn) {
+      const end = ev.segs[ev.segs.length - 1];
+      const endSec = tempo.sec(end.start + end.dur);
+      const q = { voice: tr.voice, addons: ev.addons, gapSec: beat0 - sung - (ev.after === undefined ? 0 : tempo.sec(ev.after)), first: ev.after === undefined };
+      breath = { ...def.breathIn({ ...q, phraseSec: endSec - beat0, vel: ev.vel, bare: !parseSyllable(ev.vowel).consonant }), room: ev.until === undefined ? 9 : Math.max(0, tempo.sec(ev.until) - endSec) };
+      sung += breath.lead;
+    }
     const t0 = Math.max(0, beat0 - sung);
     let jit = hz > 0 ? hr() * 2 - 1 : 0;
     // one stroke across the strings: the whole chord shares one timing (the voice staggers the strings itself)
@@ -1252,6 +1277,13 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       });
       phrase = segs.map((s, k) => {
         const n: NonNullable<VoiceJob["phrase"]>[number] = { t: on[k], midi: s.midi, vowel: s.vowel, vel: segVel[k], slide: s.addons?.["voice.glide"] };
+        if (k === 0) n.breath = breath;
+        else {
+          // its own settings; the first note's are the voice's
+          n.addons = s.addons ?? {};
+          if (s.addonsFromTrack) n.addonsFromTrack = s.addonsFromTrack;
+          if (s.vib) n.vibrato = s.vib;
+        }
         if (s.glideSemis || s.bend) {
           const gSec = s.glideSemis ? tempo.sec(s.start + (s.glideBeats ?? 0)) - tempo.sec(s.start) : 0;
           n.bend = { cents: (s.glideSemis ?? 0) * 100, sec: gSec, bend: s.bend, dur: tempo.sec(s.start + s.dur) - tempo.sec(s.start) };
@@ -1263,10 +1295,10 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     // dynamics also colour the tone: softer passages are darker
     const curve = curves[ev.track];
     const velPre = vel;
-    if (curve) vel = Math.max(0.05, Math.min(1, vel * (0.7 + 0.3 * Math.min(1.1, curve[startSample]))));
+    if (curve) vel = Math.max(0.05, Math.min(1, vel * (0.7 + 0.3 * Math.min(1.1, curve[Math.min(total - 1, startSample + Math.round((breath?.lead ?? 0) * sr))]))));
     const baseRng = hashSeed(ev.key, score.seed ?? 1);
     const style = trackStyle[ev.track];
-    if (ev.addons && style !== "model") {
+    if (ev.addons && style !== "model" && !(machine[ev.track] && style === "retro")) {
       // only the model style plays add-ons; report what the score asked for (weight > 0), as for the model
       const key = `${tr.instrument}|${style}`;
       for (const [id, w] of Object.entries(ev.addons)) if ((w ?? 0) > 0) (offStyleAddOns.get(key) ?? offStyleAddOns.set(key, new Set()).get(key)!).add(id);
@@ -1296,6 +1328,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
         tremPhase: (ev.key % 1000) / 1000,
       };
       if (tongueStop) j.tongueStop = true;
+      if (machine[ev.track]) j.beat = tempo.sec(ev.start + 1) - beat0;
       if (pedalAt && tr.instrument === "piano" && style === "model") j.piano = pedalAt(startSample + Math.round(offset * sr), Math.max(1, Math.round(dur * sr)));
       if (!phrase && (ev.glideSemis || ev.bend)) j.pitch = { cents: (ev.glideSemis ?? 0) * 100, sec: ev.glideSemis ? tempo.sec(ev.start + (ev.glideBeats ?? 0)) - t0 : 0, bend: ev.bend, dur: durSec };
       if (curve) {

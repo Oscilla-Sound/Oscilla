@@ -4,8 +4,10 @@ import type { NoteContext, Rendered } from "../types.js";
 import { chipDrum } from "./chip.js";
 import { buffer, velAmp } from "./common.js";
 
-/** instruments of this group: their notes are strokes, not pitches */
-export const JP_STROKES = new Set<string>(["taiko", "tsuzumi", "japanese_perc"]);
+/** instruments whose notes are strokes or gestures of their own, not pitches and not the General MIDI drum map */
+export const JP_STROKES = new Set<string>(["taiko", "tsuzumi", "japanese_perc", "transition_fx"]);
+/** kits on the General MIDI drum map */
+export const isKit = (instrument: string): boolean => instrument === "drum_kit" || instrument === "drum_machine";
 
 export interface RetroStroke {
   /** sine partials: [Hz, level, decay s] */

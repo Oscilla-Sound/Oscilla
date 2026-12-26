@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oscilla — Instrument Studio</title>
-<meta name="description" content="Interactive streaming studio for all 38 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
+<meta name="description" content="Interactive streaming studio for all 44 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oscilla">
 <meta property="og:title" content="Oscilla — Instrument Studio">
-<meta property="og:description" content="Interactive streaming studio for all 38 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
+<meta property="og:description" content="Interactive streaming studio for all 44 pure-math Oscilla instruments with techniques, model add-ons, live reverb, delay, and 8 procedural SFX presets.">
 <meta property="og:url" content="https://oscilla-sound.github.io/Oscilla/instruments.html">
 <meta property="og:image" content="https://oscilla-sound.github.io/Oscilla/og.png">
 <meta property="og:image:width" content="1200">
@@ -178,6 +178,7 @@
     overflow-y: auto;
     padding-right: 4px;
   }
+  .addons-list.is-voice { max-height: 440px; }
   .addon-item {
     padding: 8px 10px;
     border-radius: var(--ds-r-s);
@@ -204,6 +205,15 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .addon-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--ds-muted);
+  }
+  .addon-ends span:last-child { text-align: right; }
   .addon-top small {
     font-size: 11.5px;
     color: var(--ds-muted);
@@ -398,9 +408,9 @@
     <div>
       <span class="ds-eyebrow">02 &nbsp; INSTRUMENTS &nbsp;·&nbsp; WEB WORKER + LIVE FX</span>
       <h1>Instrument Test Studio</h1>
-      <p>Pick any of the 38 pure-math instruments, choose techniques and add-ons, render clean dry buffers off the main thread, and shape reverb, delay, tone, and pan live.</p>
+      <p>Pick any of the 44 pure-math instruments, choose techniques and add-ons, render clean dry buffers off the main thread, and shape reverb, delay, tone, and pan live.</p>
     </div>
-    <span class="ds-tag is-green" id="instCount">38 instruments</span>
+    <span class="ds-tag is-green" id="instCount">44 instruments</span>
   </header>
 
   <section class="ds-card">
@@ -415,6 +425,7 @@
         <span class="ds-tag is-green" id="rng">G3 – E7</span>
       </div>
       <p class="inst-desc" id="desc"></p>
+      <p class="ds-section-desc" id="oneSound" style="margin-bottom:12px" hidden>The 16-bit and model styles play the same sound here. The 8-bit chip has its own version.</p>
 
       <div class="ds-seg" id="styles" role="group" aria-label="Sound style">
         <button type="button" data-s="chip">8-bit chip</button>
@@ -461,7 +472,7 @@
           <label class="ds-field">
             Syllable (beta)
             <span class="syl-wrap">
-            <input class="ds-control" id="syl" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="a" placeholder="la, 별, m">
+            <input class="ds-control" id="syl" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" value="a" placeholder="a, la, m">
               <button class="ds-btn is-sm" type="button" id="sylApply">Apply</button>
             </span>
           </label>
@@ -471,7 +482,7 @@
 
       <div class="addons-box" id="addonsBox" hidden>
         <div class="addons-head">
-          <span>Model Add-ons</span>
+          <span id="addonsTitle">Model Add-ons</span>
           <button class="ds-btn is-neutral is-sm" type="button" id="resetAddons">Reset</button>
         </div>
         <div class="addons-list" id="addonsList"></div>
@@ -594,6 +605,8 @@
     drum_kit: "Drum kit", xylophone: "Xylophone", bell: "Bell", choir: "Choir pad",
     voice: "Voice (beta)", pad_strings: "String pad", lead_8bit: "8-bit lead",
     synth_brass: "Synth brass", bass_synth: "Synth bass",
+    supersaw: "Supersaw", synth_pluck: "Synth pluck", bass_808: "808 bass", wobble_bass: "Wobble bass",
+    drum_machine: "Drum machine", transition_fx: "Risers & impacts",
   };
 
   const GROUPS = [
@@ -608,6 +621,7 @@
     ["Voice", ["voice"]],
     ["Pads", ["pad_strings", "choir"]],
     ["Retro Synth", ["lead_8bit", "synth_brass", "bass_synth"]],
+    ["EDM & K-pop", ["supersaw", "synth_pluck", "bass_808", "wobble_bass", "drum_machine", "transition_fx"]],
   ];
   {
     const listed = new Set(GROUPS.flatMap(([, ids]) => ids));
@@ -627,6 +641,8 @@
     tsuzumi: strokes([["C3", "Pon"], ["C#3", "Pu"], ["D3", "Ta"], ["D#3", "Chi"], ["F3", "Otsuzumi chon"], ["F#3", "Otsuzumi tsu"]]),
     japanese_perc: strokes([["C2", "Atarigane chan"], ["C#2", "Atarigane chi"], ["D2", "Atarigane ki"], ["D#2", "Atarigane muted"], ["E2", "Hyoshigi large"], ["F2", "Hyoshigi medium"], ["F#2", "Hyoshigi small"], ["G2", "Mokugyo large"], ["A2", "Mokugyo medium"], ["B2", "Mokugyo small"], ["C3", "Rin large"], ["D3", "Rin small"]]),
   };
+  STROKE_PADS.drum_machine = strokes([["B1", "Hard kick"], ["C2", "Kick"], ["C#2", "Rimshot"], ["D2", "Snare"], ["D#2", "Clap"], ["E2", "Tight snare"], ["F#2", "Closed hat"], ["G#2", "Short hat"], ["A#2", "Open hat"], ["F2", "Tom 1 (low)"], ["G2", "Tom 2"], ["A2", "Tom 3"], ["B2", "Tom 4"], ["C3", "Tom 5"], ["D3", "Tom 6 (high)"], ["C#3", "Crash"], ["D#3", "Ride"], ["G#3", "Cowbell"]]);
+  STROKE_PADS.transition_fx = strokes([["C2", "Noise riser"], ["D2", "Synth riser"], ["E2", "Reverse cymbal"], ["F2", "Downlifter"], ["G2", "Impact"], ["A2", "Sub drop"]]);
   const JANGGU_PADS = [
     { m: 35, name: "Deong (both heads)", note: "B1" },
     { m: 36, name: "Kung (low head)", note: "C2" },
@@ -637,7 +653,7 @@
   ];
   STROKE_PADS.janggu = JANGGU_PADS;
   const STYLE_LABELS = { chip: "8-bit chip", retro: "16-bit retro", model: "Physical model" };
-  const VOWEL_LABELS = { a: "a (father)", e: "e (bed)", i: "i (see)", o: "o (go)", u: "u (who)", m: "m (hum)" };
+  const VOWEL_LABELS = { a: "a (father)", e: "e (bed)", i: "i (see)", o: "o (go)", u: "u (who)", aw: "aw (all)", m: "m (hum)" };
   const SFX_LABELS = {
     coin: "Coin", jump: "Jump", laser: "Laser", explosion: "Explosion",
     hit: "Hit", powerup: "Power-up", select: "Menu select", heal: "Heal",
@@ -649,6 +665,8 @@
   let syllable = "a";
   let singer = "clear_female";
   let addonState = {};
+  let lenBefore = null; // the note length to go back to after the transition effects
+  let sangPhrase = false; // the voice last sang the phrase, not a single note
   let lastMidi = null;
   let octaveBase = 60;
   let sfxSeed = 1;
@@ -976,11 +994,70 @@
     return { syllable, voice: st === "model" ? singer : undefined };
   }
 
-  function activeAddons() {
-    if (style !== "model") return {};
+  /** the electronic instruments: one voice for retro and model, and settings that are knobs (0 is a position too) */
+  const isMachine = () => !!S.INSTRUMENTS[inst].machine;
+  /** settings that start at a value of their own, where 0 is a value too */
+  const hasOwnValues = () => inst === "voice" || isMachine();
+  const takesAddons = (st) => st === "model" || (isMachine() && st !== "chip");
+  function activeAddons(st = style) {
+    if (!takesAddons(st)) return {};
     const out = {};
-    for (const [k, v] of Object.entries(addonState)) if (v > 0) out[k] = v;
+    for (const [k, v] of Object.entries(addonState)) if (hasOwnValues() || v > 0) out[k] = v;
     return out;
+  }
+
+  // The electronic instruments' knobs: name, what 0 means, what 1 means. They start where the engine has them.
+  const KNOB_TEXT = {
+    "saw.detune": ["Detune", "one saw", "very wide"],
+    "synth.cutoff": ["Filter", "dark", "bright"],
+    "synth.attack": ["Attack", "at once", "slow swell"],
+    "synth.release": ["Release", "stops", "3 s tail"],
+    "synth.decay": ["Decay", "short", "long"],
+    "synth.drive": ["Drive", "clean", "distorted"],
+    "wobble.beats": ["Wobble length", "none (reese)", "quarter note"],
+    "wobble.depth": ["Wobble depth", "steady", "deep"],
+    "kit.deep": ["Kit", "tight club", "deep trap"],
+  };
+  const NOTE_LENGTHS = [[0, "no wobble"], [0.25, "sixteenths"], [1 / 3, "triplets"], [0.5, "eighths"], [1, "quarters"]];
+  // The voice's settings: name, what 0 means, what 1 means. They start at the singer's own values; 0 is a value too.
+  const VOICE_TEXT = {
+    "voice.gender": ["Build", "man", "woman"],
+    "voice.age": ["Age", "child", "old"],
+    "voice.depth": ["Size of the sound", "small, bright", "big, dark"],
+    "voice.throat": ["Throat", "narrow: open, forward", "wide: hollow, covered"],
+    "voice.larynx": ["Larynx", "low: opera", "high: pop, speech"],
+    "voice.breath": ["Breath in the tone", "clear", "very breathy"],
+    "voice.firmness": ["Firmness", "soft, round", "strong, bright"],
+    "voice.nasal": ["Nasal", "none", "strong"],
+    "voice.vibrato": ["Vibrato depth", "straight", "wide"],
+    "voice.drift": ["Pitch drift", "exact", "out of tune"],
+    "voice.glide": ["Move between notes", "jumps", "long slide"],
+    "voice.falsetto": ["Head voice", "late: belting", "early: light"],
+    "voice.diction": ["Diction", "crisp", "slurred"],
+    "voice.onset": ["Start of a phrase", "breath first", "firm"],
+    "voice.scoop": ["Rise into a phrase", "straight on the pitch", "from two semitones below"],
+    "voice.inhale": ["Breathing in", "not heard", "close to the microphone"],
+    "voice.support": ["Length of breath", "tires soon", "even to the end"],
+    "voice.ending": ["End of a phrase", "cut off", "dissolves into breath"],
+    "voice.singers": ["Singers", "one", "six"],
+  };
+  // heard only between notes or around a phrase
+  const PHRASE_SETTINGS = ["voice.drift", "voice.glide", "voice.diction", "voice.inhale", "voice.support", "voice.ending"];
+  const settingText = (id) => (inst === "voice" ? VOICE_TEXT[id] : isMachine() ? KNOB_TEXT[id] : undefined);
+  /** where a setting stands when it is not touched, 0..1: the singer's own value, or the electronic instrument's default */
+  function ownValue(id) {
+    if (isMachine()) return S.EDM_DEFAULTS[inst]?.[id] ?? 0;
+    if (inst !== "voice") return 0;
+    const key = S.VOICE_SETTING_IDS[id];
+    const v = { ...S.VOICE_DEFAULTS, ...S.VOICE_PRESETS[singer].set }[key];
+    return key === "ensemble" ? (v - 1) / 5 : v;
+  }
+  const isSet = (id) => (hasOwnValues() ? id in addonState : addonState[id] > 0);
+  function addonText(id, v) {
+    if (id === "wobble.beats") return NOTE_LENGTHS.find(([b]) => Math.abs(b - v) < 0.01)?.[1] ?? `${v.toFixed(2)} beats`;
+    if (id === "voice.age") return `${Math.round(v * 100)} years`;
+    if (id === "voice.singers") return String(1 + Math.round(5 * v));
+    return `${Math.round(v * 100)}%`;
   }
 
   function flash(m) {
@@ -990,8 +1067,27 @@
     setTimeout(() => el.classList.remove("on"), 260);
   }
 
+  // vowels only, joined; no lyrics
+  const PHRASE = [["아", 0, 0, 0.7], ["에", 3, 0.7, 0.7], ["이", 5, 1.4, 0.7], ["오", 3, 2.1, 0.7], ["우", 0, 2.8, 1.8]];
+  /** a short line in the middle of the singer's range, after a silence in which the singer breathes in */
+  function singPhrase() {
+    sangPhrase = true;
+    const [lo, hi] = rangeOf("voice");
+    const base = Math.round((lo + hi) / 2) - 3;
+    streamItems([{
+      label: `${LABEL.voice} · 아 에 이 오 우 (${STYLE_LABELS[style]})`,
+      instrument: inst,
+      style,
+      offsetSec: 0,
+      notes: PHRASE.map(([syl, up, at, dur]) => ({ ...(at && $("art").value === "normal" && { articulation: "legato" }), ...buildNoteObj(base + up, 0.6 + at, dur), syllable: syl })),
+      trackAddons: activeAddons(),
+      ...voiceOf(style),
+    }]);
+  }
+
   function playMidi(m) {
     lastMidi = m;
+    sangPhrase = false;
     flash(m);
     const lbl = inst === "drum_kit" ? (DRUM_LABELS[m] || pitchLabel(m)) : STROKE_PADS[inst] ? (STROKE_PADS[inst].find((p) => p.m === m)?.name || pitchLabel(m)) : pitchLabel(m);
     const d = +$("len").value;
@@ -1020,7 +1116,7 @@
       gap = 0.36; d = 0.35;
     } else if (STROKE_PADS[inst]) {
       ms = STROKE_PADS[inst].map((p) => p.m);
-      gap = 0.55; d = 0.4;
+      [gap, d] = inst === "transition_fx" ? [3, 2.5] : inst === "drum_machine" ? [0.4, 0.35] : [0.55, 0.4];
     } else {
       const [lo, hi] = rangeOf(inst);
       for (let m = lo; m < hi; m += 7) ms.push(m);
@@ -1043,8 +1139,9 @@
   function compareStyles() {
     const [lo, hi] = rangeOf(inst);
     const m = inst === "drum_kit" ? 38 : inst === "janggu" ? 36 : STROKE_PADS[inst] ? (lastMidi ?? STROKE_PADS[inst][0].m) : (lastMidi ?? Math.round((lo + hi) / 2));
-    const avail = S.stylesOf(S.INSTRUMENTS[inst]);
-    const d = Math.min(+$("len").value, 1.2);
+    // the electronic instruments have one sound for retro and model
+    const avail = S.stylesOf(S.INSTRUMENTS[inst]).filter((st) => !(isMachine() && st === "retro"));
+    const d = Math.min(+$("len").value, inst === "transition_fx" ? 2.5 : 1.2);
     const gap = d + 0.55;
     const items = avail.map((st, i) => ({
       label: `Compare · ${STYLE_LABELS[st]} (${pitchLabel(m)})`,
@@ -1052,7 +1149,7 @@
       style: st,
       offsetSec: i * gap,
       notes: [buildNoteObj(m, 0, d)],
-      trackAddons: st === "model" ? activeAddons() : {},
+      trackAddons: activeAddons(st),
       ...voiceOf(st),
     }));
     streamItems(items);
@@ -1068,7 +1165,7 @@
     ).join("")}</div></div>`
   ).join("");
 
-  const SYLLABLES = [...S.VOWELS, "la", "na", "ba", "ha", "별", "노"];
+  const SYLLABLES = [...S.VOWELS, "la", "na", "ba", "ha"];
   $("vowels").innerHTML = SYLLABLES.map((v) =>
     `<button type="button" class="ds-chip" data-v="${v}" aria-pressed="${v === syllable}">${VOWEL_LABELS[v] || v}</button>`
   ).join("");
@@ -1132,7 +1229,7 @@
   const INSTRUMENT_ADDONS = /*ADDONS*/{};
 
   function renderAddons() {
-    const ids = style === "model" ? (INSTRUMENT_ADDONS[inst] || []) : [];
+    const ids = takesAddons(style) ? (INSTRUMENT_ADDONS[inst] || []) : [];
     const eligible = ids.map((id) => S.ADDONS[id]).filter(Boolean);
     const box = $("addonsBox");
     if (!eligible.length) {
@@ -1140,22 +1237,30 @@
       return;
     }
     box.hidden = false;
+    $("addonsList").classList.toggle("is-voice", inst === "voice");
+    $("addonsTitle").textContent = inst === "voice" ? "Voice settings (start at the singer's own)" : "Model Add-ons";
     $("addonsList").innerHTML = eligible.map((a) => {
-      const val = addonState[a.id] ?? 0;
+      const val = addonState[a.id] ?? ownValue(a.id);
+      const text = settingText(a.id);
+      const [min, max, step] = a.id === "voice.age" ? [0.05, 0.85, 0.01] : a.id === "voice.singers" ? [0, 1, 0.2] : a.id === "wobble.beats" ? [0, 1, 1 / 12] : inst === "voice" ? [0, 1, 0.01] : [0, 1, 0.05];
       return `<div class="addon-item">
         <div class="addon-top">
-          <label title="${(a.description || "").replace(/"/g, "&quot;")}">
-            <input type="checkbox" data-addon-chk="${a.id}" ${val > 0 ? "checked" : ""}>
-            <span>${a.id}</span>
+          <label title="${text ? a.id : (a.description || "").replace(/"/g, "&quot;")}">
+            <input type="checkbox" data-addon-chk="${a.id}" ${isSet(a.id) ? "checked" : ""}>
+            <span>${text ? text[0] : a.id}</span>
           </label>
-          <small data-addon-val="${a.id}">${Math.round(val * 100)}%</small>
+          <small data-addon-val="${a.id}">${addonText(a.id, val)}</small>
         </div>
-        <input type="range" min="0" max="1" step="0.05" value="${val}" data-addon-rng="${a.id}">
+        <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-addon-rng="${a.id}" aria-label="${text ? text[0] : a.id}">
+        ${text ? `<div class="addon-ends"><span>${text[1]}</span><span>${text[2]}</span></div>` : ""}
       </div>`;
     }).join("");
   }
 
   function select(id) {
+    // a transition effect is as long as its note: start from a length that lets it unfold
+    if (id === "transition_fx" && inst !== id) { lenBefore = $("len").value; $("len").value = "2.5"; }
+    else if (id !== "transition_fx" && lenBefore) { $("len").value = lenBefore; lenBefore = null; }
     inst = id;
     addonState = {};
     const avail = S.stylesOf(S.INSTRUMENTS[id]);
@@ -1168,8 +1273,9 @@
     $("name").textContent = LABEL[id] || id;
     $("iid").textContent = id;
     $("desc").textContent = S.INSTRUMENTS[id].description;
-    $("rng").textContent = isDrum ? "17 drum pads (GM map)" : isJanggu ? "6 janggu strokes" : isPads ? `${STROKE_PADS[id].length} strokes` : `Range ${pitchLabel(lo)} – ${pitchLabel(hi)}`;
+    $("rng").textContent = isDrum ? "17 drum pads (GM map)" : isJanggu ? "6 janggu strokes" : isPads ? `${STROKE_PADS[id].length} ${id === "transition_fx" ? "effects" : isMachine() ? "pads" : "strokes"}` : `Range ${pitchLabel(lo)} – ${pitchLabel(hi)}`;
     $("vowelBox").hidden = id !== "voice";
+    $("oneSound").hidden = !isMachine();
 
     document.querySelectorAll("#styles button").forEach((b) => {
       b.disabled = !avail.includes(b.dataset.s);
@@ -1180,7 +1286,8 @@
     const mid = Math.round((lo + hi) / 2);
     $("quick").innerHTML = isPads
       ? `<button type="button" class="ds-btn" data-q="sweep">Play all strokes</button><button type="button" class="ds-btn is-soft" data-q="compare">Compare styles</button><button type="button" class="ds-btn is-danger-soft" data-q="stop">■ Stop all</button>`
-      : `<button type="button" class="ds-btn is-sm" data-q="${lo}">Low ${pitchLabel(lo)}</button>` +
+      : (id === "voice" ? `<button type="button" class="ds-btn is-sm" data-q="phrase">Sing a phrase</button>` : "") +
+        `<button type="button" class="ds-btn is-sm" data-q="${lo}">Low ${pitchLabel(lo)}</button>` +
         `<button type="button" class="ds-btn is-sm" data-q="${mid}">Mid ${pitchLabel(mid)}</button>` +
         `<button type="button" class="ds-btn is-sm" data-q="${hi}">High ${pitchLabel(hi)}</button>` +
         `<button type="button" class="ds-btn is-soft is-sm" data-q="sweep">Sweep range</button>` +
@@ -1189,7 +1296,7 @@
 
     $("kb").hidden = isPads;
     $("pads").hidden = !isPads;
-    $("kbtitle").textContent = isDrum ? "Drum Kit Pads" : isJanggu ? "Janggu Stroke Pads" : "Keyboard · 88 keys (A0 – C8)";
+    $("kbtitle").textContent = isDrum ? "Drum Kit Pads" : isJanggu ? "Janggu Stroke Pads" : isPads ? `${LABEL[id]} pads` : "Keyboard · 88 keys (A0 – C8)";
     $("kbhint").hidden = isPads;
     lastMidi = null;
     if (isPads) drawPadsFor(id); else markRange();
@@ -1238,14 +1345,16 @@
     const [lo, hi] = rangeOf("voice");
     playMidi(Math.round((lo + hi) / 2));
   });
-  function setAddonControl(id, val) {
-    addonState[id] = val;
+  /** keep = false: back to the singer's own value (voice) or the engine's default (electronic instruments) */
+  function setAddonControl(id, val, keep = true) {
+    if (keep) addonState[id] = val;
+    else delete addonState[id];
     const cEl = document.querySelector(`[data-addon-chk="${id}"]`);
-    if (cEl) cEl.checked = val > 0;
+    if (cEl) cEl.checked = isSet(id);
     const rEl = document.querySelector(`[data-addon-rng="${id}"]`);
     if (rEl) rEl.value = String(val);
     const vEl = document.querySelector(`[data-addon-val="${id}"]`);
-    if (vEl) vEl.textContent = `${Math.round(val * 100)}%`;
+    if (vEl) vEl.textContent = addonText(id, val);
   }
 
   function clearConflictingSlots(id) {
@@ -1265,33 +1374,39 @@
     playMidi(lastMidi ?? Math.round((lo + hi) / 2));
   }
 
+  function previewSetting(id) {
+    if (inst === "voice" && (sangPhrase || PHRASE_SETTINGS.includes(id))) singPhrase();
+    else previewCurrentNote();
+  }
+
   function handleAddonEvent(e, shouldPreview) {
     const chk = e.target.closest("[data-addon-chk]");
     const rng = e.target.closest("[data-addon-rng]");
     if (chk) {
       const id = chk.dataset.addonChk;
-      const val = chk.checked ? 1 : 0;
+      const val = hasOwnValues() ? ownValue(id) : chk.checked ? 1 : 0;
       if (val > 0) clearConflictingSlots(id);
-      setAddonControl(id, val);
-      if (shouldPreview) previewCurrentNote();
+      setAddonControl(id, val, !hasOwnValues() || chk.checked);
+      if (shouldPreview) previewSetting(id);
     } else if (rng) {
       const id = rng.dataset.addonRng;
       const val = +rng.value;
       if (val > 0) clearConflictingSlots(id);
       setAddonControl(id, val);
-      if (shouldPreview) previewCurrentNote();
+      if (shouldPreview) previewSetting(id);
     }
   }
   $("addonsList").addEventListener("input", (e) => {
     if (e.target.closest("[data-addon-rng]")) handleAddonEvent(e, false);
   });
   $("addonsList").addEventListener("change", (e) => handleAddonEvent(e, true));
-  $("resetAddons").addEventListener("click", () => { addonState = {}; renderAddons(); if (lastMidi !== null) playMidi(lastMidi); });
+  $("resetAddons").addEventListener("click", () => { addonState = {}; renderAddons(); if (sangPhrase) singPhrase(); else if (lastMidi !== null) playMidi(lastMidi); });
   $("quick").addEventListener("click", (e) => {
     const b = e.target.closest("[data-q]");
     if (!b) return;
     const q = b.dataset.q;
     if (q === "sweep") sweep();
+    else if (q === "phrase") singPhrase();
     else if (q === "compare") compareStyles();
     else if (q === "stop") { stopAll(); setStatus("Stopped."); }
     else playMidi(+q);

@@ -10,7 +10,7 @@
  */
 import type { Score } from "../schema.js";
 import { parsePitch } from "./pitch.js";
-import { JP_STROKES } from "./voices/jp_strokes.js";
+import { isKit, JP_STROKES } from "./voices/jp_strokes.js";
 
 const GRID = 4; // units per beat
 const LETTERS = "CDEFGAB";
@@ -50,6 +50,12 @@ export const PART_NAMES: Record<string, string> = {
   drum_kit: "Drums",
   lead_8bit: "8-bit Lead",
   bass_synth: "Synth Bass",
+  supersaw: "Supersaw",
+  synth_pluck: "Synth Pluck",
+  bass_808: "808 Bass",
+  wobble_bass: "Wobble Bass",
+  drum_machine: "Drum Machine",
+  transition_fx: "Transition FX",
   acoustic_guitar: "Acoustic Guitar",
   electric_guitar: "Electric Guitar",
   bass_guitar: "Bass Guitar",
@@ -118,7 +124,7 @@ function makeKey(fifths: number, minor: boolean): Key {
 export function inferKey(score: Score): Key {
   const w = new Array(12).fill(0);
   for (const tr of score.tracks) {
-    if (tr.instrument === "drum_kit" || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument)) continue;
+    if (isKit(tr.instrument) || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument)) continue;
     for (const n of tr.notes) for (const p of Array.isArray(n.pitch) ? n.pitch : [n.pitch]) {
       const m = parsePitch(p);
       if (m !== null) w[(((m + tr.transpose) % 12) + 12) % 12] += n.duration_beats;
@@ -270,7 +276,7 @@ function buildVoices(items: Item[], maxVoices: number): Item[][] {
 
 function buildPart(score: Score, ti: number, beatsPerBar: number): Part {
   const tr = score.tracks[ti];
-  const drum = tr.instrument === "drum_kit" || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument);
+  const drum = isKit(tr.instrument) || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument);
   const times = tr.repeat?.times ?? 1;
   const every = tr.repeat?.every_beats ?? 0;
   const shift = tr.instrument === "contrabass" ? 12 : 0; // written an octave above sounding

@@ -10,7 +10,7 @@
 import { controllers, pedalEvents } from "./pedals.js";
 import type { Score } from "../schema.js";
 import { parsePitch } from "./pitch.js";
-import { JP_STROKES } from "./voices/jp_strokes.js";
+import { isKit, JP_STROKES } from "./voices/jp_strokes.js";
 import { swingWarp } from "./swing.js";
 
 export const MIDI_PPQ = 480;
@@ -40,6 +40,12 @@ export const GM_PROGRAM: Record<string, number> = {
   timpani: 47,
   lead_8bit: 80,
   bass_synth: 38,
+  supersaw: 81, // GM lead 2 (sawtooth)
+  synth_pluck: 80, // GM lead 1 (square): the nearest short synth
+  bass_808: 39, // GM synth bass 2
+  wobble_bass: 87, // GM lead 8 (bass + lead)
+  drum_machine: 0, // plays on the drum channel
+  transition_fx: 119, // GM reverse cymbal
   acoustic_guitar: 25,
   electric_guitar: 27,
   bass_guitar: 33,
@@ -144,7 +150,7 @@ function assignChannels(score: Score, warnings: string[]): ChannelPlan[] {
     if (sp) busy.set(ch, [...(busy.get(ch) ?? []), sp]);
   };
   const melodic: number[] = [];
-  score.tracks.forEach((tr, ti) => (tr.instrument === "drum_kit" ? take(ti, 9, false) : melodic.push(ti)));
+  score.tracks.forEach((tr, ti) => (isKit(tr.instrument) ? take(ti, 9, false) : melodic.push(ti)));
   const pending: number[] = [];
   for (const ti of melodic) {
     const prog = GM_PROGRAM[score.tracks[ti].instrument] ?? 0;
@@ -223,7 +229,7 @@ export function scoreToMidi(score: Score): MidiResult {
   let noteCount = 0;
   score.tracks.forEach((tr, ti) => {
     const { ch, late, span } = plan[ti];
-    const isDrum = tr.instrument === "drum_kit" || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument); // strokes, not pitches: no transpose
+    const isDrum = isKit(tr.instrument) || tr.instrument === "janggu" || JP_STROKES.has(tr.instrument); // strokes, not pitches: no transpose
     const ev: MEvent[] = [];
     ev.push(meta(0, 0x03, text(tr.name ?? tr.instrument)));
     ev.push(meta(0, 0x04, text(tr.instrument)));

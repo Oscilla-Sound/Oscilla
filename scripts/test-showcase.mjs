@@ -10,7 +10,7 @@
 import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { INSTRUMENT_NAMES, loadScoreFile, renderMusicToFileAsync } from "../dist/engine/index.js";
+import { INSTRUMENT_NAMES, INSTRUMENTS, loadScoreFile, renderMusicToFileAsync } from "../dist/engine/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCORE = join(root, "examples", "model_showcase.json");
@@ -30,7 +30,8 @@ console.log("score");
 const score = loadScoreFile(SCORE);
 const used = new Set(score.tracks.map((t) => t.instrument));
 // janggu: unpitched stroke map like drum_kit, kept out of the pitched showcase (2026-12-20)
-const expected = INSTRUMENT_NAMES.filter((n) => n !== "drum_kit" && n !== "choir" && n !== "janggu" && !["taiko", "tsuzumi", "japanese_perc"].includes(n));
+// the electronic instruments (`machine`): a score holds 32 tracks and the showcase is full; their guide examples test them
+const expected = INSTRUMENT_NAMES.filter((n) => !INSTRUMENTS[n].machine && n !== "drum_kit" && n !== "choir" && n !== "janggu" && !["taiko", "tsuzumi", "japanese_perc"].includes(n));
 check(expected.every((n) => used.has(n)), `a track for every model instrument (${expected.length})`);
 check((score.style ?? "") === "model", 'score style is "model"');
 

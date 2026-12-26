@@ -50,19 +50,19 @@ export const PitchBendPointSchema = z.object({
 
 export const AddOnsSchema = z
   .record(z.string(), z.number().min(0).max(1))
-  .describe('"model" style only: add-ons by id with a weight 0..1 (0 = off), e.g. {"mute.straight": 1, "vibrato": 0.5}. See list_instruments / SKILL.md for ids. Other styles ignore it.');
+  .describe('"model" style only (supersaw, synth_pluck, bass_808, wobble_bass, drum_machine: also "retro"): add-ons by id with a weight 0..1 (0 = off), e.g. {"mute.straight": 1, "vibrato": 0.5}. See list_instruments / SKILL.md for ids. Other styles ignore it.');
 
-export const VOWELS = ["a", "e", "i", "o", "u", "eo", "eu", "ae", "m"] as const;
+export const VOWELS = ["a", "e", "i", "o", "u", "eo", "eu", "ae", "aw", "m"] as const;
 export const VowelSchema = z
   .enum(VOWELS)
-  .describe('Sung vowel (voice; other instruments ignore it): "a" (father), "e" (Korean 에, close to bed), "i" (see), "o" (Korean 오, close to go), "u" (who), "eo" (Korean 어), "eu" (으), "ae" (애), "m" = hum with the mouth closed. Legato notes glide from one vowel to the next.');
+  .describe('Sung vowel (voice; other instruments ignore it): "a" (father), "e" (Korean 에, close to bed), "i" (see), "o" (Korean 오, close to go), "u" (who), "eo" (Korean 어), "eu" (으), "ae" (애), "aw" (English all, long), "m" = hum with the mouth closed. Legato notes glide from one vowel to the next.');
 export const SyllableSchema = z
   .string()
   .transform((s) => s.normalize("NFC").trim().toLowerCase())
   .refine(isSyllable, {
-    message: `Unknown syllable. Give one syllable per note: one Hangul syllable ("별"), or consonant + vowel + final in Latin letters ("la", "ha", "byeol"), or "m" (hum). Consonants: ${Object.keys(CONSONANTS).join(" ")}; vowels: a e i o u eo eu ae, also after y or w ("ya", "wa"); finals: n m ng l k t p.`,
+    message: `Unknown syllable. Give one syllable per note: one Hangul syllable ("별"), or consonant + vowel + final in Latin letters ("la", "ha", "byeol"), or "m" (hum). Consonants: ${Object.keys(CONSONANTS).join(" ")}; vowels: a e i o u eo eu ae aw, also after y or w ("ya", "wa"); finals: n m ng l k t p.`,
   })
-  .describe(`Sung syllable (voice, style "model"), one per note: a Hangul syllable, e.g. "별", or Latin letters: consonant + vowel + optional final, e.g. "la", "ha", "byeol". Consonants: ${Object.keys(CONSONANTS).join(" ")} (kk tt pp ss jj = Korean tense sounds); vowels a e i o u eo eu ae, also ya, wa…; finals n m ng l k t p. "m" hums. Wins over "vowel". The consonant is sung just before the beat, the vowel lands on it.`);
+  .describe(`Sung syllable (voice, style "model"), one per note: a Hangul syllable, e.g. "별", or Latin letters: consonant + vowel + optional final, e.g. "la", "ha", "byeol". Consonants: ${Object.keys(CONSONANTS).join(" ")} (kk tt pp ss jj = Korean tense sounds); vowels a e i o u eo eu ae aw, also ya, wa…; finals n m ng l k t p. "m" hums. Wins over "vowel". The consonant is sung just before the beat, the vowel lands on it.`);
 
 export const NoteSchema = z.object({
   pitch: z
@@ -125,7 +125,7 @@ export const TrackSchema = z.object({
     .optional()
     .describe('Distance from the listener (0 = front … 1 = back): farther = a little quieter, wetter (more reverb), slightly later and duller (air). Omitted: the instrument\'s usual seat under seating "auto" (brass, percussion, choir at the back), else front.'),
   transpose: z.number().int().min(-48).max(48).default(0).describe("Semitones added to every pitch (ignored for drum_kit)."),
-  reverb_send: z.number().min(0).max(1).optional().describe("0..1 amount sent to reverb. Default: 1 for most instruments, 0.25 for bass_synth/drum_kit."),
+  reverb_send: z.number().min(0).max(1).optional().describe("0..1 amount sent to reverb. Default: 1 for most instruments, 0.25 for bass_synth/drum_kit, less for the electronic basses and drum_machine."),
   delay_send: z.number().min(0).max(1).optional().describe("0..1 amount sent to the score's delay (only if score.delay is set). Default 0.5 for melodic instruments, 0 otherwise."),
   repeat: z
     .object({

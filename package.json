@@ -1,6 +1,6 @@
 {
   "name": "oscilla-mcp",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "mcpName": "io.github.Oscilla-Sound/oscilla",
   "description": "MCP server and CLI for music generation: AI coding agents compose songs, game BGM and sound effects as JSON scores and render them offline to WAV or MIDI. Chip, retro and physically modelled acoustic instruments, pure TypeScript.",
   "type": "module",
@@ -27,7 +27,7 @@
     "demo": "node dist/cli.js demo out",
     "verify": "node scripts/test-showcase.mjs",
     "verify:full": "node scripts/verify.mjs",
-    "test": "npm run build && node scripts/test-pedals.mjs && node scripts/test-edit.mjs && node scripts/test-parallel.mjs && node scripts/test-stream.mjs && npm run verify",
+    "test": "npm run build && node scripts/test-pedals.mjs && node scripts/test-edit.mjs && node scripts/test-parallel.mjs && node scripts/test-stream.mjs && node scripts/test-voice.mjs && npm run verify",
     "build:site": "npm run build && node scripts/build-site.mjs",
     "prepublishOnly": "npm run clean && npm run build",
     "studio": "node tools/studio/server.mjs",
