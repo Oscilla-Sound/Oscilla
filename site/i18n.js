@@ -225,7 +225,7 @@
       "읽기 전용 악보. 16분음표 격자 기준으로 채보, 조표는 음 구성 기반 추정. 콘트라베이스는 실음보다 한 옥타브 위로 기보. 음소거는 메인 스레드 외부에서 렌더링한 위상 반전 스템으로 해당 트랙을 샘플 단위로 상쇄.",
     "Oscilla Full Songs — read-only arrangement, abcjs notation, MIDI & WAV export": "Oscilla 전곡 듣기 — 읽기 전용 편곡, abcjs 악보, MIDI & WAV 내보내기",
     "Buffering chunk…": "구간 버퍼링 중…", "Buffering chunk at seek position…": "이동한 위치의 구간 버퍼링 중…",
-    "Streaming first 2 bars…": "처음 2마디 스트리밍 중…",
+    "Preparing the sound…": "소리 준비 중…", "Loading…": "준비 중…",
 
     // violin card
     "Drag to rotate · Live 3D ASCII": "끌어서 회전 · 실시간 3D ASCII", "Pause": "일시정지",

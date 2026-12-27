@@ -1,6 +1,7 @@
 // Web Worker: progressive time-sliced per-track stem streamer for songs.html.
 //
-// in:  { id, kind: "stream", score } | { kind: "cancel", id }
+// in:  { id, kind: "stream", score, holdSec } | { id, kind: "go" } | { kind: "cancel", id }
+//      The start of the song (holdSec seconds) is rendered at once, before anyone presses play; the rest waits for "go".
 // out: { id, kind: "chunk", chunkIndex, totalChunks, startSec, endSec, totalSec, tracks: [{ trackIdx, L, R }] }
 //      then { id, kind: "done", totalSec } | { id, kind: "error", error }
 //
@@ -13,6 +14,8 @@ import { DYNAMIC_MARKS, ScoreSchema, type Score } from "../../src/schema.js";
 
 const SR = 44100;
 let cancelledId = -1;
+let goId = -1;
+let wake: (() => void) | null = null;
 
 const dynNum = (l: number | string): number => (typeof l === "number" ? l : (DYNAMIC_MARKS as Record<string, number>)[l] ?? 0.8);
 
@@ -114,8 +117,13 @@ function expandNotes(track: Score["tracks"][number]) {
   return flat;
 }
 
-self.onmessage = (e: MessageEvent) => {
+self.onmessage = async (e: MessageEvent) => {
   const msg = e.data;
+  if (msg.kind === "go") {
+    goId = Math.max(goId, msg.id);
+    wake?.();
+    return;
+  }
   if (msg.kind === "cancel") {
     cancelledId = Math.max(cancelledId, msg.id ?? 0);
     return;
@@ -156,9 +164,10 @@ self.onmessage = (e: MessageEvent) => {
 
     const totalChunks = windows.length;
     for (let ci = 0; ci < totalChunks; ci++) {
+      const startSec = tempo.sec(windows[ci][0]);
+      while (startSec >= (msg.holdSec ?? 0) && goId < id) await new Promise<void>((r) => { wake = r; });
       if (cancelledId >= id) return;
       const [b0, b1] = windows[ci];
-      const startSec = tempo.sec(b0);
       const endSec = tempo.sec(b1);
       const slicedTempo = sliceTempo(score.bpm, score.tempo_changes, b0, b1);
       const slicedPedals = score.pedals
