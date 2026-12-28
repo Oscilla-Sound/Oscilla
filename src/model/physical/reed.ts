@@ -133,9 +133,13 @@ const LOWEST = 50;
  *    neighbours, so D5 stuck out after it. With these the brightness rises evenly.
  *  - Altissimo: with the default count, D#6 (87) speaks 6–10 dB weaker than its neighbours, and D6, E6, F6 and G6 (86, 88,
  *    89, 91) sound their octave up to 13 dB louder than the note itself: a sudden high beep. With one or two open holes the
- *    fundamental leads. C#6 (85) has the same weakness (7 dB), but every other count or vocal-tract strength tried put it
- *    20–50 cents out of tune. */
-const OPEN_HOLES: Record<number, number> = { 72: 2, 74: 3, 75: 3, 76: 6, 86: 2, 87: 2, 88: 1, 89: 2, 91: 1 };
+ *    fundamental leads.
+ *  - C#6 (85): as the first altissimo note its octave stood up to 7 dB over the note, and other counts put it 20–50 cents out
+ *    of tune. It is played as the top of the clarion instead (`altissimo` 86), with two holes and LIPS. */
+const OPEN_HOLES: Record<number, number> = { 72: 2, 74: 3, 75: 3, 76: 6, 85: 2, 86: 2, 87: 2, 88: 1, 89: 2, 91: 1 };
+
+/** notes with their own lip opening (× ζ) and breath (× γ), as a player sets them (design values) */
+const LIPS: Record<number, { lip: number; breath: number }> = { 85: { lip: 0.75, breath: 0.95 } };
 
 /** 2nd-order section with a phase query. */
 class Sos {
@@ -415,6 +419,8 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
     const lift = (c.lift * (reg - 1)) / 2;
     let gp = c.gammaP + lift, gf = c.gammaF + lift * 0.5;
     let zp = c.zetaP, zf = c.zetaF;
+    const lips = LIPS[n.midi];
+    if (lips) { gp *= lips.breath; gf *= lips.breath; zp *= lips.lip; zf *= lips.lip; }
     let bite = c.bite;
     if (art === "harmonics") { gp *= 0.95; gf = gp + (gf - gp) * 0.4; bite = 0; } // subtone-like: soft
     if (art === "sul_ponticello") { zp *= 1.25; zf *= 1.25; } // more reed in the mouth: brighter

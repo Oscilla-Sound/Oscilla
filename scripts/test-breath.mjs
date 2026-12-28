@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Where winds and brass breathe, looked up in the plan of a score (nothing is rendered, except two short string notes):
- * written rests, repeats, short rests, two parts on one track; and bow gestures beside plucked notes.
+ * written rests, repeats, short rests, two parts on one track, slurs; and bow gestures beside plucked notes.
  *      node scripts/test-breath.mjs
  */
 process.env.OSCILLA_CACHE = "off";
@@ -29,6 +29,12 @@ for (let bpm = 50; bpm < 200; bpm += 7) for (let b = 0; b < 8; b++) if (ends(pla
 same("a rest of exactly 0.1 s is a breath at every tempo", `${missed} missed`, "0 missed");
 same("a slurred note does not fill the rest", play([n("D5", 0, 3, { articulation: "legato" }), n("E5", 3.1, 1)]).split(" ")[0], "b0.00/3.000");
 same("two parts: the note that ends last fades", ends(play([n("C5", 0, 2), n("E5", 0.5, 0.5), n("G5", 3, 1)])), "b-b");
+let gaps = 0;
+for (let seed = 1; seed <= 20; seed++) {
+  const p = planScore(parseScore({ bpm: 60, style: "model", humanize: 1, seed, tracks: [{ instrument: "flute", notes: Array.from({ length: 10 }, (_, k) => n(k % 2 ? "E5" : "D5", 0.3 + k * 0.4, 0.4, k ? { articulation: "legato" } : {})) }] }), sr).notes;
+  for (let k = 0; k + 1 < p.length; k++) if (p[k].startSample + p[k].jobs[0].cut < p[k + 1].startSample) gaps++;
+}
+same("slurred notes leave no gap, even with humanize 1", `${gaps} gaps`, "0 gaps");
 for (const instrument of ["violin", "cello"]) for (const articulation of ["pizzicato", "col_legno"]) {
   let got = "plays";
   try {

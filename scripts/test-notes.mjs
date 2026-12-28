@@ -32,7 +32,6 @@ const KNOWN = {
   // the instrument's body: a resonance on the octave beside a gap on the note (these bodies were approved by ear)
   string_section: ["A3", "D#6"],
   contrabass: ["F1", "A1"],
-  piano: ["F#2", "A#2"],
   // the bottom of the bore: sharp at the softest breath only
   oboe: ["B3"],
   // the buzz (sawari) is part of the sound

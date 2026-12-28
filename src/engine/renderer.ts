@@ -821,6 +821,8 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     connected?: boolean;
     /** beat where the next, slurred note takes over (single-voice instruments): this one stops there */
     cutAt?: number;
+    /** … and the key of that next note, for its small timing deviation */
+    cutKey?: number;
     /** winds and brass: beat where the next, tongued note starts (the tongue stops this one just before) */
     tongueAt?: number;
     /** winds and brass: seconds since the player's last breath when this note starts; `end`: a breath follows it */
@@ -866,6 +868,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     const prevTop = new Map<number, number>();
     const prevIdx = new Map<number, number>(); // the previous note by start time
     const connected = new Set<number>(); // the previous note is still sounding when this one starts
+    const cutBy = new Map<number, number>(); // the note that does it
     const cutAt = new Map<number, number>(); // single-voice instruments: a slur into the next note ends this one
     let last: number | null = null;
     let lastEnd = -Infinity;
@@ -886,7 +889,10 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       if (tr.notes[i].start_beat <= lastEnd + 0.05) {
         connected.add(i);
         const n = tr.notes[i];
-        if (lastIdx >= 0 && (MONO.has(tr.instrument) || SAME_STRING_SLUR.has(tr.instrument)) && (n.articulation === "legato" || n.glide_beats)) cutAt.set(lastIdx, n.start_beat);
+        if (lastIdx >= 0 && (MONO.has(tr.instrument) || SAME_STRING_SLUR.has(tr.instrument)) && (n.articulation === "legato" || n.glide_beats)) {
+          cutAt.set(lastIdx, n.start_beat);
+          cutBy.set(lastIdx, i);
+        }
       }
       lastIdx = i;
       if (tops[i] !== null) last = tops[i];
@@ -968,7 +974,10 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
             ev.chord = chordMidis;
             ev.chordKey = hashSeed(ti, r, ni, 0);
           }
-          if (cutAt.has(ni) && pitches.length === 1) ev.cutAt = W(cutAt.get(ni)! + r * every);
+          if (cutAt.has(ni) && pitches.length === 1) {
+            ev.cutAt = W(cutAt.get(ni)! + r * every);
+            if (cutBy.has(ni)) ev.cutKey = hashSeed(ti, r, cutBy.get(ni)!, 0);
+          }
           const key = played(r, ni);
           if (air.has(key) && pitches.length === 1) ev.air = air.get(key);
           if (tongueAt.has(key) && pitches.length === 1) ev.tongueAt = W(tongueAt.get(key)!);
@@ -1293,6 +1302,9 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
         tongueStop = true;
       }
     }
+    // a slur: this note lasts until the next one really starts (both have their own small timing deviation)
+    const late = ev.cutKey === undefined || hz <= 0 ? 0 : (mulberry32(hashSeed(ev.cutKey, 0x68756d))() * 2 - 1 - jit) * hz * 0.012;
+    if (late > 0 && !ev.segs && durSec >= tempo.sec(ev.start + ev.dur) - beat0 - 1e-9) durSec = Math.max(durSec, tempo.sec(ev.cutAt!) - t0 + late);
     // a sung phrase: one voice from the first note to the end of the last; it moves pitch and mouth between the notes itself
     let phrase: VoiceJob["phrase"];
     if (ev.segs) {
@@ -1388,7 +1400,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       continue;
     }
     const j = job(durSec, vel, 0);
-    if (ev.cutAt !== undefined) j.cut = Math.max(0, Math.round((tempo.sec(ev.cutAt) - t0 + (j.air ? 0.006 : 0.03)) * sr));
+    if (ev.cutAt !== undefined) j.cut = Math.max(0, Math.round((tempo.sec(ev.cutAt) - t0 + late + (j.air ? 0.006 : 0.03)) * sr));
     notes.push({ jobs: [j], ev, startSample, durSec });
   }
 

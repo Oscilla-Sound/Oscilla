@@ -84,7 +84,7 @@ const CLARINET: ClarinetPhysParams = {
   vent: 1,
   ventLoss: 3,
   clarion: 70,
-  altissimo: 85,
+  altissimo: 86,
   top: 92,
   vt: 60,
   vtQ: 25,
