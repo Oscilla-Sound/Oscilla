@@ -75,6 +75,80 @@
   .ep-chip[aria-current="true"] small {
     color: var(--ds-green-text);
   }
+  .sec-head {
+    margin: 0 0 14px;
+  }
+  .sec-head h2 {
+    margin: 0 0 2px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ds-ink-strong);
+  }
+  .sec-head p {
+    margin: 0;
+    color: var(--ds-sub);
+    font-size: 13.5px;
+  }
+  .ft-list {
+    display: grid;
+    gap: 8px;
+  }
+  .ft {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-r-m);
+    background: var(--ds-bg);
+  }
+  .ft.is-on {
+    border-color: var(--ds-green-500);
+  }
+  .ft button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ds-green-600);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .ft button:hover { background: var(--ds-green-500); }
+  .ft b {
+    display: block;
+    color: var(--ds-ink-strong);
+    font-size: 15px;
+  }
+  .ft small {
+    display: block;
+    color: var(--ds-sub);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ft time {
+    color: var(--ds-muted);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ft input {
+    display: none;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 4px 0 0;
+    accent-color: var(--ds-green-500);
+  }
+  .ft.is-on input { display: block; }
+  .ft-wait {
+    grid-column: 1 / -1;
+    margin: 4px 0 0;
+    color: var(--ds-green-text);
+    font-size: 13px;
+  }
+  .ft-wait:empty { display: none; }
   .dropzone {
     display: flex;
     flex-wrap: wrap;
@@ -428,12 +502,24 @@
     <div>
       <span class="ds-eyebrow">03 &nbsp; FULL SONGS &nbsp;·&nbsp; READ-ONLY SCORE</span>
       <h1>Full Songs</h1>
-      <p>Play full Oscilla scores rendered in a Web Worker, mute individual tracks via phase-inverted stems, inspect engraved sheet music, or drop your own score JSON.</p>
+      <p>Listen to finished songs, look inside the scores, mute single tracks, or drop your own score JSON.</p>
     </div>
     <span class="ds-tag is-green" id="epCount">8 episodes</span>
   </header>
 
+  <section class="ds-card" aria-labelledby="ftTitle">
+    <div class="sec-head">
+      <h2 id="ftTitle">Finished songs</h2>
+      <p>Your browser makes each song from its score when you press play, so there is a short wait. No audio files.</p>
+    </div>
+    <div class="ft-list" id="ftList"></div>
+  </section>
+
   <section class="ds-card">
+    <div class="sec-head">
+      <h2>Live scores</h2>
+      <p>Rendered in your browser. Look inside the score and mute single tracks.</p>
+    </div>
     <div class="ep-bar" id="epBar" role="group" aria-label="Bundled episodes"></div>
     <div class="dropzone" id="dropzone">
       <span>Drag and drop any Oscilla <code>score.json</code> here, or pick a file from disk.</span>
@@ -510,6 +596,7 @@
 
 <!--ENGINE-->
 <!--WORKER-->
+<!--SONG-WORKER-->
 <script id="episodes-manifest" type="application/json"><!--MANIFEST--></script>
 <script id="episodes-fallback" type="application/json"><!--EPISODES--></script>
 <script>
@@ -522,6 +609,7 @@
   let score, raw0, baseRaw, parts, file = "score", urls = [], currentEpId = null, styleOverride = "";
 
   const NAMES = {
+    supersaw: "Supersaw", synth_pluck: "Synth pluck", bass_808: "808 bass", wobble_bass: "Wobble bass", drum_machine: "Drum machine", transition_fx: "Risers & impacts",
     piano: "Piano", harp: "Harp", organ: "Organ", fm_ep: "Electric piano",
     violin: "Violin", cello: "Cello", contrabass: "Contrabass", string_section: "String section",
     pizzicato: "Pizzicato", pad_strings: "String pad", choir: "Choir pad", voice: "Voice",
@@ -988,6 +1076,7 @@
   }
 
   async function play() {
+    song.pause(); // one song at a time
     ensureMixer();
     if (streamDone && offset >= totalSec) offset = 0;
     startStream();
@@ -1105,7 +1194,11 @@
     const idx = m && +m[1] < parts.length ? +m[1] : null;
     const id = idx != null ? "part-" + idx : h === "full" ? "full" : "arrange";
     for (const b of $("parts").children) b.setAttribute("aria-current", String(b.id === "tab-" + id));
-    $("tab-" + id)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const tab = $("tab-" + id), bar = $("parts"); // scroll the tab bar only, never the page
+    if (tab) {
+      const d = tab.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      if (d.left < b.left) bar.scrollLeft -= b.left - d.left; else if (d.right > b.right) bar.scrollLeft += d.right - b.right;
+    }
     const isArr = id === "arrange";
     $("arr").style.display = isArr ? "block" : "none";
     $("paper").style.display = isArr ? "none" : "block";
@@ -1151,8 +1244,173 @@
     }
   }
 
+  // Finished songs: long pieces with many tracks. The browser renders the whole mix from its beginning on; playback starts
+  // as soon as the rest will keep ahead of it. There are no audio files: site/songs holds only the scores.
+  const FINISHED = [
+    ["house-on-a-clothesline", "The House on a Clothesline", 226, "A blanket on the washing line fills with wind, and the whole house floats up."],
+    ["no-landing", "No Landing", 186, "An astronaut wants to go home, but no star will let the feet touch the ground."],
+    ["off-the-clock", "Off the Clock", 177, "The office clock has ticked straight all its life. At six it slips off the beat and dances."],
+    ["last-train-to-hanyang", "Last Train to Hanyang", 198, "Asleep on the last train, awake in old Seoul under neon lights."],
+    ["orbit-zero", "Orbit Zero", 221, "A probe lost in space finds its way back home."],
+  ].filter(([id]) => id !== "orbit-zero" || !matchMedia("(hover: none) and (pointer: coarse)").matches); // 29 tracks need about 1 GB: too much for a phone
+  const SONG_SR = 44100;
+  const song = {
+    row: null, state: "off", // off | wait (making enough to play) | play | pause
+    ctx: null, worker: null, L: null, R: null, len: 0, frames: 0, all: false, cost: null, t0: 0, spent: 0, due: 0,
+    at: 0, base: 0, next: 0, nodes: [], timer: 0,
+    now() { return this.state === "play" ? Math.min(this.len, Math.max(this.at, this.ctx.currentTime - this.base)) : this.at; },
+    made() { return this.frames / SONG_SR; },
+    // seconds until playing from `at` will not run out of sound, going by how fast this device has been so far
+    left() {
+      if (this.all) return 0;
+      const { spent, cost: c } = this, made = this.made();
+      const i = Math.floor(made / 5);
+      if (!c || made < 2 || !(c[i] > 0)) return null;
+      const known = c[i] + ((c[i + 1] ?? c[i]) - c[i]) * (made / 5 - i);
+      const slow = (spent / known) * 1.2;
+      let wait = 0;
+      for (let k = i + 1; k < c.length && 5 * (k - 1) < this.len; k++) wait = Math.max(wait, (c[k] - known) * slow - Math.max(0, 5 * (k - 1) - this.at));
+      return made < Math.min(this.len, this.at + 3) ? Math.max(1, wait) : wait;
+    },
+    async open(row) {
+      this.close();
+      this.row = row; this.len = +row.dataset.sec; this.state = "wait";
+      this.ctx ??= new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SONG_SR });
+      this.ctx.resume();
+      this.timer = setInterval(() => this.tick(), 200);
+      paintSong();
+      try {
+        const res = await fetch(`./songs/${row.dataset.id}.json`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const d = await res.json();
+        if (this.row !== row) return;
+        const room = Math.ceil((this.len + 40) * SONG_SR);
+        this.L = new Int16Array(room); this.R = new Int16Array(room);
+        this.cost = d.cost;
+        const w = this.worker = new Worker(URL.createObjectURL(new Blob([$("song-worker-src").textContent], { type: "text/javascript" })));
+        w.onmessage = ({ data: m }) => {
+          if (w !== this.worker) return;
+          if (m.kind === "error") return this.fail(m.error);
+          if (m.kind === "done") { this.all = true; w.terminate(); this.worker = null; return this.tick(); }
+          if (m.kind !== "block" || m.at >= room) return;
+          const n = Math.min(m.L.length, room - m.at);
+          this.L.set(n < m.L.length ? m.L.subarray(0, n) : m.L, m.at);
+          this.R.set(n < m.R.length ? m.R.subarray(0, n) : m.R, m.at);
+          this.frames = m.at + n;
+          this.spent = (performance.now() - this.t0) / 1000;
+          this.tick();
+        };
+        w.onerror = (e) => this.fail(e.message || "worker");
+        this.t0 = performance.now(); this.spent = 0; this.due = 0;
+        w.postMessage({ score: d.score, gain: d.gain });
+      } catch (x) { if (this.row === row) this.fail(x.message); }
+    },
+    fail(text) {
+      this.close();
+      $("err").textContent = "Could not play the song: " + text;
+      $("err").style.display = "block";
+    },
+    close() {
+      clearInterval(this.timer);
+      this.hush();
+      this.worker?.terminate();
+      Object.assign(this, { row: null, state: "off", worker: null, L: null, R: null, frames: 0, all: false, cost: null, at: 0 });
+      paintSong();
+    },
+    hush() { for (const n of this.nodes) { n.onended = null; try { n.stop(); } catch {} } this.nodes = []; },
+    play() {
+      if (!this.row || this.state === "play") return;
+      this.ctx.resume();
+      if (this.at >= this.len - 0.05) this.at = 0;
+      this.state = "wait";
+      this.tick();
+    },
+    pause() {
+      if (this.state !== "play" && this.state !== "wait") return;
+      this.at = this.now(); this.state = "pause"; this.hush(); paintSong();
+    },
+    seek(t) {
+      const going = this.state === "play";
+      this.at = Math.max(0, Math.min(t, this.all ? this.len : this.made() - 0.5));
+      this.hush();
+      if (going) this.state = "wait";
+      this.tick();
+    },
+    tick() {
+      if (!this.row) return;
+      if (this.state === "wait" && this.L && this.left() === 0) {
+        this.next = Math.floor(this.at * SONG_SR);
+        this.base = this.ctx.currentTime + 0.06 - this.at;
+        this.state = "play";
+      }
+      if (this.state === "play") {
+        const t = this.now(), end = Math.min(this.frames, Math.ceil(this.len * SONG_SR));
+        if (t >= this.len) { this.hush(); this.at = 0; this.state = "pause"; }
+        else if (!this.all && t > this.made() - 0.05) { this.at = this.made(); this.hush(); this.state = "wait"; } // ran out: wait for more
+        // hand over the next seconds, one second at a time
+        while (this.state === "play" && this.next < end && this.next / SONG_SR < t + 6) {
+          const n = Math.min(SONG_SR, end - this.next);
+          if (n < SONG_SR && !this.all && end < this.len * SONG_SR && this.next / SONG_SR > t + 1) break; // rather a full second later
+          const buf = this.ctx.createBuffer(2, n, SONG_SR);
+          [this.L, this.R].forEach((from, ch) => {
+            const to = buf.getChannelData(ch);
+            for (let i = 0; i < n; i++) to[i] = from[this.next + i] / 32767;
+          });
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(Math.max(0, this.base + this.next / SONG_SR));
+          src.onended = () => { this.nodes = this.nodes.filter((x) => x !== src); };
+          this.nodes.push(src);
+          this.next += n;
+        }
+      }
+      paintSong();
+    },
+  };
+  function waitText() {
+    const left = song.left(), now = performance.now() / 1000;
+    if (left === null || song.made() < 5) return "Your browser is making this song now. Hold on a moment…";
+    // count down calmly: only move the promised time when the estimate is well off it
+    const due = song.t0 / 1000 + song.spent + left;
+    if (!song.due || song.due < now + 1 || Math.abs(due - song.due) > 5 + 0.25 * (song.due - now)) song.due = Math.max(due, now + 1);
+    const s = song.due - now;
+    if (s > 90) return `Your browser is making this song now. About ${Math.ceil(s / 60)} min to go…`;
+    return `Your browser is making this song now. About ${s > 10 ? 5 * Math.ceil(s / 5) : Math.ceil(s)} s to go…`;
+  }
+  const setText = (el, t) => { if (el.dataset.src !== t) { el.dataset.src = t; el.textContent = t; } };
+  function paintSong() {
+    for (const r of $("ftList").children) {
+      const on = r === song.row, st = on ? song.state : "off", going = st === "play" || st === "wait";
+      const b = r.querySelector("button"), len = +r.dataset.sec, at = on ? song.now() : 0, bar = r.querySelector("input");
+      r.classList.toggle("is-on", on);
+      setText(b, going ? "❚❚" : "▶");
+      if (b.dataset.going !== String(going)) { b.dataset.going = String(going); b.setAttribute("aria-label", (going ? "Pause" : "Play") + ": " + r.dataset.title); }
+      setText(r.querySelector("time"), on ? `${fmt(at)} / ${fmt(len)}` : fmt(len));
+      setText(r.querySelector(".ft-wait"), st === "wait" ? waitText() : "");
+      if (on) {
+        if (document.activeElement !== bar || !bar.matches(":active")) bar.value = at;
+      }
+    }
+  }
+  $("ftList").replaceChildren(...FINISHED.map(([id, title, sec, story]) => {
+    const r = document.createElement("div");
+    r.className = "ft";
+    Object.assign(r.dataset, { id, title, sec });
+    r.innerHTML = `<button type="button">▶</button><div><b>${title}</b><small>${story}</small></div><time></time><p class="ft-wait" role="status"></p><input type="range" min="0" max="${sec}" step="0.1" value="0" aria-label="Position">`;
+    r.querySelector("button").onclick = () => {
+      if (song.row === r && (song.state === "play" || song.state === "wait")) return song.pause();
+      if (playing || waitingForAudio) pause();
+      $("err").style.display = "none";
+      if (song.row === r) song.play(); else song.open(r);
+    };
+    r.querySelector("input").onchange = (e) => song.seek(+e.target.value);
+    return r;
+  }));
+  paintSong();
+
   // Render episode picker
-  $("epCount").textContent = `${MANIFEST.length} episodes`;
+  $("epCount").textContent = `${FINISHED.length + MANIFEST.length} episodes`;
   $("epBar").replaceChildren(...MANIFEST.map((ep) => {
     const b = document.createElement("button");
     b.type = "button";

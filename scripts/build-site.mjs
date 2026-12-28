@@ -110,10 +110,12 @@ const withI18n = (html) => html.replace(/<\/body>/i, () => `${i18nTag}\n</body>`
 {
   const engineJs = await bundle(join(siteDir, "score", "entry.ts"), "ScorePage");
   const workerJs = await bundle(join(siteDir, "score", "worker.ts"));
+  const songWorkerJs = await bundle(join(siteDir, "score", "song.worker.ts"));
   const tpl = readFileSync(join(siteDir, "score", "template.html"), "utf8");
   const html = tpl
     .replace("<!--ENGINE-->", () => `<script>/* abcjs (MIT) bundled */${engineJs}</script>`)
     .replace("<!--WORKER-->", () => `<script id="worker-src" type="text/plain">${workerJs}</script>`)
+    .replace("<!--SONG-WORKER-->", () => `<script id="song-worker-src" type="text/plain">${songWorkerJs}</script>`)
     .replace("<!--MANIFEST-->", () => safeInlineJson(JSON.stringify(manifest)))
     .replace("<!--EPISODES-->", () => safeInlineJson(JSON.stringify(episodesMap)));
   writeFileSync(join(siteDir, "songs.html"), withI18n(html));
