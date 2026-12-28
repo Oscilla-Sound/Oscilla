@@ -127,12 +127,15 @@ export interface ReedPhys {
 const C = 343; // speed of sound, m/s
 /** lowest written note's sounding pitch (D3) and the lowest altissimo-fingering offset */
 const LOWEST = 50;
-/** altissimo fingering chart exceptions (sounding midi → open holes below the vents). Design values (estimate): real
- *  altissimo fingerings differ note by note. With the default count, D#6 (87) speaks 6–10 dB weaker than its
- *  neighbours, and D6, E6, F6 and G6 (86, 88, 89, 91) sound their octave up to 13 dB louder than the note itself: a sudden
- *  high beep. With one or two open holes the fundamental leads. C#6 (85) has the same weakness (7 dB), but every other
- *  count or vocal-tract strength tried put it 20–50 cents out of tune. */
-const ALT_OPEN: Record<number, number> = { 86: 2, 87: 2, 88: 1, 89: 2, 91: 1 };
+/** fingering chart exceptions (sounding midi → open holes below the fingering, or below the vents in the altissimo). Design
+ *  values (estimate): real fingerings differ note by note.
+ *  - Clarion C5, D5, D#5, E5 (72, 74–76): with the default count C5 was dull (its 3rd partial 19 dB down) between bright
+ *    neighbours, so D5 stuck out after it. With these the brightness rises evenly.
+ *  - Altissimo: with the default count, D#6 (87) speaks 6–10 dB weaker than its neighbours, and D6, E6, F6 and G6 (86, 88,
+ *    89, 91) sound their octave up to 13 dB louder than the note itself: a sudden high beep. With one or two open holes the
+ *    fundamental leads. C#6 (85) has the same weakness (7 dB), but every other count or vocal-tract strength tried put it
+ *    20–50 cents out of tune. */
+const OPEN_HOLES: Record<number, number> = { 72: 2, 74: 3, 75: 3, 76: 6, 86: 2, 87: 2, 88: 1, 89: 2, 91: 1 };
 
 /** 2nd-order section with a phase query. */
 class Sos {
@@ -248,6 +251,9 @@ export function tuneCents(midi: number, h: number, tb: Tuning = TUNE): number {
   return hh < 0.5 ? at(tb.p) + (at(tb.m) - at(tb.p)) * hh * 2 : at(tb.m) + (at(tb.f) - at(tb.m)) * (hh - 0.5) * 2;
 }
 
+/** s until the breath turbulence is fully there in the chalumeau (design value) */
+const SETTLE = 0.1;
+
 /** which bore resonance a note plays on: 1 (chalumeau), 3 (clarion, a twelfth), 5 (altissimo), 7 (top altissimo) */
 export const registerOf = (c: ReedPhys, midi: number) => (midi >= c.top ? 7 : midi >= c.altissimo ? 5 : midi >= c.clarion ? 3 : 1);
 
@@ -272,10 +278,12 @@ function hole(kh: number, wr: number, sr: number): { alpha: number; beta: number
 export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
   return (n: NoteInfo, io: PhysIO): Float32Array => {
     // flow turbulence follows how hard the player blows: smooth when soft, rough only when loud
-    // (the tongue's release is turbulent whatever the dynamic: full turbulence at the start, settling in ~40 ms;
-    // it also helps the soft low notes find their register, as a real attack does)
+    // (from the clarion up the tongue's release is turbulent whatever the dynamic: full turbulence at the start, settling
+    // in ~40 ms. In the chalumeau there is no register vent to hold the note, and noise during the attack threw about one
+    // note in 500 onto its twelfth, a real crack: there the turbulence comes in as the note settles, over SETTLE s)
+    const chalumeau = registerOf(c, n.midi) === 1;
     const turbSus = c.noise * turbulence(n.h, 0.15);
-    const turbOn = c.noise - turbSus;
+    const turbOn = chalumeau ? 0 : c.noise - turbSus;
     const turbK = Math.exp(-1 / (0.04 * io.sr));
     let turbE = 1;
     const sr = io.sr;
@@ -290,7 +298,7 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
     // fingering: the chalumeau fingering a twelfth (or two octaves + a third) below; open holes below it
     const fingering = n.midi - Math.round(12 * Math.log2(reg));
     // altissimo fingerings are cross-fingerings: the holes below the vents stay mostly closed (one open)
-    const nOpen = Math.max(0, Math.min(reg >= 5 ? ALT_OPEN[n.midi] ?? c.altHoles : c.holes, Math.round(fingering - LOWEST)));
+    const nOpen = Math.max(0, Math.min(OPEN_HOLES[n.midi] ?? (reg >= 5 ? c.altHoles : c.holes), Math.round(fingering - LOWEST)));
     // tone holes follow a fingering chart (estimate): the open holes below the fingering sit where the notes one,
     // two… semitones lower have theirs (position ≈ the quarter wavelength of that note), so spacing grows down
     // the body; radius and chimney are graded from the upper joint to the lower one.
@@ -502,7 +510,7 @@ export function clarinetVoice(c: ReedPhys, tune: Tuning = TUNE): PhysicalVoice {
       else if (Q >= 0) u = A * ((-A + Math.sqrt(A * A + 4 * G * Q)) / (2 * G));
       else u = -A * ((-A + Math.sqrt(A * A - 4 * G * Q)) / (2 * G));
       nz = nzp * nz + (1 - nzp) * (io.rng() * 2 - 1);
-      if (u > 0) u *= 1 + (turbSus + turbOn * (turbE *= turbK)) * 4 * nz;
+      if (u > 0) u *= 1 + (turbSus * (chalumeau ? Math.min(1, t / SETTLE) ** 2 : 1) + turbOn * (turbE *= turbK)) * 4 * nz;
       uPrev = u;
       const p = (u + K) / G;
       icPrev = gC * (p - pPrev) - icPrev;

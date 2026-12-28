@@ -62,7 +62,7 @@ Every part is a small class with a single `tick()`. So the model code reads like
 
 Until 2026-12-28 slurred notes were left out, the limit was 150 ms and the track dynamics were ignored. A listener heard it: slurred notes came 70–190 ms late on the flute and up to 150 ms on the trumpet, soft flute entries 125–230 ms. Now slurs get the lead too, all of it, with a 10 ms crossfade; in the dropped part a slurred voice is blown at least at mf, because in a real slur the air is already moving. A soft flute note starts with a small 60 ms puff (`puff` in `jet.ts`).
 
-**The player's breath (winds and brass, 2026-12-28).** Before, a note kept one pressure to its end and stopped. Now the renderer knows where a rest of 0.1 s or more follows, and the player's effort (h: breath pressure and embouchure, not the output level) fades over the last 40 % of that note, at most 0.5 s: about 5–9 dB softer at the written end, with a longer release. Along one breath the effort sinks by up to 0.12 and is fresh again after the rest. Design values, approved by ear.
+**The player's breath (winds and brass, 2026-12-28).** Before, a note kept one pressure to its end and stopped. Now the renderer knows where a rest of 0.1 s or more follows, and the player's effort (h: breath pressure and embouchure, not the output level) fades over the last 40 % of that note, at most 0.5 s: about 5–9 dB softer at the written end, with a longer release. Along one breath the effort sinks by up to 0.12 and is fresh again after the rest. Design values, approved by ear. Rests are looked up in the line as it is played: a written `R` is the same as an empty place, a repeat without a gap goes on in the same breath, and of two overlapping parts the note that ends last fades (`scripts/test-breath.mjs`).
 
 ## 4. Structure of each instrument
 
@@ -121,7 +121,7 @@ wave arriving at the bridge → body mode bank (its dense modes form the bridge 
 - **Shared hammer (2026-12-28):** the contact is computed on one string, which had to stop the whole hammer. In the treble it stayed for about 1.5 periods, where the force has a null at the note itself, so A#5–C6 sounded an octave up. Now one string feels only its share of the mass, fading in from D5 to D6 (`mShare`).
 - **String:** stiffness dispersion through an all-pass filter chain. For each note, a numeric search sets the coefficients so the partials match f_k = k·f₀·√(1+Bk²).
 - **Unison:** 1–3 strings per key, detuned by a few cents, coupled at the bridge. This produces a fast-decaying part (prompt sound) and a long-lasting part (after-sound).
-- **Soundboard:** commuted synthesis. The soundboard response is pre-multiplied into the hammer force that excites the string. Three extra modes fill gaps of this board near 113 Hz and at E6 (2026-12-28). A#2 and F#2 still have a strong octave.
+- **Soundboard:** commuted synthesis. The soundboard response is pre-multiplied into the hammer force that excites the string. Three extra modes fill gaps of this board near 113 Hz and at E6, and four more even out C#7 and D7, which were 12–15 dB apart (2026-12-28). A#2 and F#2 still have a strong octave.
 - **Phantom partials:** added for low and middle notes, from longitudinal vibration.
 - **Dampers:** releasing a key lowers the damper. The top ~1.5 octaves (midi 90 and above) have no dampers.
 
@@ -135,7 +135,7 @@ sound = sum of the time derivatives of volume flow leaving the open holes and th
 - **Reed:** a valve closed by the pressure difference. The flow u = ζ(1−x)√|γ−p| is solved in closed form (the dimensionless notation of Dalmont et al. 2003). Reed displacement is a second-order oscillator.
 - **Tone-hole lattice:** each open side hole is a branch junction on the bore. The hole impedance is inertance plus resistance, using the equations of Keefe 1982. **The cutoff frequency where the highs fall off comes from this lattice, not from a filter.**
 - **Bell and radiation:** the bell is a 3-step stepped horn. The open end follows the Levine–Schwinger reflection.
-- **Registers:** the register hole selects the clarion (3rd resonance), altissimo (5th) and top register (7th).
+- **Registers:** the register hole selects the clarion (3rd resonance), altissimo (5th) and top register (7th). The number of open holes is set note by note where the default sounds uneven: C5, D5, D#5, E5 and D6–G6 (`OPEN_HOLES`). Below the clarion no register hole holds the note, and breath noise during the attack threw about one note in 500 onto its twelfth (a crack), so there the turbulence comes in as the note settles (`SETTLE`).
 - **Top register held at mf:** at full dynamic the breath and the reed opening pushed the reed shut on the top notes. A6 and up lost their pitch, and the note burst out loudly on the release as the breath fell back through the working range. In the 7th-resonance register the reed state now stops at h = 0.7 (`TOP_H`, design value), as a player holds the embouchure there. B6 and C7 did not hold their pitch at any dynamic, so the range ends at A#6.
 
 Most of the lessons in section 6 came from this instrument.
@@ -147,6 +147,7 @@ Most of the lessons in section 6 came from this instrument.
   - **Narrow staple of the double reed:** adds the loss where air passing the reed slit does not fully recover its pressure (Vergez et al. 2003). The effective opening is A/√(1+ψA²).
   - **Octave key:** a cone has all harmonics, so the register jumps by an octave instead of the clarinet's twelfth.
 - **Player:** looser lips for lower notes, tighter above the octave, more breath for higher notes.
+- **Embouchure exceptions (`OBOE_CHART`, design values):** some notes jumped to an upper resonance now and then (D5 up to 1 soft performance in 6), from the breath noise of the attack. Unlike on the clarinet, letting that noise in later made it worse, so ten notes have their own lip opening and breath: the nearest values to the usual ones that held in 160 performances or more.
 
 ### 4-7. Flute (`physical/jet.ts`)
 
@@ -609,7 +610,7 @@ There was a shared accent add-on from the additive engine days (+4–6 dB), the 
 At first, breath turbulence was multiplied into the flow **at a constant ratio**, so pp was actually rougher (clarinet A3: p −24 dB, f −32 dB). Turbulence grows with flow speed (Reynolds number), so we changed it to follow velocity with `lo + (1−lo)·h²`. lo is 0.15 for woodwinds and brass and 0.35 for the flute (a flute should have a little breath noise even when played softly). But the **first 40 ms of the tongue release** really are rough, so the original turbulence is kept there. Without this first disturbance, low oboe notes at pp could not find their resonance. As a result, the rough component of woodwinds at soft dynamics dropped from −24 to −29 dB to −39 to −44 dB.
 
 ### 6-7. Level correction works per note group, so neighboring notes differ
-Physical models have a different radiation efficiency for each fingering, so notes within the same 3-semitone group differ by ±3–5 dB. This is still an open task.
+Physical models have a different radiation efficiency for each fingering, so notes within the same 3-semitone group differ by ±3–5 dB. This is still an open task, except for the taepyeongso, whose lips and breath are set note by note: it is matched note by note (`levelStep: 1`, spread 2.5 dB → under 0.5 dB).
 
 ### 6-8. Sliding notes only where the instrument can actually do it
 AIs writing scores often add glides between notes or scoops from below as "expression". But flute, oboe, clarinet, trumpet, horn, piano, harp and mallets cannot slide pitch continuously. At first we turned wide glides into semitone steps, but even semitone steps 0.05 seconds apart sounded like a smeared "zuuung" to the ear. So each instrument has a range it can slide continuously (`slideCents`) and whether it runs across frets beyond that (`slideRuns`).
@@ -655,7 +656,7 @@ Front-to-back distance (`row`) does only what distance does to sound in a hall (
 **Showcase test:** 28 tracks (the three guitar sections, the gayageum and geomungo sections and the female voice section come before the finale; the taepyeongso is registered but not in the showcase), 294 seconds rendered in about 108 seconds (faster than real time). 0 clipping, limiter 0 dB, and every instrument's section level is within 8 dB of the median (acoustic +1.9, electric −0.7, bass −2.0, gayageum −3.2, geomungo −5.1, female voice v3 +3.6 dB).
 
 **Known issues**
-- Some very softly blown low notes (oboe C#4–D4, clarinet A3 and F4) sometimes jump to an upper resonance, depending on the random seed used for rendering.
+- Reeds could jump to an upper resonance (a crack) in a few performances out of a hundred, depending on the random seed used for rendering. Fixed for clarinet, oboe and taepyeongso (4-6, 4-14); `scripts/test-notes.mjs` plays each of their notes 120 times to keep it so.
 - The dynamic range of brass and oboe is narrower than the target (12–20 dB) in some registers.
 - The attack of low brass notes is slow at 0.1–0.3 s.
 - The attack of the trumpet's highest notes is 5–9 dB louder than the sustain (a "pop").

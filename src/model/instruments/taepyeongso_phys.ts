@@ -49,15 +49,21 @@ export const TPS_TUNE: OboeTuning = {
 const CHART: ReedShape["chart"] = {
   60: { holes: 6, lip: 1.6, breath: 0.8 },
   61: { holes: 6, lip: 1.4, breath: 0.75 },
-  62: { holes: 6, lip: 1.2, breath: 0.85 },
-  65: { holes: 8, lip: 1, breath: 0.75 },
+  62: { holes: 6, lip: 1.2, breath: 0.72 },
+  63: { holes: 3, lip: 1.7, breath: 0.68 },
+  64: { holes: 6, lip: 1, breath: 0.92 },
+  65: { holes: 8, lip: 1.2, breath: 0.75 },
   66: { holes: 8, lip: 1.6, breath: 0.85 },
   67: { holes: 3, lip: 1.6, breath: 0.85 },
-  68: { holes: 6, lip: 1.4, breath: 0.85 },
+  68: { holes: 6, lip: 1.68, breath: 0.78 },
   69: { holes: 5, lip: 0.85, breath: 0.8 },
-  76: { holes: 5, lip: 0.85, breath: 0.9 },
+  71: { holes: 6, lip: 1, breath: 0.92 },
+  72: { holes: 5, lip: 1.15, breath: 0.92 },
+  75: { holes: 4, lip: 1, breath: 1 },
+  76: { holes: 4, lip: 0.85, breath: 0.9 },
   77: { holes: 6, lip: 1, breath: 0.75 },
   78: { holes: 3, lip: 1.2, breath: 1 },
+  80: { holes: 3, lip: 1.25, breath: 1.12 },
 };
 
 const META: { [K in keyof TpsParams]: ParamMeta } = {
@@ -163,6 +169,7 @@ export function taepyeongsoSpec(p: TpsParams, tune: OboeTuning = TPS_TUNE): Mode
     phase: { rule: "random", align: () => 0 },
     physical: oboeVoice(p, tune, { lowest: p.boreLow, bellN: p.bellN, bellPow: p.bellPow, chart: CHART }),
     onsetLead: true,
+    levelStep: 1, // the chart sets lips and breath note by note
     addons: [
       // a wide breath-and-lip vibrato that starts late on held notes (playing practice, estimate)
       { id: "vibrato", params: { depth: p.vibDepth, rate: p.vibRate, delay: p.vibDelay, fade: 0.5, ampDb: p.vibAmp, jitter: 0.2 } },

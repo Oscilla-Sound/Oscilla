@@ -241,6 +241,23 @@ function hole(kh: number, wr: number, sr: number): { alpha: number; beta: number
 
 type Kind = 0 | 1 | 2 | 3; // main, lattice gap, tail, bell
 
+/**
+ * Oboe embouchure exceptions (sounding midi →): notes that jumped to an upper resonance in some performances, now and then
+ * even on a plain note. Design values: the nearest lips and breath to the usual ones that held in 160 performances each.
+ */
+const OBOE_CHART: ReedShape["chart"] = {
+  58: { holes: 6, lip: 1.2, breath: 1 },
+  59: { holes: 6, lip: 1.2, breath: 1.08 },
+  61: { holes: 6, lip: 1, breath: 1.08 },
+  62: { holes: 6, lip: 1.2, breath: 1 },
+  63: { holes: 6, lip: 1.2, breath: 1 },
+  64: { holes: 6, lip: 1.2, breath: 0.92 },
+  65: { holes: 6, lip: 1.4, breath: 0.92 },
+  69: { holes: 6, lip: 1.2, breath: 1 },
+  74: { holes: 6, lip: 1, breath: 0.85 },
+  75: { holes: 6, lip: 0.85, breath: 1 },
+};
+
 export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: ReedShape): PhysicalVoice {
   return (n: NoteInfo, io: PhysIO): Float32Array => {
     // flow turbulence follows how hard the player blows: smooth when soft, rough only when loud
@@ -254,7 +271,7 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
     const m2s = sr / C;
     const art = n.articulation;
     const reg = oboeRegister(c, n.midi);
-    const own = shape?.chart?.[n.midi];
+    const own = (shape ? shape.chart : OBOE_CHART)?.[n.midi];
     const lowest = shape ? shape.lowest : LOWEST;
     const bellFr = shape ? Array.from({ length: shape.bellN }, (_, k) => Math.pow((k + 1) / shape.bellN, shape.bellPow)) : [0.2, 0.5, 1];
     const len = Math.max(64, Math.ceil((n.dur + c.release + 0.15) * sr));

@@ -6,7 +6,9 @@
  *   pitch             more than 30 cents away
  *   quiet, late       far weaker or slower to speak than the notes around it
  *   noise             little of the sound belongs to the note
- * Notes listed in KNOWN are reported, not failed: they wait for a decision by ear. About 30 s on six processes (never more
+ * Then the reeds (clarinet, oboe, taepyeongso), each note 120 times as different performances: none may crack (jump to an
+ * overtone). It is rare, so one try per note does not show it.
+ * Notes listed in KNOWN are reported, not failed: they wait for a decision by ear. About a minute on six processes (never more
  * than a third of the cores).
  *      node scripts/test-notes.mjs                 every instrument
  *      node scripts/test-notes.mjs clarinet oboe   only these
@@ -32,7 +34,7 @@ const KNOWN = {
   contrabass: ["F1", "A1"],
   piano: ["F#2", "A#2"],
   // the bottom of the bore: sharp at the softest breath only
-  oboe: ["A#3", "B3"],
+  oboe: ["B3"],
   // the buzz (sawari) is part of the sound
   shamisen: ["C3", "C5", "D5"],
   // the moving filter fools a short look: 13 cents over 4 s
@@ -80,6 +82,36 @@ function measure(instrument, midi, velocity) {
   };
 }
 
+/** reeds: the notes with no register hole open, or a weak one, may crack (sounding midi, low to high) */
+const REEDS = { clarinet: [50, 69], oboe: [58, 77], taepyeongso: [60, 81] };
+
+/** how many of 120 performances of a note jump to an overtone: far more of it than the same note usually has */
+function cracks(instrument, midi) {
+  const f = 440 * 2 ** ((midi - 69) / 12), from = Math.round(0.14 * sr), n = Math.round(0.2 * sr);
+  let bad = 0;
+  for (const velocity of [0.35, 0.6, 0.85]) {
+    const tone = [];
+    for (let seed = 1; seed <= 8; seed++) {
+      const { channels: [x] } = renderScore(parseScore({ bpm: 60, style: "model", reverb: 0, humanize: 0.3, seating: "none", normalize: false, seed, tracks: [{ instrument, notes: Array.from({ length: 5 }, (_, i) => ({ pitch: midiToName(midi), start_beat: 0.1 + 0.8 * i, duration_beats: 0.4, velocity, vibrato: "none" })) }] }));
+      for (let i = 0; i < 5; i++) {
+        const level = (k) => {
+          let re = 0, im = 0;
+          for (let j = 0; j < n; j++) {
+            const v = x[Math.round((0.1 + 0.8 * i) * sr) + from + j] * (0.5 - 0.5 * Math.cos((2 * Math.PI * j) / n)), w = (2 * Math.PI * f * k * j) / sr;
+            re += v * Math.cos(w);
+            im += v * Math.sin(w);
+          }
+          return db(re * re + im * im);
+        };
+        tone.push(level(1) - Math.max(level(2), level(3), level(4), level(5)));
+      }
+    }
+    const usual = median(tone);
+    bad += tone.filter((t) => t < -8 && t < usual - 12).length;
+  }
+  return bad;
+}
+
 function judge(all) {
   const key = (r, d = 0) => `${r.instrument}|${r.midi + d}|${r.velocity}`;
   const by = new Map(all.map((r) => [key(r), r])), found = new Map();
@@ -103,7 +135,7 @@ function judge(all) {
 }
 
 if (process.send) {
-  process.on("message", (job) => (job ? process.send(VEL.map((v) => measure(...job, v))) : process.exit(0)));
+  process.on("message", (job) => (!job ? process.exit(0) : process.send(job[0] === "cracks" ? [{ instrument: job[1], midi: job[2], cracks: cracks(job[1], job[2]) }] : VEL.map((v) => measure(...job, v)))));
   process.send([]);
 } else {
   const only = process.argv.slice(2);
@@ -114,15 +146,18 @@ if (process.send) {
     const [lo, hi] = INSTRUMENTS[name].range.map(parsePitch);
     for (let m = lo; m <= hi; m++) jobs.push([name, m]);
   }
+  for (const [name, [lo, hi]] of Object.entries(REEDS)) if (!only.length || only.includes(name)) for (let m = lo; m <= hi; m++) jobs.push(["cracks", name, m]);
   const workers = Math.max(1, Math.min(6, Math.floor(availableParallelism() / 3)));
   const codes = await Promise.all(Array.from({ length: workers }, () => new Promise((done) => {
     const w = fork(fileURLToPath(import.meta.url));
     w.on("message", (r) => { all.push(...r); w.send(jobs.shift() ?? null); });
     w.on("exit", done);
   })));
-  const found = judge(all), known = [], fresh = [];
+  const tried = all.filter((r) => "cracks" in r), notes = all.filter((r) => !("cracks" in r));
+  const found = judge(notes), known = [], fresh = [];
+  for (const r of tried) if (r.cracks) fresh.push([`${r.instrument} ${midiToName(r.midi)}`, [`cracks to an overtone ${r.cracks} times in 120`]]);
   for (const [k, v] of found) (KNOWN[k.split(" ")[0]]?.includes(k.split(" ")[1]) ? known : fresh).push([k, v]);
-  console.log(`${all.length} notes in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  console.log(`${notes.length} notes${tried.length ? ` and ${tried.length * 120} repeats` : ""} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (known.length) console.log(`known, waiting for a decision by ear: ${known.map(([k]) => k).join(", ")}`);
   for (const [k, v] of fresh) console.log(`✖ ${k}: ${v.join(" | ")}`);
   const ok = !fresh.length && codes.every((c) => c === 0);

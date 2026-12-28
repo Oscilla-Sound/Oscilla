@@ -213,6 +213,8 @@ export interface ModelSpec {
    * early by the measured build-up so the note is heard on its beat, as a player blows slightly ahead of it
    */
   onsetLead?: boolean;
+  /** semitones that share one level-calibration note (default 3); 1 for a voice blown differently from note to note */
+  levelStep?: number;
   /**
    * seconds skipped at the start of the level-calibration note (default 0): for a voice whose tone takes a while to
    * build (the horn's low notes), so the slow onset does not count as a quiet note and get turned up

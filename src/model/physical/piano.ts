@@ -309,12 +309,17 @@ export function designDispersion(f0: number, B: number, sr: number, lp: number):
 
 /**
  * Extra board modes [Hz, Q, gain]. The random signs of the dense modes left gaps near 113 Hz (A2, A#2, B2 sounded an octave up)
- * and at E6 (weaker than its neighbours); these fill them. They belong to this board's seed (design values).
+ * and at E6 (weaker than its neighbours); these fill them. The last four even out C#7 and D7: the board had a gap on one and a
+ * peak on the other, so D7 came out 12–15 dB louder (now 3–4 dB). They belong to this board's seed (design values).
  */
 const BOARD_PATCH: [number, number, number][] = [
   [116.54, 12, 0.547],
   [113.22, 12, 0.204],
   [1318.5, 30, 1.9],
+  [2282.3, 83, 5.547],
+  [2383.5, 50, -2.24],
+  [2136.1, 71, -1.381],
+  [2198.8, 100, 0.442],
 ];
 
 function boardIR(c: PianoPhys, sr: number): Float64Array {
