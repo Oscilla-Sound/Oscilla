@@ -16,7 +16,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkScore, formatAudit, formatCheck } from "./check.js";
+import { briefCheck, checkScore, formatAudit, formatBrief, formatCheck } from "./check.js";
 import { type EditRequest, editScoreFile } from "./edit.js";
 import { getBasics, getGuides } from "./guides.js";
 import {
@@ -40,7 +40,8 @@ const HELP = `oscilla — pure-math headless synthesizer
 
 Usage:
   oscilla render <score.json> [-o out.wav] [--style chip|retro|model] [--check [--section-bars N]] [--no-cache]
-                                                 Render a Score JSON to .wav (--style forces one style;
+                                                 Render a Score JSON to .wav and list a few suspect notes
+                                                 of the score (all of them: oscilla check; --style forces one style;
                                                  --check measures how it sounds; notes that did not change
                                                  since an earlier render are reused, --no-cache renders all)
   oscilla play <score.json> [-o out.wav] [--style s] [--no-open]
@@ -139,13 +140,14 @@ function warnVoice(score: unknown) {
   if (notice) console.error(`  ⚠ ${notice}`);
 }
 
-function printMusic(res: Awaited<ReturnType<typeof renderMusicToFileAsync>>) {
+function printMusic(res: Awaited<ReturnType<typeof renderMusicToFileAsync>>, check?: string) {
   const s = res.stats;
   console.log(`✔ ${res.output_path}`);
   console.log(
     `  ${s.duration_sec}s · ${s.bars} bars · ${s.notes_rendered} notes · peak ${s.peak_dbfs} dBFS · rms ${s.rms_dbfs} dBFS · clipped ${s.clipped_samples}`,
   );
   for (const w of res.warnings) console.log(`  ⚠ ${w}`);
+  if (check) console.log(check);
   if (res.audio_check) console.log(formatAudit(res.audio_check));
 }
 
@@ -158,10 +160,10 @@ async function main() {
       const [file] = positional(args);
       if (!file) throw new Error("render: missing <score.json>");
       const out = flag(rest, "out", "o") ?? file.replace(/\.json$/i, "") + ".wav";
-      const style = flag(rest, "style");
-      if (style && !["chip", "retro", "model", "real"].includes(style)) throw new Error("--style must be chip, retro or model");
+      const style = flag(rest, "style") as (typeof STYLE_NAMES)[number] | undefined;
+      if (style && !STYLE_NAMES.includes(style)) throw new Error("--style must be chip, retro or model");
       const score = loadScoreFile(file);
-      printMusic(await renderMusicToFileAsync(score, out, { style: style as "chip" | "retro" | "real" | "model" | undefined, cache: !rest.includes("--no-cache"), audit: audit && { section_bars: Number(flag(args, "section-bars") ?? 8) } }));
+      printMusic(await renderMusicToFileAsync(score, out, { style, cache: !rest.includes("--no-cache"), audit: audit && { section_bars: Number(flag(args, "section-bars") ?? 8) } }), formatBrief(briefCheck(score, style), file));
       warnVoice(score);
       break;
     }
@@ -174,6 +176,7 @@ async function main() {
       console.log(`${opened ? "Playing in your browser" : "Open this address to listen"}: ${player.url}\nClose the page or press Ctrl+C to stop.`);
       const saved = stream.result.then((r) => {
         for (const w of r.warnings) console.log(`  ⚠ ${w}`);
+        console.log(formatBrief(briefCheck(score), file));
         if (out) console.log(`✔ ${writeWav(out, r.channels)}`);
       });
       // with -o the file is finished even if the page is closed early

@@ -218,6 +218,11 @@ export interface ModelSpec {
    * build (the horn's low notes), so the slow onset does not count as a quiet note and get turned up
    */
   levelSkip?: number;
+  /**
+   * the softest dynamic (h, 0..1) at which a pitch still speaks at once, by midi, where the voice needs more breath than
+   * h = 0 gives: a player blows such a note at least this hard. Written dynamics below it sound at it.
+   */
+  softest?: Record<number, number>;
   /** instrument-specific technique overrides (merged over the global table) */
   techniques?: Partial<Record<Articulation, TechniqueSpec>>;
   /** physical settings already worked into this spec (InstrumentModel.variant), so they count as used */

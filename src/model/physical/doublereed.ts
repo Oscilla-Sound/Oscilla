@@ -138,6 +138,8 @@ export interface ReedShape {
   lowest: number;
   bellN: number;
   bellPow: number;
+  /** fingering and blowing chart (sounding midi →): open holes below the note, lip opening (× ζ) and breath (× γ) */
+  chart?: Record<number, { holes: number; lip: number; breath: number }>;
 }
 
 const C = 343;
@@ -204,9 +206,9 @@ export interface OboeTuning {
 }
 export const OBOE_TUNE: OboeTuning = {
   from: 58,
-  p: [0, 0, 103.9, 70.4, 55, 66.6, 42, 65, 61.5, 60.1, 59, 58, 63.7, 70.3, 69.4, 65.5, 63.8, 59.8, 64.1, 60.6, 59.4, 60.9, 53.6, 54.5, 45.7, 51.1, 29.5, 43.5, 25.5, -5.7, -29.4, -45.9, -80.9, -115.9],
-  m: [-23.4, 0, 126.3, 77.7, 64.5, 72.3, 60, 72, 69, 67.3, 67.1, 67.1, 68.9, 79.2, 86.5, 91.4, 65.7, 60.8, 66.5, 64.5, 67.2, 68.9, 63, 62.7, 55.6, 59.3, 38.1, 49.8, 32.2, 1.2, -21.5, -38.7, -73.8, -85.9],
-  f: [57.5, 0, 139.5, 92, 73.2, 81.8, 66, 85, 88.9, 82.4, 82.5, 80.4, 84.3, 110.3, 115.8, 116.6, 70.3, 66.2, 73.3, 74, 88, 83, 78.1, 76.1, 71.2, 72.3, 51.3, 61.3, 43, 12.1, -8.7, -27.2, -62.3, -28.5],
+  p: [0, 0, 103.9, 70.4, 61, 66.6, 72, 65, 61.5, 60.1, 59, 58, 63.7, 70.3, 69.4, 65.5, 63.8, 59.8, 64.1, 60.6, 59.4, 60.9, 53.6, 54.5, 45.7, 51.1, 29.5, 43.5, 25.5, -5.7, -29.4, -45.9, -80.9, -115.9],
+  m: [-23.4, 0, 126.3, 77.7, 64.5, 72.3, 80, 72, 69, 67.3, 67.1, 67.1, 68.9, 79.2, 86.5, 91.4, 65.7, 60.8, 66.5, 64.5, 67.2, 68.9, 63, 62.7, 55.6, 59.3, 38.1, 49.8, 32.2, 1.2, -21.5, -38.7, -73.8, -85.9],
+  f: [57.5, 0, 139.5, 92, 73.2, 81.8, 88, 85, 88.9, 82.4, 82.5, 80.4, 84.3, 110.3, 115.8, 116.6, 70.3, 66.2, 73.3, 74, 88, 83, 78.1, 76.1, 71.2, 72.3, 51.3, 61.3, 43, 12.1, -8.7, -27.2, -62.3, -28.5],
 };
 export function oboeTuneCents(midi: number, h: number, tb: OboeTuning = OBOE_TUNE): number {
   const at = (row: number[]) => {
@@ -252,6 +254,7 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
     const m2s = sr / C;
     const art = n.articulation;
     const reg = oboeRegister(c, n.midi);
+    const own = shape?.chart?.[n.midi];
     const lowest = shape ? shape.lowest : LOWEST;
     const bellFr = shape ? Array.from({ length: shape.bellN }, (_, k) => Math.pow((k + 1) / shape.bellN, shape.bellPow)) : [0.2, 0.5, 1];
     const len = Math.max(64, Math.ceil((n.dur + c.release + 0.15) * sr));
@@ -275,7 +278,7 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
     const fullLen = coneLen - x0; // reed → bell start
 
     const fingering = n.midi - Math.round(12 * Math.log2(reg));
-    let nOpen = Math.max(0, Math.min(reg >= 3 ? c.topHoles : c.holes, Math.round(fingering - lowest)));
+    let nOpen = Math.max(0, Math.min(own?.holes ?? (reg >= 3 ? c.topHoles : c.holes), Math.round(fingering - lowest)));
     const grade = (x: number) => Math.max(0, Math.min(1, (x - 0.15) / 0.35));
     const holes: { b: number; te: number; x: number }[] = [];
     for (let j = 0; j < nOpen; j++) {
@@ -434,6 +437,7 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
     const lowK = 1 + (c.zetaLow - 1) * Math.max(0, Math.min(1, (c.zetaLowTo - n.midi) / Math.max(1, c.zetaLowTo - lowest)));
     const upK = reg >= 2 ? c.zetaUp : 1;
     let zp = c.zetaP * lowK * upK, zf = c.zetaF * lowK * upK;
+    if (own) { gp *= own.breath; gf *= own.breath; zp *= own.lip; zf *= own.lip; }
     let bite = c.bite;
     if (art === "harmonics") { gp *= 0.95; gf = gp + (gf - gp) * 0.4; bite = 0; }
     if (art === "sul_ponticello") { zp *= 1.25; zf *= 1.25; }

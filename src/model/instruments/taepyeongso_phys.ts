@@ -19,7 +19,7 @@
  *    Turbulence follows dynamics via dsp.ts turbulence() (soft = smooth, loud = rough). No numbers measured from recordings are used.
  */
 import type { InstrumentModel, ModelSpec, ParamMeta } from "../types.js";
-import { oboeVoice, type OboePhys, type OboeTuning } from "../physical/doublereed.js";
+import { oboeVoice, type OboePhys, type OboeTuning, type ReedShape } from "../physical/doublereed.js";
 
 interface TpsParams extends OboePhys {
   vibDepth: number;
@@ -35,9 +35,29 @@ interface TpsParams extends OboePhys {
 /** pitch correction (cents) per semitone from C4 at h = 0, 0.5, 1; measured from this model itself */
 export const TPS_TUNE: OboeTuning = {
   from: 60,
-  p: [100.1, 90.9, 91.9, 83.2, 86.4, 78.6, 84.1, 85.2, 65.1, 72.1, 74.2, 80.2, 79.8, 71.7, 70.4, 78.2, 88.2, 61.7, 58.9, 70.2, 66.8, 74.4, 74.3, 84.5, 69.2, 83.1, 72.1],
-  m: [109.4, 128.8, 90.5, 79.8, 90, 84.7, 97.9, 95.8, 68.7, 72.8, 80.1, 90.3, 87.4, 79.6, 75, 83.8, 80.1, 64, 61.2, 72.3, 70.1, 79.4, 80.1, 89.6, 74.3, 87.7, 76.4],
-  f: [123.4, 141, 87.9, 84.4, 92.3, 90.8, 106, 106.7, 74.7, 75.8, 84.9, 98.2, 93.1, 86, 80.2, 114.2, 123.2, 66.8, 58.8, 74.8, 76.2, 85.2, 86, 94.7, 79.2, 104.4, 81],
+  p: [100.1, 127.9, 91.9, 83.2, 86.4, 78.6, 75.1, 85.2, 65.1, 72.1, 74.2, 80.2, 79.8, 71.7, 70.4, 78.2, 83.2, 61.7, 58.9, 70.2, 66.8, 74.4, 74.3, 84.5, 69.2, 83.1, 72.1],
+  m: [109.4, 128.8, 98.5, 79.8, 90, 84.7, 92.9, 95.8, 68.7, 72.8, 80.1, 90.3, 87.4, 79.6, 75, 83.8, 89.1, 64, 61.2, 72.3, 70.1, 79.4, 80.1, 89.6, 74.3, 87.7, 76.4],
+  f: [123.4, 141, 105.9, 84.4, 92.3, 90.8, 106, 106.7, 74.7, 75.8, 84.9, 98.2, 93.1, 86, 80.2, 114.2, 117.2, 66.8, 58.8, 74.8, 76.2, 85.2, 86, 94.7, 79.2, 104.4, 81],
+};
+
+/**
+ * Fingering and blowing chart (sounding midi →): how many holes stay open below the note, and how the lips (× ζ) and the
+ * breath (× γ) are set for it, as a player learns note by note. Design values. Without it the reed jumped to the octave on
+ * F4–A4, F5 and F#5, went up to a semitone sharp on E5, and wavered between modes on C4–D4. Each entry was chosen among
+ * settings whose neighbours also hold the note, at every dynamic.
+ */
+const CHART: ReedShape["chart"] = {
+  60: { holes: 6, lip: 1.6, breath: 0.8 },
+  61: { holes: 6, lip: 1.4, breath: 0.75 },
+  62: { holes: 6, lip: 1.2, breath: 0.85 },
+  65: { holes: 8, lip: 1, breath: 0.75 },
+  66: { holes: 8, lip: 1.6, breath: 0.85 },
+  67: { holes: 3, lip: 1.6, breath: 0.85 },
+  68: { holes: 6, lip: 1.4, breath: 0.85 },
+  69: { holes: 5, lip: 0.85, breath: 0.8 },
+  76: { holes: 5, lip: 0.85, breath: 0.9 },
+  77: { holes: 6, lip: 1, breath: 0.75 },
+  78: { holes: 3, lip: 1.2, breath: 1 },
 };
 
 const META: { [K in keyof TpsParams]: ParamMeta } = {
@@ -141,7 +161,7 @@ export function taepyeongsoSpec(p: TpsParams, tune: OboeTuning = TPS_TUNE): Mode
     mono: true,
     source: () => ({ ratio: [1], db: [0] }),
     phase: { rule: "random", align: () => 0 },
-    physical: oboeVoice(p, tune, { lowest: p.boreLow, bellN: p.bellN, bellPow: p.bellPow }),
+    physical: oboeVoice(p, tune, { lowest: p.boreLow, bellN: p.bellN, bellPow: p.bellPow, chart: CHART }),
     onsetLead: true,
     addons: [
       // a wide breath-and-lip vibrato that starts late on held notes (playing practice, estimate)

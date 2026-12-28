@@ -22,7 +22,7 @@ You can't hear audio. This skill gives you the rules to write music that sounds 
 | `get_guide` | After picking the mood and instruments, before writing notes | `instruments` (e.g. `["flute"]`), optional `mood`. Returns the arranging basics plus those guides; call with no arguments to list them |
 | `check_score` | After each section and before rendering; instant, renders nothing | `score` **or** `score_path`, optional `section_bars` (default 8; 4 for short loops). Returns density per track and section, plus suspects by bar |
 | `edit_score` | Any change to a score that is saved as a file: a few notes, bars, a track, the tempo | `score_path` and `edits`, or `undo` / `redo` / `show`. See "Editing a score" below |
-| `render_music` | Every piece of music | `score` (object) **or** `score_path`, `output_path`, optional `style` (forces every track). Also measures the sound and returns `audio_check` (`check_audio: false` turns it off, `section_bars` sets its sections) |
+| `render_music` | Every piece of music | `score` (object) **or** `score_path`, `output_path`, optional `style` (forces every track). Returns `score_check` (the first few suspects of `check_score`), and measures the sound for `audio_check` (`check_audio: false` turns it off, `section_bars` sets its sections) |
 | `generate_sfx` | Sound effects | `preset`, `output_path`, optional `seed`, `volume` |
 
 To let the user listen right away, `oscilla play score.json` (CLI) opens a player in their browser that starts while the piece is still rendering.
@@ -130,7 +130,7 @@ Once the score is a file, don't send or rewrite all of it to change a part: call
 | `master_volume`, `stereo`, `seed` | 0.85, true, 1 | |
 | track `volume` / `pan` | 0.8 / seat | Pan −1 is hard left, +1 is hard right. Omit `pan` in `model` to use the instrument's usual stage seat (see `seating`). |
 | track `row` | seat | Distance on stage: `"front"`, `"middle"`, `"back"` or 0..1. Farther = slightly quieter, more reverb, a few ms later and a touch duller (air). Omitted: the instrument's usual row under `seating: "auto"` (strings front, winds middle, brass/percussion/choir back), else front. |
-| `seating` | `"auto"` | `"auto"`: `model` tracks without `pan`/`row` sit at their usual seat: orchestra (violins left, cellos and basses right, winds behind, brass and timpani at the back), band (drums and bass centred, guitars and keys left/right). Several tracks of one instrument spread around its seat. `"none"`: centred and in front unless you set them (the old behaviour). `retro`/`chip` tracks are not seated. |
+| `seating` | `"auto"` | `"auto"`: `model` tracks without `pan`/`row` sit at their usual seat: orchestra (violins left, cellos and basses right, winds behind, brass and timpani at the back), band (drums and bass centred, guitars and keys left/right). Several tracks of one instrument spread around its seat, and from 5 `model` tracks on the seats move apart (up to ×1.5 at 10; solo violin, basses and drums stay). `"none"`: centred and in front unless you set them (the old behaviour). `retro`/`chip` tracks are not seated. |
 | track `transpose` | 0 | Semitones. Drums ignore it. |
 | track `repeat` | — | `{times, every_beats}` repeats every note in the track. Use it for drum and ostinato patterns to save tokens. |
 | track `reverb_send`, `delay_send` | auto | 0..1 per track. |
@@ -458,7 +458,7 @@ Give each layer its own register and rhythm:
 Rules:
 1. Only one lead melody at a time. A second melodic voice must either double the melody an octave lower or move in long notes against it.
 2. Bass plays chord roots, never thirds, and stays below C3.
-3. Pan for width: melody near the center (±0.15), harmony and sparkle at ±0.3–0.4, bass and kick at 0.
+3. Width: in `model`, leave `pan` out: the players are seated across the stage. In `retro`/`chip`, pan by hand: melody near the center (±0.15), harmony and sparkle at ±0.3–0.4, bass and kick at 0. For a grand orchestral sound see *Space* in the basics guide.
 4. Keep chords inside one octave. Below C3, use roots and fifths only, because thirds turn muddy.
 5. Write melodies mostly in steps, with a leap now and then. Repeat a motif and vary its ending. Land on a chord tone at the start of each bar.
 6. End a loop on the V chord or with a pickup into bar 1 so it flows back to the start.
@@ -496,7 +496,7 @@ Reference example: `examples/epic_overture.json` (D minor, 12 bars, all 11 orche
 
 ## 6. Checklist before you answer
 - [ ] Every `start_beat` is absolute, matches its `bar` tag, and the last note ends at or before `length_beats`.
-- [ ] Pitches are inside each instrument's sweet spot. `warnings` report only notes more than 5 semitones outside the recommended range, so check the closer ones with `check_score`, which lists every note outside the range.
+- [ ] Pitches are inside each instrument's sweet spot. `warnings` report only notes more than 5 semitones outside the recommended range, so check the closer ones with `check_score`, which lists every note outside the range (a render repeats only the first few, as `score_check`).
 - [ ] Looped tracks use `loop: true`, and `length_beats` is a whole number of bars.
 - [ ] `clipped_samples` is 0, `warnings` is empty, and `limiter_max_reduction_db` is below about 6.
 - [ ] Your reply gives the output path, the duration, a one-line description per track, and each goal marked achieved / missed / unverified with its evidence.

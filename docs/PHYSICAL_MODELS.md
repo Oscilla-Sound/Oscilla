@@ -78,6 +78,7 @@ wave arriving at the bridge → body mode bank (its dense modes form the bridge 
 - **Friction:** a "bow table" whose reflection coefficient depends on the relative velocity of bow and string (the curve shape of STK Bowed). Bow pressure changes the slope of this curve.
 - **What the "ok" sound is:** a **bite** (30 ms long), where extra pressure is applied briefly at the attack, and a **ramp** of bow velocity up from 0. While the friction settles into Helmholtz motion, a short irregularity appears, and that creates the consonant-like sound.
 - **Body:** the main violin modes (A0, CBR, B1−, B1+, the 1 kHz cluster) plus dense, irregular modes generated from a fixed seed. A body-size ratio (scale) gives viola 0.85, cello 0.45, bass 0.24.
+- **Patch (2026-12-28):** the random signs of the dense modes happened to cancel near 1.2–1.4 kHz, so D#6, E6 and F6 sounded an octave up. Two small extra modes fill the gap (`patch`); the other notes move by about 0.3 dB. The section has its own list per body: D6 is cured, D6–E6 come out 3–4 dB louder, A3 is not cured. Cello (G#2), contrabass (A1–E2) and `pizzicato` (G#2, E3, F3) got two or three modes each, because the main body mode stood on the octave of those notes. Contrabass F1, and A1 at the softest and loudest, are still uneven.
 - **Techniques also come from structure:**
   - Tremolo: velocity changes from fast alternating bow strokes
   - Harmonics: β toward the fingerboard with light pressure
@@ -117,9 +118,10 @@ wave arriving at the bridge → body mode bank (its dense modes form the bridge 
 ### 4-4. Piano (`physical/piano.ts`)
 
 - **Hammer:** a nonlinear hammer with felt force F = K·x^p, computed with 8–16× oversampling. This nonlinearity is why brightness changes with dynamics. The harder the strike, the shorter and sharper the contact.
+- **Shared hammer (2026-12-28):** the contact is computed on one string, which had to stop the whole hammer. In the treble it stayed for about 1.5 periods, where the force has a null at the note itself, so A#5–C6 sounded an octave up. Now one string feels only its share of the mass, fading in from D5 to D6 (`mShare`).
 - **String:** stiffness dispersion through an all-pass filter chain. For each note, a numeric search sets the coefficients so the partials match f_k = k·f₀·√(1+Bk²).
 - **Unison:** 1–3 strings per key, detuned by a few cents, coupled at the bridge. This produces a fast-decaying part (prompt sound) and a long-lasting part (after-sound).
-- **Soundboard:** commuted synthesis. The soundboard response is pre-multiplied into the hammer force that excites the string.
+- **Soundboard:** commuted synthesis. The soundboard response is pre-multiplied into the hammer force that excites the string. Three extra modes fill gaps of this board near 113 Hz and at E6 (2026-12-28). A#2 and F#2 still have a strong octave.
 - **Phantom partials:** added for low and middle notes, from longitudinal vibration.
 - **Dampers:** releasing a key lowers the damper. The top ~1.5 octaves (midi 90 and above) have no dampers.
 
@@ -617,7 +619,7 @@ AIs writing scores often add glides between notes or scoops from below as "expre
 - Winds, keyboards, mallets, harp: 0. A glide is just a slur (hold the previous note, then go straight to the next), and bends are rounded to semitones.
 
 ### 6-9. Instruments need their own seats to blend
-When we played up to 20 instruments together, every instrument stood dead center at the very front, and the sound clumped into one mass. So `model` style tracks without `pan` sit at the usual seat for their instrument (`seating: "auto"`, `src/engine/seating.ts`). Violins left, cellos and contrabasses right, woodwinds behind the strings, brass, timpani and choir at the very back. Band instruments: drums and bass center, guitars and keyboards left and right.
+When we played up to 20 instruments together, every instrument stood dead center at the very front, and the sound clumped into one mass. So `model` style tracks without `pan` sit at the usual seat for their instrument (`seating: "auto"`, `src/engine/seating.ts`). Violins left, cellos and contrabasses right, woodwinds behind the strings, brass, timpani and choir at the very back. Band instruments: drums and bass center, guitars and keyboards left and right. From 5 to 10 `model` tracks the seats move apart, up to ×1.5 and at most ±0.75; the solo violin, the basses and the drums stay in place.
 Front-to-back distance (`row`) does only what distance does to sound in a hall (all design values).
 - The direct sound drops: 4 dB from front to back. The inverse square law alone would give more, but the players and the hall fill in part of it (estimate).
 - Reverb sounds about the same regardless of distance (diffuse field), so far instruments sound relatively "wetter". Reverb send rises by up to 1.8×.

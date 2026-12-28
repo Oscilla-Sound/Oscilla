@@ -8,6 +8,7 @@
  *  5. drives the real MCP server over stdio with the official client
  */
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -119,7 +120,7 @@ console.log("\nengine behaviour");
 // ---- 4a. check_score: density and suspects without rendering ----
 console.log("\ncheck_score");
 {
-  const { checkScore, formatCheck } = await import("../dist/check.js");
+  const { checkScore, formatCheck, briefCheck, formatBrief } = await import("../dist/check.js");
   const long = (pitch, start_beat, duration_beats = 4, extra = {}) => ({ pitch, start_beat, duration_beats, ...extra });
   const c = checkScore(
     {
@@ -160,6 +161,53 @@ console.log("\ncheck_score");
   const slow = checkScore({ bpm: 132, time_signature: "12/8", tracks: [{ instrument: "gayageum", notes: [0, 3, 6, 9].map((b) => long("D4", b, 3)) }] }).sections[0];
   const quick = checkScore({ bpm: 208, time_signature: "6/8", tracks: [{ instrument: "piano", notes: [0, 1, 2, 3, 4, 5].map((b) => long("D4", b, 1)) }] }).sections[0];
   check(slow.max_busy === 1 && slow.max_fast === 0 && quick.max_fast === 1 && quick.max_sustained["mid(C3-C5)"] === 0, "fast and sustained follow seconds, not the time signature");
+  // rings into the next chord, long silences, quiet staccato
+  {
+    const bed = { instrument: "string_section", notes: [long(["F3", "A3", "C4"], 1, 3)] };
+    const harp = (o = {}) => checkScore({ bpm: 60, style: "model", tracks: [{ instrument: "harp", notes: [{ ...long("E3", 0.5, 0.4), ...o }] }, bed] }).suspects.ringing_into_chord;
+    check(harp().total === 1 && harp().items[0].notes.join() === "E,F" && harp({ articulation: "choke" }).total === 0, "a harp note ringing into the next chord is listed, a damped one is not");
+    const line = checkScore({ bpm: 60, style: "model", tracks: [{ instrument: "harp", notes: [long("E3", 0, 0.5), long("F3", 0.5, 2)] }] });
+    check(line.suspects.ringing_into_chord.total === 0, "steps in the harp's own line are not");
+    const pause = (sec) => checkScore({ bpm: 60, tracks: [{ instrument: "flute", notes: [long("A4", 0, 1), long("A4", 1 + sec, 1)] }] }).suspects.long_silences;
+    check(pause(4).items[0]?.seconds === 4 && pause(2).total === 0, "a silence of 4 s is listed, a pause of 2 s is not");
+    const stacc = (bpm, instrument, articulation = "staccato") => checkScore({ bpm, style: "model", tracks: [{ instrument, notes: Array.from({ length: 12 }, (_, i) => ({ ...long("A4", i / 4, 0.25), articulation })) }] }).suspects.quiet_staccato.total;
+    check(stacc(140, "string_section") === 1 && stacc(60, "string_section") === 0 && stacc(140, "violin") === 0 && stacc(140, "string_section", "accent") === 0, "short staccato of the string section is listed; long notes, accents and the solo violin are not");
+  }
+  // seats: a small group as in the table, a large ensemble wider, low end and written pans untouched
+  {
+    const { resolveSeats } = await import("../dist/engine/seating.js");
+    const names = ["string_section", "violin", "cello", "contrabass", "french_horn", "trombone", "timpani", "drum_kit", "flute", "oboe"];
+    const pans = (list, style = "model") => Object.fromEntries(resolveSeats(list, list.map(() => style)).map((s, i) => [list[i].instrument, +s.pan.toFixed(3)]));
+    const all = names.map((instrument) => ({ instrument })), few = pans(all.slice(0, 4)), many = pans(all);
+    check(few.string_section === -0.3 && few.cello === 0.3 && many.string_section === -0.45 && many.cello === 0.45 && many.trombone === 0.48, "seats move apart in a large ensemble only");
+    check(["violin", "contrabass", "timpani", "drum_kit"].every((n) => many[n] === { violin: -0.45, contrabass: 0.5, timpani: 0.05, drum_kit: 0 }[n]), "solo violin, basses and drums keep their seats");
+    check(pans([...all.slice(1), { instrument: "string_section", pan: -0.1 }]).string_section === -0.1 && Object.values(pans(all, "retro")).every((p) => p === 0), "a written pan is kept, other styles stay centred");
+  }
+  // what a render adds: only the suspects, a few of each kind
+  {
+    const low = { bpm: 60, style: "model", tracks: [{ instrument: "trombone", notes: ["C2", "Db2", "D2", "Eb2"].map((p, i) => long(p, i * 2)) }] };
+    const b = briefCheck(low), text = formatBrief(b, "my song.json");
+    check(b.out_of_range.total === 4 && b.out_of_range.items.length === 3 && !b.no_breath && /outside the recommended range: 4[\s\S]*… 1 more/.test(text) && text.includes('oscilla check "my song.json"') && !text.includes("none"), "after a render: found kinds only, three of each, and the command for the rest");
+    const fine = briefCheck({ bpm: 60, style: "model", tracks: [{ instrument: "trombone", notes: [long("C3", 0)] }] });
+    check(Object.keys(fine).join() === "note" && formatBrief(fine, "a.json").trim() === "Score check: no suspects", "after a render of a clean score: one line");
+    const other = { bpm: 60, style: "model", tracks: [{ instrument: "flute", style: "model", notes: Array.from({ length: 20 }, (_, i) => long("A4", i)) }] };
+    check(briefCheck(other).no_breath?.total === 1 && other.tracks[0].style === "model" && JSON.stringify(briefCheck(other, "chip")) === JSON.stringify(briefCheck({ ...other, style: "chip", tracks: [{ ...other.tracks[0], style: "chip" }] })), "the check follows the style given to the render and leaves the score alone");
+  }
+  // rendered notes against the note cache's limit
+  {
+    const was = { dir: process.env.OSCILLA_CACHE, mb: process.env.OSCILLA_CACHE_MB };
+    const put = (dir, mb) => { for (const [k, v] of [["OSCILLA_CACHE", dir], ["OSCILLA_CACHE_MB", mb]]) v === undefined ? delete process.env[k] : (process.env[k] = v); };
+    const harp = (n, style = "model") => checkScore({ bpm: 120, style, tracks: [{ instrument: "harp", notes: Array.from({ length: n }, (_, b) => long("A4", b, 0.5)) }] });
+    put(tmpdir(), "1024");
+    const big = harp(900), text = formatCheck(big);
+    check(big.note_cache?.estimated_gb === 1.2 && big.note_cache.kept_gb === 0.8 && big.note_cache.largest[0].track.includes("harp") && text.includes("Slow edits"), "a piece whose rendered notes outgrow the note cache is pointed out");
+    check(!harp(100).note_cache && !harp(900, "retro").note_cache && !formatCheck(harp(100)).includes("Slow edits"), "a piece that fits, or one in a style that is not cached, is not");
+    put(tmpdir(), "4096");
+    const roomy = harp(900).note_cache;
+    put("off", "1024");
+    check(!roomy && !harp(900).note_cache, "no notice with a larger limit or with the cache off");
+    put(was.dir, was.mb);
+  }
   const guides = readdirSync(join(root, "guides", "moods")).map((f) => readFileSync(join(root, "guides", "moods", f), "utf8")).join("");
   check(!/density tool/i.test(guides) && guides.includes("check_score"), "mood guides point to check_score");
 }
@@ -190,6 +238,11 @@ console.log("\naudio check");
   const r = a.report([ref, ref]);
   check(r.sections[0].loudness_lufs === -23, `loudness: reference tone at ${r.sections[0].loudness_lufs} LUFS (expected -23)`);
   check(r.notes.off_pitch.total === 1 && Math.abs(r.notes.off_pitch.items[0].cents - 60) <= 2 && r.notes.off_pitch.items[0].bars[0] === 2, `a note 60 cents sharp is found (${r.notes.off_pitch.items[0]?.cents} cents, bar 2)`);
+  {
+    const mixed = (own, up) => { const x = tone(440, 1, own), y = tone(880, 1, up); return x.map((v, i) => v + y[i]); };
+    const up = (x) => { const b = listen(); b.note({ track: 0, midi: 69, start: 0, dur: 1, steady: true }, x); return b.report([ref, ref]).notes.octave_up.total; };
+    check(up(mixed(0.03, 0.3)) === 1 && up(mixed(0.2, 0.2)) === 0 && up(mixed(0.3, 0)) === 0, "a note drowned by its octave is found, a strong second partial is not");
+  }
   check(r.notes.barely_sounding.total === 2 && r.notes.barely_sounding.items[1].db_below_usual === null, "a very weak and a silent note are found");
   check(r.silent_gaps.length === 1 && r.silent_gaps[0].bar === 2 && r.silent_gaps[0].seconds === 1, "a 1 s hole is found in bar 2");
   const seam = (x) => listen(true).report([x, x]).loop_seam;
@@ -501,6 +554,26 @@ console.log("\nscore features");
       }
       return v.reduce((a, b) => a + b, 0) / v.length;
     };
+    // the clarinet's altissimo sounds the written note, not its octave (D6 used to beep on D7)
+    const beeps = [["D6", 86], ["E6", 88], ["F6", 89], ["G6", 91]].filter(([pitch, midi]) => {
+      const x = render({ style: "model", seating: "none", tracks: [{ instrument: "clarinet", notes: [{ pitch, start_beat: 0, duration_beats: 0.9, velocity: 0.44 }] }] }).channels[0];
+      const level = (f) => {
+        let best = 0;
+        for (let c = -30; c <= 30; c += 10) {
+          let re = 0, im = 0;
+          for (let i = 0; i < 11025; i++) {
+            const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / 11025), ph = (2 * Math.PI * f * 2 ** (c / 1200) * i) / sr;
+            re += x[17640 + i] * w * Math.cos(ph);
+            im += x[17640 + i] * w * Math.sin(ph);
+          }
+          best = Math.max(best, Math.hypot(re, im));
+        }
+        return best;
+      };
+      const f = 440 * 2 ** ((midi - 69) / 12);
+      return level(f) < 0.9 * level(2 * f);
+    });
+    check(beeps.length === 0, `clarinet D6–G6 sound the note, not its octave${beeps.length ? `: ${beeps.map((b) => b[0])}` : ""}`);
     for (const [inst, run, want] of [["flute", ["D5", "E5", "F#5", "G5", "A5", "B5", "C#6", "D6"], -12], ["clarinet", ["G4", "A4", "B4", "C5", "D5", "E5", "F#5", "G5"], -20], ["trumpet", ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"], -10]]) {
       const step = 0.25;
       const mk = (slur) => render({ style: "model", seating: "none", tracks: [{ instrument: inst, notes: run.map((p, i) => ({ pitch: p, start_beat: 0.5 + i * step, duration_beats: step, velocity: 0.75, ...(slur && i ? { articulation: "legato" } : {}) })) }] });
@@ -695,6 +768,7 @@ console.log("\nMCP server (stdio)");
     },
   });
   check(!music.isError && JSON.parse(music.content[0].text).audio_check.tracks.length === 2, "render_music (inline score) succeeded, with audio_check");
+  check(/No suspects/.test(JSON.parse(music.content[0].text).score_check?.note), "render_music returns score_check");
   assertWav(join(OUT, "mcp_song.wav"), { channels: 2, minSeconds: 2 });
 
   const checked = await client.callTool({ name: "check_score", arguments: { score: { bpm: 100, tracks: [{ instrument: "flute", notes: [{ pitch: "C5", start_beat: 4, bar: 1 }] }] }, section_bars: 4 } });

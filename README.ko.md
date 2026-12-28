@@ -37,7 +37,7 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
   - **목소리 (베타):** `voice`. 성대와 성도의 물리 모델로 노래하는 솔로와 작은 합창. 프리셋 24개(여성, 남성, 4인 합창, 팝, 어린이, 노인)를 고르고 성별, 나이, 울림 깊이, 숨, 단단함, 비브라토, 음 흔들림, 발음, 인원수를 조절하고, 음마다 따로 바꿀 수도 있습니다. 구절 앞에서 숨을 들이쉬고, 첫소리와 끝소리도 다듬을 수 있습니다. 음마다 한 음절씩 한글("별")이나 로마자("la")로 부릅니다. 쉬운 낱말도 아직 일부만 또렷하게 들려서, 사용자가 노래를 요청할 때만 쓰도록 안내합니다.
 - **표현력 있는 오케스트라 작곡:** 트랙별 다이내믹(`pp`→`ff` 크레셴도), 아티큘레이션(`staccato`, `legato`, `accent`, `marcato`, `tremolo`/롤), 리타르단도와 아첼레란도가 들어간 템포 맵.
 - **8가지 절차적 SFX 프리셋:** coin, jump, laser, explosion, hit, powerup, select, heal. 시드를 주면 반복 가능한 변형이 나온다.
-- **배치:** `pan`이 없는 `model` 트랙은 무대에서 그 악기가 보통 앉는 자리에 놓인다(좌우, 앞뒤). 뒤쪽 연주자는 조금 더 작고, 늦고, 어둡고, 잔향이 많다. 트랙마다 `pan`/`row`를 지정하거나 `"seating": "none"`으로 끌 수 있다.
+- **배치:** `pan`이 없는 `model` 트랙은 무대에서 그 악기가 보통 앉는 자리에 놓인다(좌우, 앞뒤). 편성이 크면 더 넓게 앉는다. 뒤쪽 연주자는 조금 더 작고, 늦고, 어둡고, 잔향이 많다. 트랙마다 `pan`/`row`를 지정하거나 `"seating": "none"`으로 끌 수 있다.
 - **믹싱:** constant-power 패닝, Schroeder/Freeverb 리버브 또는 **절차적으로 생성한 임펄스 응답을 쓰는 컨볼루션 홀/룸 리버브**(FFT partitioned, IR 파일 없음), 휴머나이즈된 타이밍, 템포 동기 핑퐁 딜레이, 글루 컴프레서, `tanh` 소프트 리미터. 검증 스위트는 12트랙 포르티시모 스트레스 테스트를 렌더링하고 클리핑된 샘플이 0개인지 확인한다.
 - **루프:** `loop: true`는 리버브와 릴리스 꼬리를 파일 시작 부분으로 되감아 넣어서, 게임 엔진에서 클릭 없이 루프된다.
 - **LLM을 위해 설계한 악보 포맷:** 절대 박 위치, 음높이 배열로 쓰는 화음, 드럼 패턴용 `repeat`, 읽기 쉬운 검증 오류. 렌더링할 때마다 음량 통계와 경고를 돌려주므로 에이전트가 듣지 않고도 결과를 점검할 수 있다.
@@ -90,8 +90,8 @@ claude mcp add oscilla -- node /absolute/path/to/oscilla/dist/mcp.js
 | `get_guide` | `instruments?`, `mood?` | 악기 연주 가이드: 프레이즈, 음 연결, 음역, 피할 것, 예시 악보. `mood`를 주면 장면·분위기·장르 가이드도 함께 (22개, 예: `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | 모노 `.wav` + 길이 |
 | `edit_score` | `score_path`, `edits` / `undo` / `redo` / `show` | 저장된 악보의 음, 마디, 트랙, 빠르기를 짧은 명령으로 고치고, 새로 생긴 충돌을 알려 주며, 되돌릴 수 있음 |
-| `check_score` | `score` **또는** `score_path`, `section_bars?` | 렌더링 없이 트랙·구간별 밀도와 의심 지점을 마디 번호로 표시 (반음 충돌, 음역 이탈, 숨 쉴 곳 없는 관악기, 곡 길이를 넘는 음, 잘못된 `bar` 태그) |
-| `render_music` | `score` **또는** `score_path`, `output_path` | 스테레오 `.wav` + 통계 (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + 실제 소리를 측정한 `audio_check` (트랙별로 잘 들리는지, 음정이 틀리거나 거의 안 들리는 음, 구간별 음량, 루프 이음새) |
+| `check_score` | `score` **또는** `score_path`, `section_bars?` | 렌더링 없이 트랙·구간별 밀도와 의심 지점을 마디 번호로 표시 (반음 충돌, 음역 이탈, 숨 쉴 곳 없는 관악기, 다음 화음까지 울리는 음, 긴 침묵, 작게 나는 스타카토, 곡 길이를 넘는 음, 잘못된 `bar` 태그) |
+| `render_music` | `score` **또는** `score_path`, `output_path` | 스테레오 `.wav` + 통계 (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + `score_check` (`check_score`가 찾는 의심 지점 몇 개) + 실제 소리를 측정한 `audio_check` (트랙별로 잘 들리는지, 음정이 틀리거나 거의 안 들리는 음, 구간별 음량, 루프 이음새) |
 
 ### CLI
 
@@ -112,7 +112,8 @@ oscilla demo out/
 **빠른 렌더링.** 음을 여러 CPU 코어에서 동시에 만들고(macOS, Windows, Linux), 이전 렌더에서 바뀌지 않은 음은 다시 쓴다.
 그래서 조금 고친 곡은 1~2초면 다시 나온다. 소리는 코어 하나로 만들 때와 비트 단위까지 같다. 만든 음은 시스템 캐시
 폴더(`~/Library/Caches/oscilla`, `%LOCALAPPDATA%\oscilla\Cache`, `~/.cache/oscilla`)에 최대 1GB까지 저장하며, 언제든 지워도 된다 (`history` 폴더에는 `edit_score`로
-되돌릴 수 있는 이전 악보가 들어 있다).
+되돌릴 수 있는 이전 악보가 들어 있다). 긴 오케스트라 곡은 1GB를 넘기도 하는데, 그러면 조금만 고쳐도 렌더링이 오래 걸린다. 이때는
+`oscilla check`가 알려 준다. `OSCILLA_CACHE_MB`로 한도를 올릴 수 있지만 그만큼 디스크를 더 쓴다.
 
 **스트리밍.** `oscilla play song.json`을 실행하면 뒷부분을 렌더링하는 동안 앞부분부터 바로 들을 수 있다(`-o song.wav`를 붙이면
 파일도 저장한다). `oscilla stream song.json | ffplay -nodisp -autoexit -`는 같은 소리를 다른 프로그램으로 보낸다. 코드에서는

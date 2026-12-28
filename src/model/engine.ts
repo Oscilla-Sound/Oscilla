@@ -263,8 +263,9 @@ const AIR_SAG = 0.02, AIR_SAG_MAX = 0.12, BREATH_FADE = 0.55, BREATH_FADE_MAX = 
 function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): Float32Array {
   const sr = ctx.sampleRate;
   const rng = mulberry32(Math.floor(ctx.rng() * 4294967296));
-  const h = Math.max(0, Math.min(1, (ctx.vel - 0.25) / 0.65));
-  const hAt = ctx.dynAt ? (t: number) => Math.max(0, Math.min(1, (ctx.dynAt!(t) - 0.25) / 0.65)) : undefined;
+  const h0 = m.softest?.[Math.round(ctx.midi)] ?? 0;
+  const h = Math.max(h0, Math.min(1, (ctx.vel - 0.25) / 0.65));
+  const hAt = ctx.dynAt ? (t: number) => Math.max(h0, Math.min(1, (ctx.dynAt!(t) - 0.25) / 0.65)) : undefined;
   const n: NoteInfo = {
     midi: ctx.midi,
     f0: ctx.freq,
@@ -587,7 +588,7 @@ function onsetLead(m: ModelSpec, n: NoteInfo, sr: number, slurred: boolean): num
   let lead = mp.get(key);
   if (lead === undefined) {
     const f0 = 440 * Math.pow(2, (b - 69) / 12);
-    const h = Math.max(0, Math.min(1, (v - 0.25) / 0.65));
+    const h = Math.max(m.softest?.[b] ?? 0, Math.min(1, (v - 0.25) / 0.65));
     const ref: NoteInfo = { midi: b, f0, dur: 1, vel: v, h, sr, articulation: n.articulation, attackScale: n.attackScale };
     if (slurred) ref.hAt = (t) => Math.max(h, slurBlow(t));
     const x = m.physical!(ref, { sr, f0At: () => f0, gainAt: () => 1, rng: mulberry32(1), slurred });

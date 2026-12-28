@@ -51,6 +51,8 @@ export interface BowedPhys {
    * which leave more in the harsh 4.5–7 kHz than in the hill (the sound stays "in the box").
    */
   hillAt?: number;
+  /** level of the luthier's patch (PATCH and SECTION_PATCH below), 0 or absent = none. It fits these bodies' seeds only */
+  patch?: number;
   /** direct (unfiltered) bridge signal in the body output */
   direct: number;
   /** body mode seed (a fixed instrument) */
@@ -84,11 +86,43 @@ const SIGNATURE: [number, number, number][] = [
   [1000, 6, 0.25],
 ];
 
+/**
+ * A luthier's patch per solo instrument (key = seed; violin-scale Hz, Q, gain). On the violin the signs of the dense modes are random, and in this body they happened
+ * to cancel near 1.2–1.4 kHz: D#6, E6 and F6 had almost no fundamental and sounded an octave up. Two small modes fill the gap;
+ * the other notes move by about 0.3 dB. Chosen as the smallest change to the body that fills it (design values).
+ */
+const PATCH: Record<number, [number, number, number][]> = {
+  11: [[1318.5, 14, -0.244], [1209.1, 14, 0.229]],
+  // cello: G#2 sat under the main body mode, which stood on its octave
+  23: [[233.9, 16, 0.609], [224.2, 12, -0.304], [230.7, 12, -0.07]],
+  // contrabass: the same from A1 to E2 (F1 is left as it is; more than this spoils the notes around A#2)
+  37: [[260, 6, 0.927], [369.1, 6, -0.5], [219.5, 6, -0.402]],
+};
+/**
+ * The same for the section, one list per body (key = seed: 11 + 101k are the violins, 12 + 101k the violas). D6 no longer sounds
+ * an octave up; D6–E6 come out 3–4 dB louder. A3 is not cured by this.
+ */
+const SECTION_PATCH: Record<number, [number, number, number][]> = {
+  11: [[1320.6, 14, -0.243], [1176.5, 14, 0.225]],
+  12: [[847.1, 14, 0.214], [1424.7, 14, -0.239], [950.9, 14, 0.069]],
+  112: [[1551.3, 14, -0.258], [1507.1, 14, -0.243]],
+  113: [[703.6, 14, 0.242]],
+  213: [[744.5, 14, 0.307]],
+  214: [[1701.8, 14, 0.173], [2701.4, 14, -0.271], [2624.5, 14, -0.269], [309.7, 14, 0.228], [567.9, 14, 0.236], [1431, 24, -0.03]],
+  314: [[1558.6, 24, -0.222], [779.3, 14, 0.269], [2546.7, 14, -0.361], [1201.9, 14, 0.206], [535.4, 14, 0.372]],
+  315: [[1633.6, 14, -0.251], [1155.1, 24, -0.242]],
+  415: [[792.7, 14, 0.262], [1333.1, 24, 0.264], [1496.4, 24, -0.272], [1372.2, 24, 0.05], [2445, 24, -0.266]],
+  416: [[1614.4, 14, 0.234], [1614.4, 14, 0.146], [1397.3, 14, 0.208], [1760.5, 14, -0.233]],
+  516: [[1479, 14, 0.221], [1566.9, 24, 0.138], [1280.1, 14, -0.187], [1758.8, 14, -0.092], [3320.2, 24, 0.354]],
+  517: [[1161.3, 14, 0.198], [1195.3, 14, 0.206], [775.1, 14, -0.267]],
+};
+
 function bodyModes(c: BowedPhys): Mode[] {
   const s = c.scale;
   const modes: Mode[] = SIGNATURE.map(([f, q, g]) => ({ f: f * s, q, g }));
   const dense = denseModes(c.seed, 650 * s, 6800 * Math.max(0.5, s), 52 * s, 26, 46, 0.30 * c.body);
-  return modes.concat(c.hillAt ? dense.map((m) => ({ ...m, g: m.g * Math.pow(10, hillDb(m.f / c.hillAt!, c.hill) / 20) })) : dense);
+  const patch: Mode[] = c.patch ? ((c.vary ? SECTION_PATCH : PATCH)[c.seed] ?? []).map(([f, q, g]) => ({ f: f * s, q, g: g * c.patch! })) : [];
+  return modes.concat(c.hillAt ? dense.map((m) => ({ ...m, g: m.g * Math.pow(10, hillDb(m.f / c.hillAt!, c.hill) / 20) })) : dense, patch);
 }
 
 /** level of a dense mode at violin-scale frequency f, dB: the bridge hill, peak dB high (docs/research/bowed.md C5) */

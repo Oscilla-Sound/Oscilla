@@ -96,6 +96,12 @@ const smooth = (x: number, a: number, b: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+/** small extra modes [Hz, Q, gain] for the cello and viola body: G#2, E3 and F3 fell under the main body mode, which stood on their octave */
+const PIZZ_PATCH: [number, number, number][][] = [
+  [[105.4, 16, 0.435], [101, 16, -0.25], [207.8, 16, -0.08]],
+  [[172, 12, 0.435], [160.1, 16, -0.25], [369.9, 16, -0.053]],
+  [],
+];
 const pizzicato: InstrumentModel<PizzParams> = {
   name: "pizzicato",
   family: "plucked",
@@ -105,7 +111,10 @@ const pizzicato: InstrumentModel<PizzParams> = {
     const ens = Math.round(p.players) > 1 ? { players: Math.round(p.players), detuneCents: p.detune, spreadSec: 0.02, width: p.width } : undefined;
     const infos = [PIZZ_INFO.cello, PIZZ_INFO.viola, PIZZ_INFO.violin];
     const scales = [0.45, 0.85, 1];
-    const proto = infos.map((info, i) => bowedBody(scales[i], info.seed, p.body, 3, 0.25, 1.7));
+    const proto = infos.map((info, i) => {
+      const b = bowedBody(scales[i], info.seed, p.body, 3, 0.25, 1.7);
+      return { ...b, modes: b.modes.concat(PIZZ_PATCH[i].map(([f, q, g]) => ({ f, q, g }))) };
+    });
     const betaAt = (midi: number) => Math.min(0.42, p.beta * Math.pow(2, (p.betaRise * (midi - 55)) / 12));
     const cache = new Map<number, ModelSpec>();
     return (midi: number) => {

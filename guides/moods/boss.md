@@ -10,7 +10,7 @@ A single, dangerous opponent: heavier and darker than a regular battle, with a s
 - **Meter** 7/4 (2+2+3) or 5/4 (3+2 or 2+3); accent the start of each group. 4/4 with off-beat brass hits is the fallback.
 - **Mode** harmonic minor: i–iv–V–i, i–VI–iv–V, i–VII–VI–V; the raised 7th (D# in E minor) and the ♭6 over V give the menace.
 - **Length** 8–16 bars per phase; 2 phases, or 3 with a short final one.
-- **Style** `model` orchestral, `retro` for a 16-bit boss (see `examples/boss_battle_7_4.json`), `chip` for 8-bit. `reverb` 0.15–0.25.
+- **Style** `model` orchestral, `retro` for a 16-bit boss (see `examples/boss_battle_7_4.json`), `chip` for 8-bit. `reverb` 0.15–0.25 for a tight, fast fight; 0.4–0.5 with a full orchestra and a grand, tragic tone (see *Space* in `basics.md`).
 
 ## Palette & roles
 SKILL.md lists "everything" for bosses: that means a wide palette **across phases**, not every instrument at once.

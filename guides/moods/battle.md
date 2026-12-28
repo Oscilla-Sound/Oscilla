@@ -9,7 +9,7 @@ Regular fights: urgent, driving, heroic rather than doomed. The player hears it 
 - **bpm** 140–170 in 4/4 (SKILL.md §4). Above ~160, count every short note in seconds (below).
 - **Mode** natural or harmonic minor; Dorian for a folk or adventurous colour. Progressions: i–VI–VII–i, i–VI–III–VII, i–iv–V–i (SKILL.md §4).
 - **Length** 8–24 bars per loop (about 15–35 s at 160 bpm). End on V or VII, or with a pickup into bar 1.
-- **Style** `model` for orchestral, `retro` for a 16-bit fight, `chip` for 8-bit (see *When the rules change*). `reverb` 0.15–0.2.
+- **Style** `model` for orchestral, `retro` for a 16-bit fight, `chip` for 8-bit (see *When the rules change*). `reverb` 0.15–0.2: a regular fight stays close and clear; a grand one is `boss` or `cinematic`.
 
 ## Palette & roles
 | Role | Good choices | At 150–170 bpm |

@@ -28,6 +28,14 @@ Decide here how many tracks play where. The plan is where "11 tracks for 32 bars
 - Low chords: keep wide intervals below C3 (octaves, fifths). Close voicings belong higher.
 - Ringing instruments (harp, piano with pedal, bell, timpani, guitars, gayageum, geomungo, koto, odaiko, rin) take up more time than written: a harp note rings 1–2 s whatever its length. Count them as sustained layers.
 
+## Space: a wide, grand sound
+Grandeur comes from width, hall and contrast more than from loudness: turning everything up only makes it flat.
+- **Leave out `pan`, `row` and `reverb_send`** on `model` tracks. The engine seats the players across the stage, wider when there are many (from 5 tracks, fully at 10), and sends each to the hall by its distance. Panned by hand near the centre with low sends, the same orchestra measured clearly narrower. Set `pan` only for an effect.
+- **The hall does most of it.** Score `reverb` 0.4–0.5 for a grand orchestra with long lines (0.3 and below sounds close and dry). It is one value for the whole piece: when a fast ostinato gets blurred, lower that track's own `reverb_send` (about 0.4) instead of the hall.
+- **Silence.** A general pause of one beat to one bar is strong; more than about 2.5 s with nothing playing sounds like the end or a mistake (`check_score` lists it).
+- **Contrast.** Keep the start and the bars before the climax soft and thin (`dynamics` `p`, few tracks), so that the climax has room to grow.
+- **Headroom.** If `limiter_max_reduction_db` is above about 3, lower `master_volume`: a mix pressed into the limiter loses its size.
+
 ## Density over time
 - Start smaller than the peak and save the full ensemble for one climax, usually in the last third. A second peak, if any, is smaller.
 - Contrast sections by **removing** instruments, not only by adding.
@@ -44,7 +52,7 @@ In `model`, for flute, clarinet, oboe, trumpet, french_horn, trombone, taepyeong
 The instrument guides give each one's speak time in seconds. At fast tempos, give short notes to instruments that speak fast (violin, clarinet, oboe, xylophone, pizzicato, synths, closed hi-hat) and long notes to slow ones (cello, contrabass, horn, trombone, string_section, choir, pads). Seconds per beat = 60 / bpm.
 
 ## Check without rendering
-`check_score` (CLI: `oscilla check score.json --section-bars 4`) reads the score instantly: average active tracks, busy tracks (4 or more notes in a bar), fast tracks (3 or more notes a second) and sustained layers per section, how often the ensemble is silent, and suspects with bar numbers (semitone clashes, notes out of range or past the end, winds without a breath, `bar` tags that don't match `start_beat`). Use it after every section and compare it with your plan and the mood guide's density targets. It is information, not a grade: a clash can be a suspension you want, so look before changing anything.
+`check_score` (CLI: `oscilla check score.json --section-bars 4`) reads the score instantly: average active tracks, busy tracks (4 or more notes in a bar), fast tracks (3 or more notes a second) and sustained layers per section, how often the ensemble is silent, and suspects with bar numbers (semitone clashes, notes out of range or past the end, winds without a breath, harp, bell and guitar notes ringing into the next chord, long silences, staccato that comes out quiet, `bar` tags that don't match `start_beat`). Use it after every section and compare it with your plan and the mood guide's density targets. It is information, not a grade: a clash can be a suspension you want, so look before changing anything.
 
 ## Render budget
 - Render at milestones, not after every edit: after the first full section and after the whole piece.
@@ -54,7 +62,7 @@ The instrument guides give each one's speak time in seconds. At fast tempos, giv
 `render_music` returns `audio_check` (CLI: `oscilla render score.json --check`), measured from the rendered sound:
 - **Melody:** its `heard_pct` should be high in every section. `covered_in` names the bars and the tracks covering it: turn those down, move them to another register or thin them out.
 - **Everything else:** the melody should be high, but low is normal for accompaniment, percussion, pads and doublings (a soft drum part at 20–30 % is fine). Never turn a track up just to raise its `heard_pct`.
-- **Notes:** `off_pitch` and `barely_sounding` list notes that did not come out as written; try another register, length or articulation.
+- **Notes:** `off_pitch`, `octave_up` (the octave above drowns the note: a sudden beep) and `barely_sounding` list notes that did not come out as written; try another register, length or articulation.
 - **Shape:** compare `loudness_lufs` per section with the plan (is the climax the loudest?), and look at `silent_gaps` and, for loops, `loop_seam`. A level step at the seam is normal, because a downbeat is louder than the beat before it: act only when `click` or `level_step_unusual` is true (the step is compared with the piece's other barlines).
 
 It measures; it does not hear beauty. Whether it sounds good stays **unverified**.

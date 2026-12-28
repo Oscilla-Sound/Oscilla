@@ -106,6 +106,8 @@ function build(p: ClarinetPhysParams): ModelSpec {
     phase: { rule: "random", align: () => 0 },
     physical: clarinetVoice(p),
     onsetLead: true,
+    // the throat and break notes, and B5–C6, take 0.2–0.4 s to speak (C6 hardly speaks) at the very softest breath
+    softest: { 70: 0.13, 71: 0.13, 72: 0.13, 73: 0.08, 74: 0.13, 75: 0.08, 76: 0.1, 83: 0.1, 84: 0.2 },
     addons: [
       // classical clarinet: no vibrato by default; a slow small drift only
       // ampDb drives the breath pressure (gainAt): a player's breath is never perfectly steady

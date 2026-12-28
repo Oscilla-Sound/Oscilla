@@ -571,6 +571,9 @@ function suspects(score: unknown): Map<string, string> {
   for (const x of s.semitone_clashes.items) out.set(`c${x.bar}${x.notes}`, `bar ${x.bar}: ${x.notes.join(" and ")} sound together for up to ${x.longest_sec} s, tracks ${x.tracks.join(", ")}${x.likely_seventh_chord ? " (probably a seventh chord)" : ""}`);
   for (const x of s.out_of_range.items) for (const [a, b] of barRanges(x.bars)) for (let bar = a; bar <= b; bar++) out.set(`r${plain(x.track)}${x.pitch}${bar}`, `bar ${bar}: ${x.pitch} is outside the recommended range ${x.recommended}, track ${x.track}`);
   for (const x of s.no_breath.items) out.set(`n${plain(x.track)}${x.bars}`, `bars ${x.bars}: ${x.seconds} s of playing without a rest to breathe in, track ${x.track}`);
+  for (const x of s.ringing_into_chord.items) for (const [a, b] of barRanges(x.bars)) for (let bar = a; bar <= b; bar++) out.set(`g${bar}${x.notes}`, `bar ${bar}: ${x.notes[0]} still rings when ${x.notes[1]} plays, for up to ${x.longest_sec} s, tracks ${x.tracks.join(", ")}`);
+  for (const x of s.long_silences.items) out.set(`s${x.bar}`, `bar ${x.bar}: nothing plays for ${x.seconds} s from beat ${x.from_beat}`);
+  for (const x of s.quiet_staccato.items) out.set(`q${plain(x.track)}`, `bars ${x.bars}: short staccato, about ${x.db_quieter} dB quieter than plain notes, track ${x.track}`);
   for (const x of s.past_length.items) out.set(`p${plain(x.track)}${x.start_beat}-${x.end_beat}`, `bar ${x.bar}: the note ends at beat ${x.end_beat}, after the end of the piece, track ${x.track}`);
   for (const x of s.bar_tag_mismatches.items) out.set(`b${plain(x.track)}${x.start_beat}${x.bar_tag}`, `note ${x.note_index}: its bar tag says ${JSON.stringify(x.bar_tag)}, but it starts in bar ${x.actual_bar}, track ${x.track}`);
   return out;

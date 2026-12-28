@@ -19,6 +19,7 @@ interface BowedParams extends BowedPhys {
   hairNoise: number;
   armHz: number;
   hillAt: number;
+  patch: number;
   follow: number;
   [k: string]: number;
 }
@@ -39,6 +40,7 @@ const META: { [K in keyof BowedParams]: ParamMeta } = {
   body: { min: 0, max: 2, step: 0.05, effect: "dense body modes: more = woodier, more uneven from note to note" },
   hill: { min: -6, max: 12, step: 0.5, effect: "bridge hill height dB (around 2–3 kHz on a violin): higher = the sound projects more, too high = sharp" },
   hillAt: { min: 0, max: 1.3, step: 0.05, effect: "bridge hill position (1 = 2.6 kHz): the body modes form the hill (0 = older flat modes + fixed peaks, boxier)" },
+  patch: { min: 0, max: 1, step: 0.1, effect: "a few small body modes that fill gaps of this body (0 = some notes sound an octave up, e.g. E6 on the violin)" },
   direct: { min: 0, max: 1, step: 0.05, effect: "unfiltered string in the output: more = thinner, rawer" },
   seed: { min: 1, max: 999, step: 1, effect: "which body (mode layout)" },
   hairNoise: { min: 0, max: 0.4, step: 0.01, effect: "horsehair/rosin friction noise level (added outside the string: reads as breath on a solo violin)" },
@@ -49,7 +51,7 @@ const META: { [K in keyof BowedParams]: ParamMeta } = {
   vibRate: { min: 3, max: 8, step: 0.1, effect: "vibrato speed, Hz" },
 };
 
-const VIOLIN: BowedParams = { vary: 0, follow: 1, scale: 1, beta: 0.118, loss: 0.9958, lp: 0.24, speed0: 0.075, speed1: 0.23, force0: 0.50, force1: 0.34, bite: 0.65, biteTau: 0.032, attack: 0.012, ring: 0.35, body: 1, hill: 5, hillAt: 1, direct: 0.09, hairNoise: 0, armHz: 6, seed: 11, vibDepth: 16, vibRate: 5.7 };
+const VIOLIN: BowedParams = { vary: 0, follow: 1, scale: 1, beta: 0.118, loss: 0.9958, lp: 0.24, speed0: 0.075, speed1: 0.23, force0: 0.50, force1: 0.34, bite: 0.65, biteTau: 0.032, attack: 0.012, ring: 0.35, body: 1, hill: 5, hillAt: 1, patch: 1, direct: 0.09, hairNoise: 0, armHz: 6, seed: 11, vibDepth: 16, vibRate: 5.7 };
 const CELLO: BowedParams = { ...VIOLIN, scale: 0.45, beta: 0.11, loss: 0.9968, lp: 0.34, attack: 0.025, bite: 0.45, ring: 0.5, hillAt: 0.8, hairNoise: 0.08, armHz: 6, seed: 23, vibDepth: 16, vibRate: 5.4 };
 const BASS: BowedParams = { ...VIOLIN, scale: 0.24, beta: 0.10, loss: 0.997, lp: 0.44, attack: 0.04, bite: 0.35, ring: 0.6, hillAt: 0.35, follow: 0, hairNoise: 0.06, armHz: 0, seed: 37, vibDepth: 14, vibRate: 5.0 };
 // section players blend rather than project: slower, lighter strokes, less grit at ff, less raw string (설계값)

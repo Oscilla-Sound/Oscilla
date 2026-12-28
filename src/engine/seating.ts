@@ -6,6 +6,11 @@
  * instrument without a pan are spread around that seat. A track's `row` ("front" | "middle" | "back" | 0..1) sets
  * its depth; without it the seat's depth is used (auto seating) or 0 (front).
  *
+ * The seats are for a small group. A large ensemble fills the stage: from 5 to 10 `model` tracks the seats move apart, up
+ * to ×1.5 and never beyond ±0.75 (design values; tried on three orchestral climaxes: 0.4 to 0.7 dB more side against mid,
+ * with every track heard as well as before). The solo violin, the basses and the drums stay: the violin mostly has the
+ * tune and pulled the whole mix to the left, and a low end off to one side sounds lopsided.
+ *
  * Depth is rendered by what distance does to a sound in a hall, nothing more (design values; sources):
  *  - direct sound falls with distance (1/r); the players and the hall make up part of it, so the stage spans only
  *    4 dB front → back (design value, estimate — the inverse-square law alone would give 9–12 dB for 3 m → 9–12 m);
@@ -83,6 +88,12 @@ const SEATS: Partial<Record<InstrumentName, Seat>> = {
   shamisen: { pan: 0.2, depth: 0.15 },
 };
 
+const WIDEST = 0.75;
+/** Instruments that keep their seat however large the ensemble is. */
+const STAY = new Set(["violin", "contrabass", "bass_guitar", "bass_synth", "timpani", "taiko", "janggu", "drum_kit"]);
+/** How far the seats move apart, by the number of tracks on stage. */
+const spread = (players: number) => 1 + 0.5 * Math.max(0, Math.min(1, (players - 4) / 6));
+
 const ROWS: Record<string, number> = { front: 0, middle: 0.5, back: 1 };
 
 interface TrackLike {
@@ -95,6 +106,7 @@ interface TrackLike {
 export function resolveSeats(tracks: TrackLike[], styles: Style[], seating: "auto" | "none" = "auto"): Seat[] {
   // spread repeated instruments around their seat: ±0.15, ±0.3 … alternately
   const seen = new Map<string, number>();
+  const wide = spread(styles.filter((s) => s === "model").length);
   return tracks.map((tr, i) => {
     const auto = seating === "auto" && styles[i] === "model";
     const seat = auto ? SEATS[tr.instrument as InstrumentName] : undefined;
@@ -103,7 +115,9 @@ export function resolveSeats(tracks: TrackLike[], styles: Style[], seating: "aut
       const k = seen.get(tr.instrument) ?? 0;
       seen.set(tr.instrument, k + 1);
       const off = k === 0 ? 0 : (k % 2 ? 1 : -1) * 0.15 * Math.ceil(k / 2);
-      pan = Math.max(-1, Math.min(1, seat.pan + off));
+      pan = seat.pan + off;
+      if (wide > 1 && !STAY.has(tr.instrument)) pan = Math.sign(pan) * Math.max(Math.abs(pan), Math.min(WIDEST, Math.abs(pan) * wide));
+      pan = Math.max(-1, Math.min(1, pan));
     }
     const depth = tr.row !== undefined ? (typeof tr.row === "number" ? tr.row : ROWS[tr.row]) : seat ? seat.depth : 0;
     return { pan, depth: Math.max(0, Math.min(1, depth)) };

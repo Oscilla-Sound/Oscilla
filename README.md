@@ -36,7 +36,7 @@ agent ──"coin"─────▶ generate_sfx ──▶ 44.1 kHz / 16-bit mo
   - **Voice (beta):** `voice`, singers and small choirs from a physical model of the vocal folds and vocal tract. 24 presets (women, men, choirs of four, pop voices, children, old voices), adjustable gender, age, depth, breath, firmness, vibrato, pitch drift, diction and number of singers, also note by note. It breathes in before a phrase, and starts and endings can be shaped. Sings one syllable per note, in Hangul ("별") or Latin letters ("la"); simple words are only partly understandable so far, so agents use it only when you ask for singing.
 - **Expressive orchestral scoring:** per-track dynamics (`pp`→`ff` crescendos), articulations (`staccato`, `legato`, `accent`, `marcato`, `tremolo`/rolls), and tempo maps with ritardando and accelerando.
 - **8 procedural SFX presets:** coin, jump, laser, explosion, hit, powerup, select, heal. A seed produces repeatable variations.
-- **Seating:** `model` tracks without a `pan` sit where the instrument usually sits on stage, left to right and front to back. Players further back are a little quieter, later, duller and wetter. Set `pan`/`row` per track, or `"seating": "none"` to turn it off.
+- **Seating:** `model` tracks without a `pan` sit where the instrument usually sits on stage, left to right and front to back, wider apart in a large ensemble. Players further back are a little quieter, later, duller and wetter. Set `pan`/`row` per track, or `"seating": "none"` to turn it off.
 - **Mixing:** constant-power panning, Schroeder/Freeverb reverb or a **convolution hall/room reverb with procedurally generated impulse responses** (FFT partitioned, no IR files), humanized timing, tempo-synced ping-pong delay, glue compressor, and a `tanh` soft limiter. The verification suite renders a 12-track fortissimo stress test and asserts zero clipped samples.
 - **Loops:** `loop: true` wraps reverb and release tails back onto the start of the file, so it loops without a click in a game engine.
 - **Score format designed for LLMs:** absolute beat positions, chords as pitch arrays, `repeat` for drum patterns, and readable validation errors. Each render returns loudness stats and warnings, so an agent can check its work without hearing it.
@@ -89,8 +89,8 @@ Example prompt:
 | `get_guide` | `instruments?`, `mood?` | how to play an instrument: phrasing, note changes, register, what to avoid, with an example score. `mood` adds a guide for a scene, feeling or genre (21, e.g. `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | mono `.wav` + duration |
 | `edit_score` | `score_path`, `edits` / `undo` / `redo` / `show` | changes notes, bars, tracks or the tempo of a saved score with short edits, reports new clashes, can undo |
-| `check_score` | `score` **or** `score_path`, `section_bars?` | without rendering: density per track and section, plus suspects by bar (semitone clashes, notes out of range or past the end, winds without a breath, wrong `bar` tags) |
-| `render_music` | `score` **or** `score_path`, `output_path` | stereo `.wav` + stats (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + `audio_check`, measured from the sound (is each track heard, notes off pitch or barely sounding, loudness per section, loop seam) |
+| `check_score` | `score` **or** `score_path`, `section_bars?` | without rendering: density per track and section, plus suspects by bar (semitone clashes, notes out of range or past the end, winds without a breath, notes ringing into the next chord, long silences, staccato that comes out quiet, wrong `bar` tags) |
+| `render_music` | `score` **or** `score_path`, `output_path` | stereo `.wav` + stats (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + `score_check` (the first few suspects of `check_score`) + `audio_check`, measured from the sound (is each track heard, notes off pitch or barely sounding, loudness per section, loop seam) |
 
 ### CLI
 
@@ -112,7 +112,8 @@ oscilla demo out/
 earlier render are reused, so a small edit takes a second or two. The sound is the same, bit for bit, as on one core. The
 notes are kept in the system's cache folder (`~/Library/Caches/oscilla`, `%LOCALAPPDATA%\oscilla\Cache` or
 `~/.cache/oscilla`), at most 1 GB; it can be deleted at any time (its
-`history` folder holds the earlier versions `edit_score` can undo to).
+`history` folder holds the earlier versions `edit_score` can undo to). A long orchestral piece can need more than that, and
+then small edits take longer: `oscilla check` says so. `OSCILLA_CACHE_MB` raises the limit, at the cost of disk space.
 
 **Streaming.** `oscilla play song.json` starts playing after a moment, while the rest is still being rendered (`-o song.wav`
 also saves the file). `oscilla stream song.json | ffplay -nodisp -autoexit -` sends the same sound to another program. In

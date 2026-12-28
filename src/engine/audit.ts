@@ -25,6 +25,11 @@ const FLOOR = 10 ** -3.5;
 /** A track counts as heard in a frame when one of its main bands is at most this far below everything else there. */
 const HEARD_DB = -6;
 const OFF_PITCH_CENTS = 35;
+/** Under 100 Hz the ear takes the pitch from the higher partials anyway; the FM electric piano's tone is built on its octave. */
+const OCTAVE_FROM_HZ = 100;
+const NO_OCTAVE_CHECK = new Set(["fm_ep"]);
+/** The even partials are ~10 dB (from 500 Hz up, where it stands out as a beep, ~7 dB) over the odd ones. */
+const octaveUpLimit = (f0: number) => (f0 < 500 ? 0.8 : 0.65);
 const WEAK_DB = -26; // a note this far under its track's median note
 /** A loop seam stands out when its level step leaves the range of the other barlines by this much. Measured: sound loops
  * stay within 3.4 dB of it, loops with an empty last bar miss it by 20 dB and more. */
@@ -65,6 +70,26 @@ function aWeight(f: number): number {
   return ra * ra * 1.585;
 }
 
+/**
+ * How far the sound also repeats at half the written period, −1..1: near 1 = the octave above drowns the note itself, which
+ * centsOff cannot tell (an octave repeats at the written period too).
+ */
+function octaveUp(x: Float32Array, at: number, f0: number, sr: number): number {
+  const W = Math.max(1024, Math.ceil((4 * sr) / f0));
+  const L0 = sr / (2 * f0);
+  let best = -1;
+  if (at < 0 || at + W + L0 + 2 >= x.length || L0 < 4) return best;
+  for (const L of [Math.floor(L0), Math.ceil(L0)]) {
+    let ab = 0, e = 0;
+    for (let i = at; i < at + W; i++) {
+      ab += x[i] * x[i + L];
+      e += x[i] * x[i] + x[i + L] * x[i + L];
+    }
+    if (e > 1e-12) best = Math.max(best, (2 * ab) / e);
+  }
+  return best;
+}
+
 /** Cents away from `f0`, or null when the tone is too unclear to tell. Looks within ±150 cents. */
 function centsOff(x: Float32Array, at: number, f0: number, sr: number): number | null {
   const W = Math.max(1024, Math.ceil((4 * sr) / f0));
@@ -103,7 +128,7 @@ export class RenderAudit {
   private weight!: Float64Array;
   /** track → frame × band power */
   private power: Float32Array[] = [];
-  private notes: (AuditNote & { peakDb: number; cents: number | null })[] = [];
+  private notes: (AuditNote & { peakDb: number; cents: number | null; octave: boolean })[] = [];
 
   constructor(private sectionBars = 8) {
     if (!Number.isInteger(sectionBars) || sectionBars < 1) throw new Error("section_bars must be a whole number, 1 or more.");
@@ -128,14 +153,16 @@ export class RenderAudit {
     let peak = 0;
     for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
     let cents: number | null = null;
+    let octave = false;
     const sr = this.info.sampleRate;
     if (n.steady && n.dur >= 0.2 && !this.info.tracks[n.track].unpitched && !NO_PITCH_CHECK.has(this.info.tracks[n.track].instrument)) {
       // three looks across the held part: the middle one is not fooled by vibrato or the attack
       const f0 = 440 * 2 ** ((n.midi - 69) / 12);
       const seen = [0.35, 0.5, 0.65].map((p) => centsOff(x, Math.round(p * n.dur * sr), f0, sr)).filter((c): c is number => c !== null);
       if (seen.length >= 2) cents = seen.length === 3 ? median(seen) : (seen[0] + seen[1]) / 2;
+      if (cents !== null && f0 >= OCTAVE_FROM_HZ && !NO_OCTAVE_CHECK.has(this.info.tracks[n.track].instrument)) octave = [0.35, 0.5, 0.65].filter((p) => octaveUp(x, Math.round(p * n.dur * sr), f0, sr) > octaveUpLimit(f0)).length >= 2;
     }
-    this.notes.push({ ...n, peakDb: dB(peak * peak), cents });
+    this.notes.push({ ...n, peakDb: dB(peak * peak), cents, octave });
   }
 
   private spectrum(x: Float32Array, out: (band: number, power: number) => void, from: number) {
@@ -249,6 +276,7 @@ export class RenderAudit {
     // ---- notes ----
     const weak: { track: string; pitch: string; bar: number; db_below_usual: number | null }[] = [];
     const off = new Map<string, { track: string; pitch: string; cents: number[]; bars: Set<number> }>();
+    const up = new Map<string, { track: string; pitch: string; bars: Set<number> }>();
     let checked = 0;
     info.tracks.forEach((_, ti) => {
       const own = this.notes.filter((n) => n.track === ti);
@@ -260,6 +288,12 @@ export class RenderAudit {
         else if (n.peakDb - usual < WEAK_DB) weak.push({ track: label(ti), pitch, bar: barOf(n.start), db_below_usual: Math.round(usual - n.peakDb) });
         if (n.cents === null) continue;
         checked++;
+        if (n.octave) {
+          const key = `${ti}|${n.midi}`;
+          const o = up.get(key) ?? { track: label(ti), pitch, bars: new Set<number>() };
+          o.bars.add(barOf(n.start));
+          up.set(key, o);
+        }
         if (Math.abs(n.cents) < OFF_PITCH_CENTS) continue;
         const key = `${ti}|${n.midi}`;
         const o = off.get(key) ?? { track: label(ti), pitch, cents: [], bars: new Set<number>() };
@@ -340,6 +374,7 @@ export class RenderAudit {
       notes: {
         pitch_checked: checked,
         off_pitch: { total: off.size, items: [...off.values()].slice(0, MAX_LISTED).map((o) => ({ track: o.track, pitch: o.pitch, cents: Math.round(median(o.cents)), bars: [...o.bars].slice(0, 12) })) },
+        octave_up: { total: up.size, items: [...up.values()].slice(0, MAX_LISTED).map((o) => ({ track: o.track, pitch: o.pitch, bars: [...o.bars].slice(0, 12) })) },
         barely_sounding: { total: weak.length, items: weak.slice(0, MAX_LISTED) },
       },
     };

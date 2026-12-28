@@ -61,6 +61,8 @@ export interface PianoPhys {
   /** hammer mass at A0 and C8, g */
   mBass: number;
   mTop: number;
+  /** how much of the hammer the two neighbour strings carry in the treble (3 = one string feels a quarter of the mass) */
+  mShare: number;
   /** after-sound T60 of the fundamental at middle C, s, and its exponent vs f0 */
   t60: number;
   t60Exp: number;
@@ -144,6 +146,16 @@ const unisonCount = (midi: number) => (midi < 31 ? 1 : midi < 46 ? 2 : 3);
 function keyHash(a: number, b: number): number {
   const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return x - Math.floor(x);
+}
+
+/**
+ * hammer mass one string feels, kg. The contact is computed on a single string, so without the share the treble hammer stayed
+ * on it for about 1.5 periods, where the force has a null at f0: A#5–C6 sounded an octave up. The three strings of a key stop
+ * the hammer together; the share fades in from D5 to D6 (design values).
+ */
+function hammerMass(c: PianoPhys, midi: number): number {
+  const x = Math.min(1, Math.max(0, (midi - 74) / 12));
+  return geoKey(midi, c.mBass, c.mTop) / 1000 / (1 + c.mShare * x * x * (3 - 2 * x));
 }
 
 interface Hammer {
@@ -295,6 +307,16 @@ export function designDispersion(f0: number, B: number, sr: number, lp: number):
 // ---------------------------------------------------------------------------
 // soundboard impulse response (commuted): fixed seed, dense modes, built once per parameter set
 
+/**
+ * Extra board modes [Hz, Q, gain]. The random signs of the dense modes left gaps near 113 Hz (A2, A#2, B2 sounded an octave up)
+ * and at E6 (weaker than its neighbours); these fill them. They belong to this board's seed (design values).
+ */
+const BOARD_PATCH: [number, number, number][] = [
+  [116.54, 12, 0.547],
+  [113.22, 12, 0.204],
+  [1318.5, 30, 1.9],
+];
+
 function boardIR(c: PianoPhys, sr: number): Float64Array {
   const len = Math.round(0.12 * sr);
   const ir = new Float64Array(len);
@@ -322,6 +344,18 @@ function boardIR(c: PianoPhys, sr: number): Float64Array {
   for (let n = 0; n < len; n++) e += ir[n] * ir[n];
   const k = c.board / Math.sqrt(Math.max(1e-30, e));
   for (let n = 0; n < len; n++) ir[n] *= k;
+  for (const [f, q, g] of BOARD_PATCH) {
+    const w = (TAU * f) / sr;
+    const r = Math.exp(-w / (2 * q));
+    const cr = r * Math.cos(w), ci = r * Math.sin(w);
+    let re = 1, im = 0;
+    for (let n = 0; n < len; n++) {
+      ir[n] += ((g * w) / q) * im;
+      const nr = re * cr - im * ci;
+      im = re * ci + im * cr;
+      re = nr;
+    }
+  }
   ir[0] += 1; // the direct (non-resonant) part of the bridge response
   return ir;
 }
@@ -359,7 +393,7 @@ export function pianoVoice(c: PianoPhys): PhysicalVoice {
     const L = stringLength(midi);
     const Z = c.tension / (2 * L * f0);
     const p = lerpKey(midi, c.pBass, c.pTop);
-    const m = geoKey(midi, c.mBass, c.mTop) / 1000;
+    const m = hammerMass(c, midi);
     const tcTarget = (geoKey(midi, c.tcBass, c.tcTop) / 1000) * contactScale;
     const P = sr / f0;
     const hammer: Hammer = { K: feltK(tcTarget, p, m), p, m, Z, P };
@@ -452,7 +486,7 @@ export function pianoVoice(c: PianoPhys): PhysicalVoice {
     const lifts = damped ? n.pianoControl?.lifts : undefined;
     const lastChange = lifts?.[lifts.length - 1]?.at ?? durS;
     const len = Math.max(64, Math.ceil(n.dur * sr + maxTail * sr + (lastChange - durS)));
-    let liftIndex = 0, pressure = 0, target = 0, step = 0, remaining = 0;
+    let liftIndex = 0, pressure = 0, target = 0, from = 0, remaining = 0;
     let pedalGain = 1;
     const out = new Float32Array(len);
 
@@ -524,11 +558,12 @@ export function pianoVoice(c: PianoPhys): PhysicalVoice {
           // current pressure so rapid re-pedalling never steps the feedback.
           target = (1 - lifts[liftIndex++].depth) ** 2;
           remaining = rampS;
-          step = (target - pressure) / rampS;
+          from = pressure;
         }
         gd = pedalGain;
         if (remaining > 0) {
-          pressure = --remaining === 0 ? target : pressure + step;
+          // counted, not summed step by step: the same rounding as the ramp of a note without pedals below
+          pressure = --remaining === 0 ? target : from + ((target - from) * (rampS - remaining)) / rampS;
           pedalGain = Math.pow(gDampEnd, pressure);
         }
       } else if (damped && i >= durS) gd = Math.pow(gDampEnd, Math.min(1, (i - durS) / rampS));
@@ -608,7 +643,7 @@ export function pianoKeyInfo(c: PianoPhys, midi: number, sr: number, v = 2) {
   const Z = c.tension / (2 * L * f0);
   const P = sr / f0;
   const p = lerpKey(midi, c.pBass, c.pTop);
-  const m = geoKey(midi, c.mBass, c.mTop) / 1000;
+  const m = hammerMass(c, midi);
   const tcT = geoKey(midi, c.tcBass, c.tcTop) / 1000;
   const K = feltK(tcT, p, m);
   const hf = hammerForce({ K, p, m, Z, P }, v, c.strike, sr);

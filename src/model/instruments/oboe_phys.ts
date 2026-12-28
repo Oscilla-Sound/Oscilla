@@ -111,6 +111,7 @@ function build(p: OboePhysParams): ModelSpec {
     phase: { rule: "random", align: () => 0 },
     physical: oboeVoice(p),
     onsetLead: true,
+    softest: { 62: 0.1 }, // D4 does not speak at the very softest breath
     addons: [
       // oboists play with vibrato (breath pulsing with a little pitch): the gain drives the breath pressure
       { id: "vibrato", params: { depth: p.vibDepth, rate: p.vibRate, delay: 0.25, fade: 0.4, ampDb: p.vibAmp, jitter: 0.15 } },

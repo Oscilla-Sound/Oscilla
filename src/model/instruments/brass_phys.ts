@@ -154,6 +154,12 @@ export const BRASS_THR: Record<string, Threshold | undefined> = {
   trombone: { from: 40, pa: [206, 201, 214, 212, 198, 202, 203, 307, 288, 268, 253, 243, 238, 234, 294, 311, 358, 401, 401, 673, 593, 525, 431, 529, 544, 552, 939, 809, 759, 875, 1212, 2309, 2342, 2623, 3001, 4012, 3583, 3532] },
 };
 
+/** notes that build slowly (horn, 0.15–0.4 s) or slip a semitone down (trombone) at the very softest breath */
+const SOFTEST: Record<string, Record<number, number> | undefined> = {
+  french_horn: { 49: 0.06, 50: 0.12, 52: 0.1 },
+  trombone: { 75: 0.06, 77: 0.06 },
+};
+
 function make(name: "trumpet" | "french_horn" | "trombone", params: BrassParams): InstrumentModel<BrassParams> {
   const build = (p: BrassParams): ModelSpec => {
     const addons: AddOnUse[] = [
@@ -169,6 +175,7 @@ function make(name: "trumpet" | "french_horn" | "trombone", params: BrassParams)
       phase: { rule: "random", align: () => 0 },
       physical: brassVoice(p, BRASS_FINGERING[name], BRASS_TUNE[name], BRASS_THR[name]),
       onsetLead: true,
+      softest: SOFTEST[name],
       addons,
       // the horn's low notes take ~0.3 s to build (measured at F2: −34 dB in the first 0.1 s, −13 dB steady), so the
       // calibration skips the onset; the faster trumpet and trombone keep the default

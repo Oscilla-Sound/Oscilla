@@ -144,6 +144,7 @@ function build(p: FlutePhysParams): ModelSpec {
     phase: { rule: "random", align: () => 0 },
     physical: fluteVoice(p, FLUTE_TUNE),
     onsetLead: true,
+    softest: { 85: 0.25 }, // C#6 is weak and 0.15 s late at the very softest breath
     addons: [
       // vibrato: ampDb drives the blowing pressure (gainAt), the pitch part stays small
       { id: "vibrato", params: { depth: p.vibDepth, rate: p.vibRate, delay: 0.2, fade: 0.5, ampDb: p.vibAmp, jitter: 0.2 } },

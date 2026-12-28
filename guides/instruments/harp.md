@@ -10,7 +10,7 @@ Concert (pedal) harp, plucked with the fingers. Range C2–C7. Style `model` is 
 
 ## Phrase
 - The harp's core idioms: arpeggios, broken chords, rolled chords, glissandi. Long melodies work best in the middle and upper register with a light accompaniment.
-- Notes ring: write durations long (1–4 beats) and let them overlap. Short written notes still decay naturally.
+- Notes ring: write durations long (1–4 beats) and let them overlap. Short written notes still decay naturally. At a chord change, `choke` the notes that don't belong to the new chord: a C3 stays loud for about 1.4 s, a C5 for 0.7 s.
 - Roll a chord from low to high by starting each note about 0.08–0.1 beat after the one below.
 - Two tracks ("right hand", "left hand") keep the parts easy to read. One hand plays up to 4 notes within about an octave and a fourth.
 

@@ -16,7 +16,7 @@ import { z } from "zod";
 import { instrumentCatalog, loadScoreFile, renderMusicToFileAsync, renderSfxToFile } from "./engine/index.js";
 import { ScoreSchema, SfxRequestSchema } from "./schema.js";
 import { getGuides } from "./guides.js";
-import { checkScore } from "./check.js";
+import { briefCheck, checkScore } from "./check.js";
 import { EditRequestSchema, editScoreFile } from "./edit.js";
 import { VOICE_RULE, voiceNotice } from "./voiceRule.js";
 
@@ -88,7 +88,7 @@ server.registerTool(
     title: "Check score without rendering",
     description:
       "Analyzes a Score JSON instantly, without rendering. Per track: notes per bar, % of time sounding, rest bars, range. Per section: average active tracks, busy tracks (≥ 4 onsets in a bar), sustained layers per register band; and how often the whole ensemble is silent. " +
-      "Also lists suspects with bar numbers: semitone clashes, notes outside the recommended range, wind and brass lines with no rest to breathe in, notes past length_beats, and `bar` tags that don't match start_beat. " +
+      "Also lists suspects with bar numbers: semitone clashes, notes outside the recommended range, wind and brass lines with no rest to breathe in, harp, bell and guitar notes still ringing into another track's next chord, long silences, short staccato that comes out quiet, notes past length_beats, and `bar` tags that don't match start_beat. `note_cache` appears only when the piece is too large for the note cache, so that edits render slowly. " +
       "Information, not pass/fail: compare the density with the mood guide's targets, and look at suspects before changing them. It cannot judge how the music sounds.",
     inputSchema: {
       score: ScoreSchema.optional().describe("The score object. See SKILL.md for the format."),
@@ -135,7 +135,7 @@ server.registerTool(
     description:
       "Renders a multi-track Score JSON into a stereo 44.1 kHz 16-bit .wav with reverb, optional delay, and a master soft limiter (never clips). Notes that did not change since an earlier render are reused, so rendering again after a small edit is quick. " +
       "Every instrument has sound styles: chip (8-bit), retro (16-bit synth, default) and model (acoustic instruments as physical models) — set score.style, track.style, or the `style` argument. " +
-      "Provide either `score` (object) or `score_path` (path to a .json file). Returns duration, loudness stats and warnings (e.g. notes outside an instrument's range), plus `audio_check`, measured from the sound itself: how well each track is heard per section and what covers it, notes that sound off pitch or barely sound, loudness per section, tonal balance, silent gaps and the loop seam. " +
+      "Provide either `score` (object) or `score_path` (path to a .json file). Returns duration, loudness stats and warnings (e.g. notes outside an instrument's range), `score_check` (the suspects check_score would list, a few of each kind; nothing is stopped or changed because of them), plus `audio_check`, measured from the sound itself: how well each track is heard per section and what covers it, notes that sound off pitch or barely sound, loudness per section, tonal balance, silent gaps and the loop seam. " +
       "Timing is in beats: start_beat is absolute from song start; one beat = the time signature's denominator note. " +
       "Never put the beta instrument `voice` in a score unless the user explicitly asked for singing or vocals; asking for a \"song\" is not that.",
     inputSchema: {
@@ -156,7 +156,7 @@ server.registerTool(
       if (!score) throw new Error("Provide either `score` or `score_path`.");
       const notice = voiceNotice(score);
       const result = await renderMusicToFileAsync(score, args.output_path, { style: args.style, audit: args.check_audio && { section_bars: args.section_bars } });
-      return ok({ ...(notice ? { voice_notice: notice } : {}), ...result });
+      return ok({ ...(notice ? { voice_notice: notice } : {}), ...result, score_check: briefCheck(score, args.style) });
     } catch (e) {
       return fail(e);
     }

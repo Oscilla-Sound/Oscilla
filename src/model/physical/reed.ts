@@ -127,10 +127,12 @@ export interface ReedPhys {
 const C = 343; // speed of sound, m/s
 /** lowest written note's sounding pitch (D3) and the lowest altissimo-fingering offset */
 const LOWEST = 50;
-/** altissimo fingering chart exceptions (sounding midi → open holes below the vents). Design value (estimate): real
- *  altissimo fingerings differ note by note; with the default count, D#6 (87) speaks 6–10 dB weaker than its
- *  neighbours, with two open holes it matches them. */
-const ALT_OPEN: Record<number, number> = { 87: 2 };
+/** altissimo fingering chart exceptions (sounding midi → open holes below the vents). Design values (estimate): real
+ *  altissimo fingerings differ note by note. With the default count, D#6 (87) speaks 6–10 dB weaker than its
+ *  neighbours, and D6, E6, F6 and G6 (86, 88, 89, 91) sound their octave up to 13 dB louder than the note itself: a sudden
+ *  high beep. With one or two open holes the fundamental leads. C#6 (85) has the same weakness (7 dB), but every other
+ *  count or vocal-tract strength tried put it 20–50 cents out of tune. */
+const ALT_OPEN: Record<number, number> = { 86: 2, 87: 2, 88: 1, 89: 2, 91: 1 };
 
 /** 2nd-order section with a phase query. */
 class Sos {
