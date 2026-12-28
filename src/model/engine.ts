@@ -95,11 +95,13 @@ export function resolveAddOns(m: ModelSpec, art: string, score?: AddOnChoice, fr
     const prev = scoreSlots.get(def.slot);
     if (prev) throw new Error(`${m.name}: add-ons "${prev}" and "${id}" both use slot "${def.slot}"; pick one`);
     scoreSlots.set(def.slot, id);
-    if (def.pieces && !(model.piece !== undefined && def.pieces.includes(model.piece))) {
+    // a technique's own model (pizzicato, col legno) is still the same instrument
+    const piece = model.piece ?? m.piece;
+    if (def.pieces && !(piece !== undefined && def.pieces.includes(piece))) {
       // kit pieces share one track: a track-wide choice for another piece just doesn't apply to this one
-      if (model.piece !== undefined && fromTrack?.includes(id)) continue;
+      if (piece !== undefined && fromTrack?.includes(id)) continue;
       throw new Error(
-        `${m.name}: add-on "${id}" is only for ${def.pieces.map((x) => `"${x}"`).join(", ")} (this note plays ${model.piece !== undefined ? `"${model.piece}"` : "an instrument without kit pieces"})`,
+        `${m.name}: add-on "${id}" is only for ${def.pieces.map((x) => `"${x}"`).join(", ")} (this note plays ${piece !== undefined ? `"${piece}"` : "an instrument without kit pieces"})`,
       );
     }
     if (def.families && !def.families.includes(model.family)) {
@@ -534,11 +536,11 @@ const CAL = new WeakMap<ModelSpec, Map<string, number>>();
 
 /**
  * Level for a physical model: a reference note (velocity 0.7, 0.6 s, normal) is rendered once per
- * register (3-semitone buckets) and scaled to the additive models' loudness. Dynamics stay the physics'.
+ * register (3-semitone buckets, or the model's levelStep) and scaled to the additive models' loudness. Dynamics stay the physics'.
  */
 function physLevel(m: ModelSpec, midi: number, sr: number): number {
   if (m.ownLevel) return REF_RMS;
-  const b = Math.round(midi / 3) * 3;
+  const step = m.levelStep ?? 3, b = Math.round(midi / step) * step;
   let mp = CAL.get(m);
   if (!mp) {
     mp = new Map();

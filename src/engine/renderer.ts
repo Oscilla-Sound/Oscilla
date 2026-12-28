@@ -861,17 +861,15 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       const ms = (Array.isArray(n.pitch) ? n.pitch : [n.pitch]).map((p) => noteMidi(p, tr.transpose, isDrum)).filter((m): m is number => m !== null);
       return ms.length ? Math.max(...ms) : null;
     });
-    const order = tr.notes.map((_, i) => i).sort((a, b) => tr.notes[a].start_beat - tr.notes[b].start_beat || a - b);
+    // (a written rest "R" is the same as an empty place)
+    const order = tr.notes.map((_, i) => i).filter((i) => tops[i] !== null).sort((a, b) => tr.notes[a].start_beat - tr.notes[b].start_beat || a - b);
     const prevTop = new Map<number, number>();
     const prevIdx = new Map<number, number>(); // the previous note by start time
     const connected = new Set<number>(); // the previous note is still sounding when this one starts
     const cutAt = new Map<number, number>(); // single-voice instruments: a slur into the next note ends this one
-    const tongueAt = new Map<number, number>(); // winds and brass: the next note is tongued (starts at this beat)
     let last: number | null = null;
     let lastEnd = -Infinity;
     let lastIdx = -1;
-    const air = new Map<number, { from: number; end?: boolean }>(); // winds and brass: seconds since the player's last breath; end = a breath follows
-    let breathAt = 0;
     let lastSung = -Infinity; // seconds: where the last note really stops (staccato: 45 %)
     const leadIn = (INSTRUMENTS[tr.instrument] as InstrumentDef).leadIn;
     for (const i of order) {
@@ -890,18 +888,6 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
         const n = tr.notes[i];
         if (lastIdx >= 0 && (MONO.has(tr.instrument) || SAME_STRING_SLUR.has(tr.instrument)) && (n.articulation === "legato" || n.glide_beats)) cutAt.set(lastIdx, n.start_beat);
       }
-      // (only one line after another: a note held on under the next (two parts written on one track) keeps sounding)
-      const pn = lastIdx >= 0 ? tr.notes[lastIdx] : undefined;
-      if (pn && TONGUED[tr.instrument] !== undefined && tr.notes[i].articulation !== "legato" && !tr.notes[i].glide_beats && tr.notes[i].start_beat > pn.start_beat && pn.start_beat + pn.duration_beats <= tr.notes[i].start_beat + 0.05)
-        tongueAt.set(lastIdx, tr.notes[i].start_beat);
-      if (TONGUED[tr.instrument] !== undefined) {
-        const on = tempo.sec(tr.notes[i].start_beat);
-        if (!pn || on - tempo.sec(lastEnd) >= TONGUE_REACH) {
-          if (pn && air.has(lastIdx)) air.get(lastIdx)!.end = true;
-          breathAt = on;
-        }
-        air.set(i, { from: Math.max(0, on - breathAt) });
-      }
       lastIdx = i;
       if (tops[i] !== null) last = tops[i];
       lastEnd = Math.max(lastEnd, tr.notes[i].start_beat + tr.notes[i].duration_beats);
@@ -909,7 +895,35 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       const len = tempo.sec(tr.notes[i].start_beat + tr.notes[i].duration_beats) - from;
       lastSung = Math.max(lastSung, from + (tr.notes[i].articulation === "staccato" ? Math.max(0.05, 0.45 * len) : len));
     }
-    if (lastIdx >= 0 && air.has(lastIdx)) air.get(lastIdx)!.end = true;
+    // winds and brass, over all the repeats as they are played (a repeat without a gap goes on in the same breath):
+    // where the tongue stops a note for the next one, and where the player breathes
+    const played = (r: number, i: number) => r * tr.notes.length + i;
+    const tongueAt = new Map<number, number>(); // the next note is tongued (starts at this beat)
+    const air = new Map<number, { from: number; end?: boolean }>(); // seconds since the player's last breath; end = a breath follows
+    if (TONGUED[tr.instrument] !== undefined) {
+      const line = Array.from({ length: times }, (_, r) => order.map((i) => {
+        const n = tr.notes[i], start = n.start_beat + r * every, end = start + n.duration_beats;
+        return { key: played(r, i), r, start, end, on: tempo.sec(W(start)), off: tempo.sec(W(end)), slurred: n.articulation === "legato" || !!n.glide_beats };
+      })).flat().sort((a, b) => a.start - b.start || a.key - b.key);
+      let breathAt = 0, silentFrom = -Infinity;
+      let ending: number[] = []; // the notes that sound to the end of this breath (two parts may end together)
+      const breathe = () => { for (const k of ending) air.get(k)!.end = true; };
+      line.forEach((n, k) => {
+        const p = line[k - 1];
+        // (only one line after another: a note held on under the next (two parts written on one track) keeps sounding.
+        // The first note of a repeat always has its own attack, so it is tongued)
+        if (p && (!n.slurred || n.r !== p.r) && n.start > p.start && p.end <= n.start + 0.05) tongueAt.set(p.key, n.start);
+        if (n.on - silentFrom >= TONGUE_REACH - 1e-6) {
+          breathe();
+          breathAt = n.on;
+        }
+        air.set(n.key, { from: Math.max(0, n.on - breathAt) });
+        if (n.off > silentFrom + 1e-6) ending = [n.key];
+        else if (n.off > silentFrom - 1e-6) ending.push(n.key);
+        silentFrom = Math.max(silentFrom, n.off);
+      });
+      breathe();
+    }
     const glissDef = (INSTRUMENTS[tr.instrument] as InstrumentDef).gliss;
     for (let r = 0; r < times; r++) {
       tr.notes.forEach((n, ni) => {
@@ -955,8 +969,9 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
             ev.chordKey = hashSeed(ti, r, ni, 0);
           }
           if (cutAt.has(ni) && pitches.length === 1) ev.cutAt = W(cutAt.get(ni)! + r * every);
-          if (air.has(ni) && pitches.length === 1) ev.air = air.get(ni);
-          if (tongueAt.has(ni) && pitches.length === 1) ev.tongueAt = W(tongueAt.get(ni)! + r * every);
+          const key = played(r, ni);
+          if (air.has(key) && pitches.length === 1) ev.air = air.get(key);
+          if (tongueAt.has(key) && pitches.length === 1) ev.tongueAt = W(tongueAt.get(key)!);
           if (glide) {
             ev.glideSemis = glide;
             ev.glideBeats = n.glide_beats;
@@ -1270,7 +1285,10 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     let tongueStop = false;
     if (ev.tongueAt !== undefined && trackStyle[ev.track] === "model") {
       const stop = tempo.sec(ev.tongueAt) - t0 - Math.min(TONGUED[tr.instrument], 0.2 * (tempo.sec(ev.start + ev.dur) - t0));
-      if (durSec + TONGUE_REACH > stop) {
+      if (ev.air?.end) {
+        // a breath comes first, however short: the note fades into it, and a slurred note's extra length does not fill it
+        durSec = Math.min(durSec, Math.max(tempo.sec(ev.start + ev.dur) - t0, stop - TONGUE_REACH));
+      } else if (durSec + TONGUE_REACH > stop) {
         durSec = Math.max(0.02, Math.min(durSec, stop));
         tongueStop = true;
       }
@@ -1345,7 +1363,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
         tremPhase: (ev.key % 1000) / 1000,
       };
       if (tongueStop) j.tongueStop = true;
-      if (ev.air && style === "model") j.air = tongueStop ? { from: ev.air.from } : ev.air;
+      if (ev.air && style === "model") j.air = ev.air;
       if (machine[ev.track]) j.beat = tempo.sec(ev.start + 1) - beat0;
       if (pedalAt && tr.instrument === "piano" && style === "model") j.piano = pedalAt(startSample + Math.round(offset * sr), Math.max(1, Math.round(dur * sr)));
       if (!phrase && (ev.glideSemis || ev.bend)) j.pitch = { cents: (ev.glideSemis ?? 0) * 100, sec: ev.glideSemis ? tempo.sec(ev.start + (ev.glideBeats ?? 0)) - t0 : 0, bend: ev.bend, dur: durSec };

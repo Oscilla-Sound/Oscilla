@@ -27,7 +27,7 @@
     "demo": "node dist/cli.js demo out",
     "verify": "node scripts/test-showcase.mjs",
     "verify:full": "node scripts/verify.mjs",
-    "test": "npm run build && node scripts/test-pedals.mjs && node scripts/test-edit.mjs && node scripts/test-clips.mjs",
+    "test": "npm run build && node scripts/test-pedals.mjs && node scripts/test-edit.mjs && node scripts/test-breath.mjs && node scripts/test-clips.mjs",
     "test:release": "npm test && node scripts/test-parallel.mjs && node scripts/test-stream.mjs && node scripts/test-voice.mjs && node scripts/test-notes.mjs && npm run verify",
     "build:site": "npm run build && node scripts/build-site.mjs",
     "prepublishOnly": "npm run clean && npm run build",
