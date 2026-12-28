@@ -82,6 +82,9 @@ export interface NoteContext {
   /** winds and brass ("model"): the next note is tongued, so the tongue stops this one at the end of `dur` (a fast
    * stop of the breath instead of the breath release) */
   tongueStop?: boolean;
+  /** winds and brass ("model"): `from` = seconds since the player's last breath at the note's start; `end` = a breath (a rest
+   * of 0.1 s or more) follows, so the air fades over the last part of the note */
+  air?: { from: number; end?: boolean };
   /** seconds per beat where the note starts (instruments with `machine`): for movement in time with the music */
   beat?: number;
 }

@@ -469,7 +469,7 @@ export function oboeVoice(c: OboePhys, tune: OboeTuning = OBOE_TUNE, shape?: Ree
       return (i - blk * step) / step;
     };
     const attack = io.slurred ? 0.006 : c.attack * (1.4 - 0.8 * n.h) * Math.max(0.3, n.attackScale);
-    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.02 : c.release;
+    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.02 : c.release * (n.air?.end ? 1.8 : 1);
     const durS = Math.round(n.dur * sr);
     const relS = Math.max(1, Math.round(rel * sr));
     const tremolo = art === "tremolo";

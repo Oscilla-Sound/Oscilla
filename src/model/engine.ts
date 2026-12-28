@@ -253,6 +253,13 @@ function wanderCopy(src: Float32Array, sr: number, maxMs: number, cents: number,
   return out;
 }
 
+/**
+ * The player's breath (winds, brass; design values). Along one breath the air weakens a little (AIR_SAG per second of h, at
+ * most AIR_SAG_MAX) and is fresh again after a rest; before a rest it fades by BREATH_FADE of h over the last 40 % of the note
+ * (at most BREATH_FADE_MAX s). It moves h, the player's effort, not the output level, so tone and loudness follow together.
+ */
+const AIR_SAG = 0.02, AIR_SAG_MAX = 0.12, BREATH_FADE = 0.55, BREATH_FADE_MAX = 0.5;
+
 function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): Float32Array {
   const sr = ctx.sampleRate;
   const rng = mulberry32(Math.floor(ctx.rng() * 4294967296));
@@ -279,6 +286,16 @@ function renderVoice(ctx: NoteContext, m: ModelSpec, addons: ResolvedAddOn[]): F
   if (ctx.voice) n.voice = ctx.voice;
   if (ctx.dynAt) n.velAt = ctx.dynAt;
   if (ctx.tongueStop) n.tongueStop = true;
+  if (ctx.air) {
+    n.air = ctx.air;
+    const base = n.hAt ?? (() => h), a = ctx.air, art = n.articulation;
+    const T = a.end && n.dur >= 0.2 && art !== "staccato" && art !== "marcato" && art !== "choke" ? Math.max(0.1, Math.min(BREATH_FADE_MAX, 0.4 * n.dur)) : 0;
+    if (!T) n.air = { from: a.from };
+    n.hAt = (t) => {
+      const u = T ? Math.max(0, Math.min(1, (t - (n.dur - T)) / T)) : 0;
+      return Math.max(0, base(t) - Math.min(AIR_SAG_MAX, AIR_SAG * (a.from + t)) - BREATH_FADE * u * Math.sqrt(u));
+    };
+  }
   if (ctx.beat) n.beat = ctx.beat;
   // physical settings go to the model as plain weights (no time function); other models play as normal
   const phys = addons.filter((a) => a.def.physical);
@@ -543,39 +560,49 @@ function physLevel(m: ModelSpec, midi: number, sr: number): number {
   return g;
 }
 
+/**
+ * A slur does not start from silence: the air is already moving. The voice of a slurred note does, so in the part before its
+ * beat (rendered, then dropped) it is blown at least this hard; soft notes then stand as early as loud ones.
+ */
+const slurBlow = (t: number) => 0.55 * (t < 0.06 ? 1 : Math.exp(-(t - 0.06) / 0.03));
+
 const LEAD = new WeakMap<ModelSpec, Map<string, number>>();
 /** how much of the build-up is kept: the note reaches −6 dB of its sustain this long after its beat */
-const LEAD_KEEP = 0.025;
+const LEAD_KEEP = 0.015;
 /** never start a note more than this early */
-const LEAD_MAX = 0.15;
+const LEAD_MAX = 0.45;
 
 /**
- * Seconds a voice takes to build: a reference note (this register in 3-semitone buckets, this velocity in steps of
- * 0.1, this articulation) is rendered once, and the lead is the time its 5 ms rms first reaches −6 dB of the
+ * Seconds a voice takes to build: a reference note (this pitch, this starting dynamic in steps of 0.1, this
+ * articulation, slurred or not) is rendered once, and the lead is the time its 5 ms rms first reaches −6 dB of the
  * sustained level, less LEAD_KEEP, capped at LEAD_MAX.
  */
-function onsetLead(m: ModelSpec, n: NoteInfo, sr: number): number {
-  const b = Math.round(n.midi / 3) * 3;
-  const v = Math.round(n.vel * 10) / 10;
-  const key = `${b}|${v}|${n.articulation}|${sr}`;
+function onsetLead(m: ModelSpec, n: NoteInfo, sr: number, slurred: boolean): number {
+  const b = Math.round(n.midi);
+  // the dynamic it really starts at: with track dynamics the breath follows velAt, not the note's velocity
+  const v = Math.max(0.1, Math.round((n.velAt ? n.velAt(0) : n.vel) * 10) / 10);
+  const key = `${b}|${v}|${n.articulation}|${slurred}|${sr}`;
   let mp = LEAD.get(m);
   if (!mp) LEAD.set(m, (mp = new Map()));
   let lead = mp.get(key);
   if (lead === undefined) {
     const f0 = 440 * Math.pow(2, (b - 69) / 12);
     const h = Math.max(0, Math.min(1, (v - 0.25) / 0.65));
-    const ref: NoteInfo = { midi: b, f0, dur: 0.6, vel: v, h, sr, articulation: n.articulation, attackScale: n.attackScale };
-    const x = m.physical!(ref, { sr, f0At: () => f0, gainAt: () => 1, rng: mulberry32(1), slurred: false });
+    const ref: NoteInfo = { midi: b, f0, dur: 1, vel: v, h, sr, articulation: n.articulation, attackScale: n.attackScale };
+    if (slurred) ref.hAt = (t) => Math.max(h, slurBlow(t));
+    const x = m.physical!(ref, { sr, f0At: () => f0, gainAt: () => 1, rng: mulberry32(1), slurred });
     const w = Math.round(0.005 * sr);
     const env: number[] = [];
-    for (let i = 0; i + w <= Math.min(x.length, Math.round(0.6 * sr)); i += w) {
+    for (let i = 0; i + w <= Math.min(x.length, Math.round(1 * sr)); i += w) {
       let a = 0;
       for (let j = i; j < i + w; j++) a += x[j] * x[j];
       env.push(Math.sqrt(a / w));
     }
-    const sus = Math.max(0, ...env.slice(Math.round(0.3 / 0.005)));
-    const k = env.findIndex((e) => e >= sus * 0.5);
-    lead = sus > 0 && k >= 0 ? Math.max(0, Math.min(LEAD_MAX, k * 0.005 - LEAD_KEEP)) : 0;
+    const sus = Math.max(0, ...env.slice(Math.round(0.6 / 0.005)));
+    let k = env.findIndex((e) => e >= sus * 0.5);
+    // a slur over a register break can speak, drop out and speak again: count from when it stays
+    if (slurred) for (let q = k; q < 0.5 / 0.005; q++) if (env[q] < sus * 0.5) k = q + 1;
+    lead = sus > 0 && k >= 0 ? Math.max(0, Math.min(LEAD_MAX, k * 0.005 - (slurred ? 0 : LEAD_KEEP))) : 0;
     mp.set(key, lead);
   }
   return lead;
@@ -631,16 +658,16 @@ function renderPhysical(ctx: NoteContext, m: ModelSpec, n: NoteInfo, runs: { run
     slurred: n.articulation === "legato" && (ctx.attackScale ?? 1) <= 0.3,
   };
   // start early by the voice's measured build-up (winds, brass) and drop the quiet lead-in, so the note sounds on its beat
-  const lead = m.onsetLead && !io.slurred ? onsetLead(m, n, sr) : 0;
+  const lead = m.onsetLead ? onsetLead(m, n, sr, io.slurred) : 0;
   let out: Float32Array;
   if (lead > 0) {
     const L = Math.round(lead * sr);
     const back = (t: number) => Math.max(0, t - lead);
     const hAt = n.hAt;
-    const early: NoteInfo = { ...n, lead, dur: n.dur + lead, hAt: hAt ? (t) => hAt(back(t)) : undefined };
+    const early: NoteInfo = { ...n, lead, dur: n.dur + lead, hAt: io.slurred ? (t) => Math.max(hAt ? hAt(back(t)) : n.h, slurBlow(t)) : hAt ? (t) => hAt(back(t)) : undefined };
     const full = m.physical!(early, { ...io, f0At: (t) => io.f0At(back(t)), gainAt: (t) => io.gainAt(back(t)) });
     out = full.slice(L);
-    const fin = Math.min(out.length, Math.round(0.003 * sr)); // the cut lands inside the swell: fade it in
+    const fin = Math.min(out.length, Math.round((io.slurred ? 0.01 : 0.003) * sr)); // the cut lands inside the swell: fade it in
     for (let i = 0; i < fin; i++) out[i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / fin);
   } else out = m.physical!(n, io);
   const withTransfer = runs.filter((r) => r.run.transfer);

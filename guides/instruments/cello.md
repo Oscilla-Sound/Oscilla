@@ -15,7 +15,7 @@ Range C2–E5, best C3–A4. Open strings C2 G2 D3 A3. In `model` it is a physic
 
 ## Long notes
 - Default vibrato is warm; `"expressive"` for the high point, `"none"` for a bare, cold tone.
-- Shape with track `dynamics` inside the note; the tone darkens as it fades.
+- Shape with track `dynamics` inside the note; the tone darkens a little as it fades (less than on the violin).
 
 ## Register
 | Range | Sound | Use |
@@ -35,6 +35,8 @@ Range C2–E5, best C3–A4. Open strings C2 G2 D3 A3. In `model` it is a physic
 | con sordino | soft, veiled colour | `"addons": {"mute.string": 1}` (on a track: all notes) |
 | sul ponticello / col legno | eerie or percussive effects | `"articulation": "sul_ponticello"` / `"col_legno"` |
 | trill | ornament | `"articulation": "trill"` |
+| flick ending | a sharp finish: the bow speeds up and flies off the string | `"addons": {"bow.flick": 1}` on the last note, with a rest after it |
+| lifted notes (portato) | gently separated repeated notes: the bow lifts for a moment and lands softly | `"addons": {"bow.lift": 1}` on each note, not `legato`; best on notes of 0.3 s or longer |
 
 ## Partners
 - `contrabass` an octave below on the same bass line gives the classic orchestral bass.

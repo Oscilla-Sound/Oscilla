@@ -58,7 +58,7 @@ git clone https://github.com/Oscilla-Sound/Oscilla.git oscilla && cd oscilla
 npm install && npm run build
 
 node dist/cli.js demo out          # renders examples/*.json + every SFX into ./out
-npm test                           # build + full verification suite
+npm test                           # build + quick checks: a short clip of every instrument in every style
 ```
 
 ### 에이전트에서 사용하기 (MCP)
@@ -90,7 +90,7 @@ claude mcp add oscilla -- node /absolute/path/to/oscilla/dist/mcp.js
 | `get_guide` | `instruments?`, `mood?` | 악기 연주 가이드: 프레이즈, 음 연결, 음역, 피할 것, 예시 악보. `mood`를 주면 장면·분위기·장르 가이드도 함께 (22개, 예: `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | 모노 `.wav` + 길이 |
 | `edit_score` | `score_path`, `edits` / `undo` / `redo` / `show` | 저장된 악보의 음, 마디, 트랙, 빠르기를 짧은 명령으로 고치고, 새로 생긴 충돌을 알려 주며, 되돌릴 수 있음 |
-| `check_score` | `score` **또는** `score_path`, `section_bars?` | 렌더링 없이 트랙·구간별 밀도와 의심 지점을 마디 번호로 표시 (반음 충돌, 음역 이탈, 곡 길이를 넘는 음, 잘못된 `bar` 태그) |
+| `check_score` | `score` **또는** `score_path`, `section_bars?` | 렌더링 없이 트랙·구간별 밀도와 의심 지점을 마디 번호로 표시 (반음 충돌, 음역 이탈, 숨 쉴 곳 없는 관악기, 곡 길이를 넘는 음, 잘못된 `bar` 태그) |
 | `render_music` | `score` **또는** `score_path`, `output_path` | 스테레오 `.wav` + 통계 (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + 실제 소리를 측정한 `audio_check` (트랙별로 잘 들리는지, 음정이 틀리거나 거의 안 들리는 음, 구간별 음량, 루프 이음새) |
 
 ### CLI

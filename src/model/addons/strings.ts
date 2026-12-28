@@ -239,4 +239,23 @@ export const bowedJitter: AddOnDef<{ cents: number; rate: number; grain: number;
   },
 };
 
-export const STRINGS_ADDONS: AddOnDef<any>[] = [stringDecay, bowedScratch, bowedJitter, pianoHammer, pianoUnison, pianoDamper];
+// how the bow leaves and lands: physical settings, the numbers are in physical/bowed.ts (design values)
+const bow = { families: ["bowed"], pieces: ["violin", "cello"], physical: true, defaults: {}, create: () => ({}) } satisfies Partial<AddOnDef<Record<string, never>>>;
+
+export const bowFlick: AddOnDef<Record<string, never>> = {
+  ...bow,
+  id: "bow.flick",
+  slot: "bow.flick",
+  description:
+    "Fast stroke at the end of the note: in the last 0.17 s the bow speeds up, presses a little harder and flies off the string, which rings on. Weight = how much. For the last note of a phrase or piece. Violin and cello, model style.",
+};
+
+export const bowLift: AddOnDef<Record<string, never>> = {
+  ...bow,
+  id: "bow.lift",
+  slot: "bow.lift",
+  description:
+    "The bow lifts off about 0.1 s before the note ends (the string rings by itself) and lands softly at its start: put it on each of several separate notes for a gently detached line (portato). Weight = how much. Violin and cello, model style.",
+};
+
+export const STRINGS_ADDONS: AddOnDef<any>[] = [stringDecay, bowedScratch, bowedJitter, pianoHammer, pianoUnison, pianoDamper, bowFlick, bowLift];

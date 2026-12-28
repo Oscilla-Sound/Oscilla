@@ -8,6 +8,7 @@ Range D3–A#6 (sounding pitch), sings best D3–F#6. A single reed in a cylindr
 - Write 2–4 bars as one breath, slurred with `"articulation": "legato"`. Breathe between phrases: end the last note ½ beat early or rest.
 - The clarinet has the widest soft-to-loud range of the woodwinds. It can start from almost nothing: begin a note at `ppp` in track `dynamics` and swell (niente crescendo).
 - `fp` and `sfz`-like shapes work well: a loud start and a quick drop with two dynamics points close together.
+- **How to write the breath (`model`).** Leave a gap of 0.1 s or more: there is no "breathe" mark. The engine lets the air fade before the gap and starts fresh after it, so don't draw that fade with `dynamics`. `check_score` lists a line under `no_breath` when it plays more than 16 s without a gap.
 
 ## Changing notes
 - Steps, arpeggios and wide leaps all slur easily: `legato`.
@@ -44,8 +45,8 @@ Range D3–A#6 (sounding pitch), sings best D3–F#6. A single reed in a cylindr
 - Every note at the same dynamic: use the clarinet's soft end.
 
 ## When the rules change
-- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the clarinet is the quickest of the physical winds. Its tone builds in 10–75 ms, tongued notes reach −6 dB 15–35 ms after the beat, and even 50 ms notes reach full level. With a pitch tracker, slurred notes settle 22–32 ms after the beat (worst 42 ms), tongued 12–17 ms.
-  - Slurred and tongued runs stayed clear down to 0.1 s per note (sixteenths at 150 bpm in x/4; ~55–80 % of each note on pitch). For faster slurred runs keep the line stepwise or arpeggiated and let another instrument carry the beat.
+- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the clarinet is the quickest of the physical winds. Its tone builds in 10–75 ms, tongued notes reach −6 dB 10–45 ms after the beat, slurred ones 10–15 ms, and even 50 ms notes reach full level. Tongued and slurred notes, soft ones too, are started early by their own build-up, so don't move wind notes ahead of the beat yourself.
+  - Slurred and tongued runs stayed clear down to 0.1 s per note (sixteenths at 150 bpm in x/4; slurred 78 %, tongued 96 % of each note on its new pitch). For faster slurred runs keep the line stepwise or arpeggiated and let another instrument carry the beat.
 - **Tongued notes in a line (`model`).** When a tongued (non-`legato`) note follows another, the tongue stops the earlier note 20 ms before the new one (never more than 20% of the note), and the new one starts with its tongue push: each note is clearly separated (measured: the 3 ms RMS at the boundary of a 0.15–0.25 s scale dips about −32 dB: the tongue on the reed stops it at once; slurred runs dip 0–10 dB). For no gap use `legato`. A note left to ring under the next one (two parts on one track) is not stopped. Measured 2026-12-22.
 - **`accent` and `marcato` (model).** Both speak on the beat across the range (−6 dB within 5–40 ms, like tongued notes; C6 up to 75 ms, and the throat B♭4 is 40–100 ms with any articulation). In `model` they are a breath swell at the start: at `p`–`mf` the onset rises about 1–4 dB over the held level, but at `f`–`ff` the reed is already blown as hard as it plays, so accents sound almost like normal notes. For weight on loud notes use velocity and `dynamics` (`fp` shape).
 - **`chip` and `retro`.** Notes speak within ~15 ms. Neither has built-in vibrato. The niente swell (from `ppp`) works only as a level change there, and in `chip` the volume moves in 16 steps, so it sounds stepped. `trill` and `flutter` play as normal notes.

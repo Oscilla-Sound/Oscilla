@@ -133,7 +133,7 @@ export function instrumentCatalog() {
     },
     articulations: {
       staccato: "short, detached (45% length)",
-      legato: "connected, slightly overlapping, softer attack; style \"model\" guitars: hammer-on / pull-off (no new pick stroke, the previous note stops); gayageum / geomungo: re-pressed by the left hand, no new stroke",
+      legato: "connected, slightly overlapping, softer attack; style \"model\" winds, brass and bowed strings: slurred from the note before it, same breath or bow (write it on every note of a phrase after the first); style \"model\" guitars: hammer-on / pull-off (no new pick stroke, the previous note stops); gayageum / geomungo: re-pressed by the left hand, no new stroke",
       accent: "louder, sharper attack",
       marcato: "hard attack, louder, shortened",
       tremolo: "sustained instruments: bowed tremolo flutter; timpani/drums/mallets/harp: a roll; guitars: tremolo picking (down/up strokes on the ringing string); gayageum / geomungo: repeated strokes",
@@ -150,7 +150,7 @@ export function instrumentCatalog() {
       vibrato: 'track.vibrato or note.vibrato: "none" | "subtle" | "normal" | "expressive" | {depth_cents, rate_hz, delay_sec, amp_depth}. Omit to keep the instrument\'s own.',
       glide_beats: "note.glide_beats: portamento from the previous note of the track over N beats (piano, harp, organ, mallets, fm_ep, pizzicato: a white-key glissando, the note struck at the glide's end).",
       pitch_bend: "note.pitch_bend: [{t: 0..1 of the note, cents}] linearly interpolated.",
-      dynamics_timbre: "model winds, brass, bowed strings and voice change tone with track.dynamics inside a held note (messa di voce: pp → ff → pp points across one long note).",
+      dynamics_timbre: "model winds, brass, violin, cello and voice change tone with track.dynamics inside a held note (messa di voce: pp → ff → pp points across one long note).",
     },
     tempo_changes: "score.tempo_changes: [{beat, bpm, ramp}] — ramp:true glides from the previous point (ritardando/accelerando).",
     swing: "score.swing 0.5–0.75 (0.67 ≈ triplet swing) with score.swing_beats (default 0.5 = eighths): write straight, off-beat notes move late.",

@@ -18,6 +18,8 @@ interface BowedParams extends BowedPhys {
   vary: number;
   hairNoise: number;
   armHz: number;
+  hillAt: number;
+  follow: number;
   [k: string]: number;
 }
 
@@ -35,21 +37,23 @@ const META: { [K in keyof BowedParams]: ParamMeta } = {
   attack: { min: 0.005, max: 0.2, step: 0.005, effect: "bow speed ramp at the stroke start, s" },
   ring: { min: 0.05, max: 1.5, step: 0.01, effect: "ring after the bow leaves, s" },
   body: { min: 0, max: 2, step: 0.05, effect: "dense body modes: more = woodier, more uneven from note to note" },
-  hill: { min: -6, max: 12, step: 0.5, effect: "bridge hill boost dB (presence around 2–3 kHz on a violin)" },
+  hill: { min: -6, max: 12, step: 0.5, effect: "bridge hill height dB (around 2–3 kHz on a violin): higher = the sound projects more, too high = sharp" },
+  hillAt: { min: 0, max: 1.3, step: 0.05, effect: "bridge hill position (1 = 2.6 kHz): the body modes form the hill (0 = older flat modes + fixed peaks, boxier)" },
   direct: { min: 0, max: 1, step: 0.05, effect: "unfiltered string in the output: more = thinner, rawer" },
   seed: { min: 1, max: 999, step: 1, effect: "which body (mode layout)" },
   hairNoise: { min: 0, max: 0.4, step: 0.01, effect: "horsehair/rosin friction noise level (added outside the string: reads as breath on a solo violin)" },
   armHz: { min: 0, max: 12, step: 0.5, effect: "speed of the arm's bow wobble, Hz (0 = the older fast jitter, noisier)" },
+  follow: { min: 0, max: 1, step: 0.1, effect: "how much the bow force follows the dynamics inside a note: 0 = a swell only gets louder, 1 = soft is darker, loud is brighter" },
   vary: { min: 0, max: 1, step: 0.05, effect: "section: how different the players' instruments and bows are (0 = identical copies)" },
   vibDepth: { min: 0, max: 40, step: 1, effect: "vibrato depth, cents" },
   vibRate: { min: 3, max: 8, step: 0.1, effect: "vibrato speed, Hz" },
 };
 
-const VIOLIN: BowedParams = { vary: 0, scale: 1, beta: 0.118, loss: 0.9958, lp: 0.24, speed0: 0.075, speed1: 0.23, force0: 0.50, force1: 0.34, bite: 0.65, biteTau: 0.032, attack: 0.012, ring: 0.35, body: 1, hill: 2.5, direct: 0.09, hairNoise: 0, armHz: 6, seed: 11, vibDepth: 16, vibRate: 5.7 };
-const CELLO: BowedParams = { ...VIOLIN, scale: 0.45, beta: 0.11, loss: 0.9968, lp: 0.34, attack: 0.025, bite: 0.45, ring: 0.5, hairNoise: 0.08, armHz: 0, seed: 23, vibDepth: 16, vibRate: 5.4 };
-const BASS: BowedParams = { ...VIOLIN, scale: 0.24, beta: 0.10, loss: 0.997, lp: 0.44, attack: 0.04, bite: 0.35, ring: 0.6, hairNoise: 0.06, armHz: 0, seed: 37, vibDepth: 14, vibRate: 5.0 };
+const VIOLIN: BowedParams = { vary: 0, follow: 1, scale: 1, beta: 0.118, loss: 0.9958, lp: 0.24, speed0: 0.075, speed1: 0.23, force0: 0.50, force1: 0.34, bite: 0.65, biteTau: 0.032, attack: 0.012, ring: 0.35, body: 1, hill: 5, hillAt: 1, direct: 0.09, hairNoise: 0, armHz: 6, seed: 11, vibDepth: 16, vibRate: 5.7 };
+const CELLO: BowedParams = { ...VIOLIN, scale: 0.45, beta: 0.11, loss: 0.9968, lp: 0.34, attack: 0.025, bite: 0.45, ring: 0.5, hillAt: 0.8, hairNoise: 0.08, armHz: 6, seed: 23, vibDepth: 16, vibRate: 5.4 };
+const BASS: BowedParams = { ...VIOLIN, scale: 0.24, beta: 0.10, loss: 0.997, lp: 0.44, attack: 0.04, bite: 0.35, ring: 0.6, hillAt: 0.35, follow: 0, hairNoise: 0.06, armHz: 0, seed: 37, vibDepth: 14, vibRate: 5.0 };
 // section players blend rather than project: slower, lighter strokes, less grit at ff, less raw string (설계값)
-const SECTION: BowedParams = { ...VIOLIN, attack: 0.045, bite: 0.12, force1: 0.22, speed1: 0.18, direct: 0.08, hill: 2.2, hairNoise: 0.05, armHz: 0, seed: 11, vibDepth: 12, vibRate: 5.6, vary: 1 };
+const SECTION: BowedParams = { ...VIOLIN, attack: 0.045, bite: 0.12, force1: 0.22, speed1: 0.18, direct: 0.08, hairNoise: 0.05, armHz: 6, seed: 11, vibDepth: 12, vibRate: 5.6, vary: 1, follow: 0 };
 
 /** the additive model's twin techniques (pizzicato, col legno) for the same instrument */
 function additiveTwin(name: string): ModelSpec | null {
@@ -65,6 +69,7 @@ function spec(name: string, p: BowedParams, extra: Partial<ModelSpec> = {}): Mod
   return {
     name,
     family: "bowed",
+    piece: name, // bow.flick and bow.lift are limited to the violin and cello through `pieces`
     mono: !section,
     source: () => ({ ratio: [1], db: [0] }),
     phase: { rule: "random", align: () => 0 },
@@ -96,7 +101,7 @@ function model(name: string, p: BowedParams, ensemble?: ModelSpec["ensemble"]): 
       if (!ensemble) return spec(name, q);
       // section: violins, and violas (body ≈ 0.85× violin, 추정) below the violin's G string
       const vln = spec(name, q, { ensemble });
-      const vla = spec(name, { ...q, scale: q.scale * 0.85, seed: q.seed + 1 }, { ensemble });
+      const vla = spec(name, { ...q, scale: q.scale * 0.85, hillAt: q.hillAt * 0.85, seed: q.seed + 1 }, { ensemble });
       return (midi: number) => (midi < 55 ? vla : vln);
     },
   };

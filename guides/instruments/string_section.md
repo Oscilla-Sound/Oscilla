@@ -16,7 +16,7 @@ A whole string section on one track: in `model`, several bowed strings, each wit
 
 ## Dynamics
 - The section lives on track `dynamics`: long `pp` → `f` swells, a sudden drop (two points on one beat) when a theme enters.
-- Bowed strings change colour with dynamics: soft = darker, loud = brighter.
+- In `model` a swell changes the section's loudness, not its colour (the solo `violin` and `cello` do get darker and brighter). For a darker soft passage use `"addons": {"mute.string": 1}` or a lower voicing.
 
 ## Room: when the section sounds thin
 A section that sounds small or dry usually needs space, not volume. Leave its `volume` alone and set the room:

@@ -1,12 +1,81 @@
 [
   {
+    "id": "house-on-a-clothesline",
+    "title": "The House on a Clothesline",
+    "bpm": 104,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 17,
+    "file": "house-on-a-clothesline.json",
+    "large": true,
+    "sec": 226,
+    "gain": 1,
+    "cost": [ 1.73, 4.01, 5.4, 6.94, 8.61, 10.35, 12.18, 13.63, 16.19, 18.96, 21.76, 26.53, 31.65, 34.41, 36.82, 40.59, 43.15, 45.81, 48.8, 52.13, 54.75, 57.1, 59.27, 61.16, 63.08, 64.58, 66.02, 67.78, 69.31, 70.95, 75.3, 78.2, 81.04, 85.17, 87.41, 90.81, 93.53, 95.77, 97.64, 99.89, 101.75, 103.28, 104.4, 105.91, 107.33, 107.33 ]
+  },
+  {
+    "id": "no-landing",
+    "title": "No Landing",
+    "bpm": 112,
+    "time_signature": "4/4",
+    "style": "retro",
+    "tracks": 17,
+    "file": "no-landing.json",
+    "large": true,
+    "sec": 186,
+    "gain": 1,
+    "cost": [ 0.85, 1.55, 2.25, 3.05, 3.85, 4.54, 5.31, 6.09, 6.91, 7.74, 8.3, 9.11, 9.91, 10.6, 11.84, 13.19, 13.98, 15.11, 15.64, 16.69, 17.9, 19.78, 21.28, 22.16, 22.89, 23.6, 24.73, 26.93, 28.4, 30.1, 32.77, 34.42, 36.18, 37.33, 37.83, 39.69, 39.81, 40.11 ]
+  },
+  {
+    "id": "off-the-clock",
+    "title": "Off the Clock",
+    "bpm": 106,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 16,
+    "file": "off-the-clock.json",
+    "large": true,
+    "sec": 177,
+    "gain": 1,
+    "cost": [ 0.66, 1.35, 2.52, 3.32, 4.72, 6.11, 7.36, 8.56, 11.22, 14.25, 16.58, 19.13, 22.08, 25.13, 27.69, 30.91, 33.47, 36.28, 38.72, 40.3, 41.69, 43.05, 44.57, 46.23, 47.54, 49.8, 52.19, 54.63, 57.2, 59.51, 61.85, 63.94, 65.48, 65.83, 65.92, 66.18 ]
+  },
+  {
+    "id": "last-train-to-hanyang",
+    "title": "Last Train to Hanyang",
+    "bpm": 66,
+    "time_signature": "4/4",
+    "style": "model",
+    "tracks": 13,
+    "file": "last-train-to-hanyang.json",
+    "large": true,
+    "sec": 198,
+    "gain": 1,
+    "cost": [ 1.15, 1.79, 2.06, 2.6, 2.88, 3.34, 3.74, 4.75, 5.56, 6.19, 7.79, 9.08, 10.45, 11.84, 13.4, 14.72, 14.97, 15.31, 15.51, 16.19, 16.81, 17.14, 17.55, 19.06, 20.78, 22.97, 24.96, 26.94, 28.97, 31.07, 35.94, 40.12, 44.56, 47.38, 47.64, 47.83, 48.12, 48.48, 48.72, 48.88 ]
+  },
+  {
+    "id": "orbit-zero",
+    "title": "Orbit Zero",
+    "bpm": 148,
+    "time_signature": "4/4",
+    "style": "retro",
+    "tracks": 29,
+    "file": "orbit-zero.json",
+    "large": true,
+    "desktop_only": true,
+    "sec": 221,
+    "gain": 1,
+    "cost": [ 2.24, 3.63, 5.65, 6.9, 8.11, 9.31, 12.25, 14.46, 18.06, 23.32, 28.35, 33.82, 36.9, 41.64, 44.79, 47.62, 51.07, 54.55, 57.86, 59.16, 60.07, 61.46, 64.02, 67.24, 70.74, 75.31, 79.55, 82.87, 87.07, 89.98, 92.96, 95.96, 99.22, 102.16, 106.17, 111.49, 115.25, 119.48, 123.43, 128.41, 128.79, 129.35, 129.93, 130.31, 130.53 ]
+  },
+  {
     "id": "261220-crooked-sunlight",
     "title": "Crooked Sunlight",
     "bpm": 104,
     "time_signature": "4/4",
     "style": "model",
     "tracks": 2,
-    "file": "261220-crooked-sunlight.json"
+    "file": "261220-crooked-sunlight.json",
+    "sec": 40,
+    "gain": 1.1206,
+    "cost": [ 0.15, 0.4, 0.62, 0.79, 0.94, 1.09, 1.27, 1.59 ]
   },
   {
     "id": "261220-lantern-waltz",
@@ -15,7 +84,10 @@
     "time_signature": "3/4",
     "style": "model",
     "tracks": 2,
-    "file": "261220-lantern-waltz.json"
+    "file": "261220-lantern-waltz.json",
+    "sec": 42,
+    "gain": 1,
+    "cost": [ 0.19, 0.66, 1.07, 1.47, 1.86, 2.3, 2.73, 3.12, 3.43 ]
   },
   {
     "id": "261220-moon-steps",
@@ -24,7 +96,10 @@
     "time_signature": "4/4",
     "style": "model",
     "tracks": 4,
-    "file": "261220-moon-steps.json"
+    "file": "261220-moon-steps.json",
+    "sec": 40,
+    "gain": 1.7705,
+    "cost": [ 0.29, 0.61, 0.86, 1.21, 1.54, 1.86, 2.23, 2.66, 2.98 ]
   },
   {
     "id": "261220-porch-light",
@@ -33,7 +108,10 @@
     "time_signature": "4/4",
     "style": "model",
     "tracks": 2,
-    "file": "261220-porch-light.json"
+    "file": "261220-porch-light.json",
+    "sec": 43,
+    "gain": 2.1186,
+    "cost": [ 0.22, 0.71, 1.13, 1.46, 1.83, 2.18, 2.57, 2.87, 3.23 ]
   },
   {
     "id": "261220-side-street",
@@ -42,7 +120,10 @@
     "time_signature": "4/4",
     "style": "model",
     "tracks": 4,
-    "file": "261220-side-street.json"
+    "file": "261220-side-street.json",
+    "sec": 45,
+    "gain": 1,
+    "cost": [ 0.86, 4.21, 6.94, 10.08, 12.77, 15.8, 18.65, 21.58, 24.43 ]
   },
   {
     "id": "261220-slip-step",
@@ -51,7 +132,10 @@
     "time_signature": "4/4",
     "style": "model",
     "tracks": 2,
-    "file": "261220-slip-step.json"
+    "file": "261220-slip-step.json",
+    "sec": 44,
+    "gain": 1.0944,
+    "cost": [ 0.17, 0.57, 0.8, 1.05, 1.28, 1.53, 1.76, 1.99, 2.37 ]
   },
   {
     "id": "261221-hidden-grove",
@@ -60,7 +144,10 @@
     "time_signature": "3/4",
     "style": "model",
     "tracks": 8,
-    "file": "261221-hidden-grove.json"
+    "file": "261221-hidden-grove.json",
+    "sec": 45,
+    "gain": 2.8531,
+    "cost": [ 0.51, 4.2, 7.77, 11.12, 18.27, 25.37, 32.04, 40.11, 40.44, 40.44 ]
   },
   {
     "id": "261221-tinsel-lights",
@@ -69,6 +156,9 @@
     "time_signature": "4/4",
     "style": "model",
     "tracks": 6,
-    "file": "261221-tinsel-lights.json"
+    "file": "261221-tinsel-lights.json",
+    "sec": 43,
+    "gain": 1,
+    "cost": [ 0.25, 1.59, 3.22, 4.66, 7.75, 10.34, 13.7, 17.09, 19.85 ]
   }
 ]

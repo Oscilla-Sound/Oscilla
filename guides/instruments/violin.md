@@ -17,7 +17,7 @@ Solo violin, range G3–A6, sings best A4–E6. Open strings G3 D4 A4 E5. In `mo
 
 ## Long notes
 - Default vibrato starts a little after the note. `"expressive"` for the climax, `"subtle"` for calm endings, `"none"` for a cold, still tone.
-- Swell and fade with track `dynamics` inside the note (messa di voce: `pp` → `ff` → `pp` points); the tone brightens with the swell.
+- Swell and fade with track `dynamics` inside the note (messa di voce: `pp` → `ff` → `pp` points); the bow presses harder with the swell, so soft is darker and loud is brighter (less so above about F5). Without `dynamics` on the track the bow keeps one force for the whole note.
 
 ## Play it like a person
 A score with exact beats, one tempo and one vibrato sounds like a machine even when every note is right. After the notes are written, make a performance pass. Shape by musical reason (phrase, peak, bow change), not by random jitter: `humanize` alone (keep it about 0.3) is not enough.
@@ -47,7 +47,8 @@ Keep it small: each change should be hard to point at by itself. Write the pass 
 |---|---|---|
 | staccato / spiccato-like | light, bouncy notes | `"articulation": "staccato"` |
 | hammered attack (martelé-like) | strong, separate notes | `"articulation": "marcato"` or `"accent"` |
-| flick ending (a quick, hard bow stroke after a long note) | a sharp "snap" closing a held note or phrase | end the long note about ¼ beat early and add the same pitch as a ¼-beat `"articulation": "marcato"` note, velocity about 0.2 above the long note's (e.g. A4 for 2.75 beats at 0.7, then A4 for 0.25 at 0.95). Use it once per phrase |
+| flick ending (the bow speeds up and flies off the string) | a sharp finish: the last note of a phrase or of the piece | `"addons": {"bow.flick": 1}` on that note (0.5 = gentler). The end swells by several dB and the string rings on, so leave a rest after it. Once per phrase |
+| lifted notes (portato: the bow leaves the string for a moment and lands softly) | gently separated repeated notes, sighing lines | `"addons": {"bow.lift": 1}` on each of those notes, not `legato`; best on notes of 0.3 s or longer. The gap is made for you: keep `duration_beats` full |
 | bowed tremolo | tension, shimmer; works at every dynamic | `"articulation": "tremolo"` |
 | trill | ornament on a held note (whole tone above) | `"articulation": "trill"` |
 | sul ponticello | eerie, glassy; best on tremolo, trills, fast notes | `"articulation": "sul_ponticello"`, tremolo: add `"addons": {"tremolo": 1}` |

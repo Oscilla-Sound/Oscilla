@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Default test (`npm test`): render the one showcase score (examples/model_showcase.json) and check it.
+ * Before a release (`npm run test:release`; the everyday test is scripts/test-clips.mjs): render the one showcase score (examples/model_showcase.json) and check it.
  *  - the score has a track for every model instrument (no drum_kit, no janggu, no choir)
  *  - render: no warnings, no clipping, limiter ≤ 3 dB, faster than real time
  *  - the .wav is a valid 44.1 kHz 16-bit stereo PCM file

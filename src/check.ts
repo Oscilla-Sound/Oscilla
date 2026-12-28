@@ -9,7 +9,7 @@
  */
 import { INSTRUMENTS, parseScore } from "./engine/index.js";
 import { midiToName, parsePitch } from "./engine/pitch.js";
-import { singerRange, TempoMap } from "./engine/renderer.js";
+import { singerRange, TempoMap, TONGUE_REACH, TONGUED } from "./engine/renderer.js";
 import type { RenderAuditReport } from "./engine/audit.js";
 import type { InstrumentDef } from "./engine/types.js";
 
@@ -19,6 +19,12 @@ const BUSY_ONSETS = 4; // onsets in one bar that make a track "busy"
 const FAST_PER_SEC = 3; // onsets per second (over a bar) that make a pitched track "fast"
 const SUSTAINED_MIN_SEC = 0.35; // a held layer lasts a beat or more, and at least this long
 const CLASH_MIN_SEC = 0.3; // shorter overlaps are passing notes
+/**
+ * Winds and brass: seconds of playing without a rest after which a line is listed as having no breath (general guidance,
+ * not measured: the oboe uses the least air, low brass and the shakuhachi the most). A rest counts as a breath from
+ * TONGUE_REACH s, as in the renderer.
+ */
+const BREATH_MAX_SEC: Record<string, number> = { flute: 12, clarinet: 16, oboe: 20, trumpet: 12, french_horn: 12, trombone: 10, taepyeongso: 12, shakuhachi: 10 };
 const MAX_LISTED = 20;
 const EPS = 1e-6;
 
@@ -215,6 +221,20 @@ export function checkScore(input: unknown, opts: { section_bars?: number; max_li
     }
   }
 
+  // winds and brass without a place to breathe (model style: only there the player's breath is played)
+  const noBreath: { track: string; bars: string; seconds: number; breathe_within_sec: number }[] = [];
+  for (const [ti, own] of spans.entries()) {
+    const tr = score.tracks[ti];
+    const max = TONGUED[tr.instrument] === undefined || !["model", "real"].includes(tr.style ?? score.style) ? undefined : BREATH_MAX_SEC[tr.instrument] ?? 12;
+    if (max === undefined) continue;
+    for (let i = 0; i < own.length; i++) {
+      const from = own[i][0];
+      while (i + 1 < own.length && secs(own[i][1], own[i + 1][0]) < TONGUE_REACH - EPS) i++;
+      const sec = secs(from, own[i][1]);
+      if (sec > max + EPS) noBreath.push({ track: label(ti), bars: `${barOf(from)}-${Math.max(barOf(from), Math.ceil(own[i][1] / beatsPerBar - EPS))}`, seconds: r1(sec), breathe_within_sec: max });
+    }
+  }
+
   return {
     note: "Information, not pass/fail. Lengths are as written (instruments with rings_longer sound on after that). Compare the sections with the density targets of your mood guide. A suspect may be intended: look at it, don't fix it automatically.",
     bars,
@@ -230,6 +250,7 @@ export function checkScore(input: unknown, opts: { section_bars?: number; max_li
           .map((c) => ({ notes: [pc(c.low), pc(c.low + 1)], bar: c.bar, longest_sec: r1(c.longest), tracks: [...c.tracks].sort((a, b) => a - b).map(label), ...(c.maj7 ? { likely_seventh_chord: true } : {}) })),
       ),
       out_of_range: list(outOfRange),
+      no_breath: list(noBreath),
       past_length: list(pastEnd),
       bar_tag_mismatches: list(barTags),
     },
@@ -264,6 +285,7 @@ export function formatCheck(c: ScoreCheck): string {
   out.push("Worth a look (may be intended):");
   group("semitone clashes", lines(s.semitone_clashes, (x) => `${x.notes.join(" / ")} · bar ${x.bar} · track ${x.tracks.join(", ")} · up to ${x.longest_sec} s${x.likely_seventh_chord ? " · probably a seventh chord" : ""}`));
   group("outside the recommended range", lines(s.out_of_range, (x) => `bar ${x.bars}: ${x.pitch} · track ${x.track} · ${Math.abs(x.semitones_outside)} semitone(s) ${x.semitones_outside < 0 ? "below" : "above"} ${x.recommended}`));
+  group("winds without a breath", lines(s.no_breath, (x) => `bars ${x.bars}: ${x.seconds} s without a rest · track ${x.track} · leave a rest (${TONGUE_REACH} s or more) at the phrase ends, at least every ${x.breathe_within_sec} s`));
   group("past the end of the piece", lines(s.past_length, (x) => `bar ${x.bar}: beats ${x.start_beat}–${x.end_beat} (length ${c.length_beats}) · track ${x.track}${x.starts_after_end ? " · starts after the end" : ""}`));
   group("bar tag ≠ start_beat", lines(s.bar_tag_mismatches, (x) => `tag ${x.bar_tag}, but start_beat ${x.start_beat} is in bar ${x.actual_bar} · track ${x.track}, note ${x.note_index}`));
   return out.join("\n");

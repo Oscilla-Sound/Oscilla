@@ -76,7 +76,7 @@ export const NoteSchema = z.object({
   articulation: z
     .enum(ARTICULATIONS)
     .optional()
-    .describe('staccato = short/detached, legato = slightly overlapping, accent = harder attack, marcato = hard + shortened, tremolo = bowed tremolo on sustained instruments / roll on timpani, drums and mallets. Style "model" also knows: pizzicato (strings), choke (damped at the written end: cymbals, bell, xylophone, harp, timpani, piano, guitars, gayageum, geomungo), trill, flutter (flutter-tongue, winds), sul_ponticello, col_legno, harmonics (strings, guitars; harp, pizzicato and guitars sound an octave above the written pitch); other styles play these as normal.'),
+    .describe('staccato = short/detached, legato = slurred from the note before it (winds, brass, bowed strings: same breath or bow, no new attack; others: slightly overlapping), accent = harder attack, marcato = hard + shortened, tremolo = bowed tremolo on sustained instruments / roll on timpani, drums and mallets. Style "model" also knows: pizzicato (strings), choke (damped at the written end: cymbals, bell, xylophone, harp, timpani, piano, guitars, gayageum, geomungo), trill, flutter (flutter-tongue, winds), sul_ponticello, col_legno, harmonics (strings, guitars; harp, pizzicato and guitars sound an octave above the written pitch); other styles play these as normal.'),
   vibrato: VibratoSchema.optional().describe("Vibrato for this note; overrides the track's."),
   addons: AddOnsSchema.optional(),
   vowel: VowelSchema.optional().describe("Sung vowel for this note; overrides the track's (voice)."),

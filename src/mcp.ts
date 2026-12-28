@@ -88,7 +88,7 @@ server.registerTool(
     title: "Check score without rendering",
     description:
       "Analyzes a Score JSON instantly, without rendering. Per track: notes per bar, % of time sounding, rest bars, range. Per section: average active tracks, busy tracks (≥ 4 onsets in a bar), sustained layers per register band; and how often the whole ensemble is silent. " +
-      "Also lists suspects with bar numbers: semitone clashes, notes outside the recommended range, notes past length_beats, and `bar` tags that don't match start_beat. " +
+      "Also lists suspects with bar numbers: semitone clashes, notes outside the recommended range, wind and brass lines with no rest to breathe in, notes past length_beats, and `bar` tags that don't match start_beat. " +
       "Information, not pass/fail: compare the density with the mood guide's targets, and look at suspects before changing them. It cannot judge how the music sounds.",
     inputSchema: {
       score: ScoreSchema.optional().describe("The score object. See SKILL.md for the format."),

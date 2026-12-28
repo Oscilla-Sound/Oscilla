@@ -33,11 +33,18 @@ Decide here how many tracks play where. The plan is where "11 tracks for 32 bars
 - Contrast sections by **removing** instruments, not only by adding.
 - Breath: in most styles, let the whole ensemble (or everything but one drum or pad) rest at phrase ends, a half beat or more every 4–8 bars. Exception: seamless loops and dance grooves keep a steady bed; there, breathe by dropping layers instead.
 
+## Winds and brass: what to write, what the engine does
+In `model`, for flute, clarinet, oboe, trumpet, french_horn, trombone, taepyeongso and shakuhachi:
+- **Write the slurs.** `"articulation": "legato"` on a note joins it to the one before, in the same breath, without a new tongue stroke. A note without it is tongued. A lyrical phrase: first note plain, the rest `legato`.
+- **Write the breaths as rests.** End the last note of the phrase a quarter to half a beat early, or leave a rest. There is no "breathe" mark: a gap of 0.1 s or more is a breath.
+- **The engine does the rest.** Before the gap the air weakens and the note fades, the first note after it starts with fresh air, along a long breath the air sinks a little, and every note starts early enough to sound on its beat. Don't write that fade with `dynamics`, and don't move notes earlier.
+- No rests at all = a player who never breathes: the line sounds mechanical. `check_score` lists such lines under `no_breath`, with their bars.
+
 ## Tempo and note length
 The instrument guides give each one's speak time in seconds. At fast tempos, give short notes to instruments that speak fast (violin, clarinet, oboe, xylophone, pizzicato, synths, closed hi-hat) and long notes to slow ones (cello, contrabass, horn, trombone, string_section, choir, pads). Seconds per beat = 60 / bpm.
 
 ## Check without rendering
-`check_score` (CLI: `oscilla check score.json --section-bars 4`) reads the score instantly: average active tracks, busy tracks (4 or more notes in a bar), fast tracks (3 or more notes a second) and sustained layers per section, how often the ensemble is silent, and suspects with bar numbers (semitone clashes, notes out of range or past the end, `bar` tags that don't match `start_beat`). Use it after every section and compare it with your plan and the mood guide's density targets. It is information, not a grade: a clash can be a suspension you want, so look before changing anything.
+`check_score` (CLI: `oscilla check score.json --section-bars 4`) reads the score instantly: average active tracks, busy tracks (4 or more notes in a bar), fast tracks (3 or more notes a second) and sustained layers per section, how often the ensemble is silent, and suspects with bar numbers (semitone clashes, notes out of range or past the end, winds without a breath, `bar` tags that don't match `start_beat`). Use it after every section and compare it with your plan and the mood guide's density targets. It is information, not a grade: a clash can be a suspension you want, so look before changing anything.
 
 ## Render budget
 - Render at milestones, not after every edit: after the first full section and after the whole piece.

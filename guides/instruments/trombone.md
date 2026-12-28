@@ -8,6 +8,8 @@ Range E2–F5, sings best G2–D4. Broad and powerful low brass with a slide: th
 - Loud low brass uses a lot of air: keep `f` phrases short and leave rests.
 - Trombones shine as a section: write chords (a `pitch` array, or several tracks) and solid unisons more than busy solos.
 - Slow to medium lines usually suit it; it is slower than trumpet or horn in fast passages (measured limits under *When the rules change*).
+- Breathe between phrases: end the last note ½ beat early or rest.
+- **How to write the breath (`model`).** Leave a gap of 0.1 s or more: there is no "breathe" mark. The engine lets the air fade before the gap and starts fresh after it, so don't draw that fade with `dynamics`. For long held chords, put the voices on two tracks that breathe at different places. `check_score` lists a line under `no_breath` when it plays more than 10 s without a gap.
 
 ## Changing notes
 - On a real trombone the slide moves between most notes, so players lightly tongue even "slurred" notes. In Oscilla, `"articulation": "legato"` is that smooth tongued legato; use it for lines.
@@ -47,8 +49,8 @@ Mutes sound stuffy on the lowest notes; use them from about the middle up.
 - Mutes on very low notes.
 
 ## When the rules change
-- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the tone builds in 10–305 ms (E2–A2 at `p` slowest, Bb4 fastest); tongued notes are started early by up to 0.15 s and reach −6 dB 5–55 ms after the beat. With a pitch tracker, slurred notes are the slowest of all the winds and brass: the new pitch settles 70–90 ms after the beat (worst ~110 ms); tongued notes settle ~55 ms around F3 and ~90 ms around A2.
-  - Slurred lines: keep notes ≥ ~0.3 s (eighths up to ~100 bpm in x/4). At 0.15 s only about a quarter to a third of each slurred note is on pitch, and at 0.1 s almost none.
+- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the tone builds in 10–305 ms (E2–A2 at `p` slowest, Bb4 fastest); every note is started early by up to 0.45 s, so first notes mostly reach −6 dB 15–40 ms after the beat (soft ones in the middle up to about 65 ms) and slurred ones 15–20 ms. Tongued and slurred notes, soft ones too, are started early by their own build-up, so don't move wind notes ahead of the beat yourself.
+  - Slurred lines: clear at ~0.15 s per note and longer (81 % at 0.15 s, 71 % at 0.1 s; share of each note on its new pitch, 16-note scale around D3–D4, velocity 0.7, re-measured 2026-12-28); keep them longer in the low register.
   - Tongued lines: ≥ ~0.25 s around F3 and higher, longer in the low register.
   - Anything faster (e.g. an eighth-note bass line above ~120 bpm): `staccato`, which held 60–90 % on pitch at 0.1–0.25 s per note even around A2.
 - **Tongued notes in a line (`model`).** When a tongued (non-`legato`) note follows another, the tongue stops the earlier note 30 ms before the new one (never more than 20% of the note), and the new one starts with its tongue push: each note is clearly separated (measured: the 3 ms RMS at the boundary of a 0.15–0.25 s scale dips about −13 dB; the bore rings on a little after the lips stop; slurred runs dip 0–10 dB). For no gap use `legato`. A note left to ring under the next one (two parts on one track) is not stopped. Measured 2026-12-22.

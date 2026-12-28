@@ -41,8 +41,9 @@ async function bundle(entry, globalName) {
 
 // 0. Sync episodes from OSCILLA_EPISODES_DIR if it is set
 mkdirSync(episodesOut, { recursive: true });
-let manifest = [];
-const episodesMap = {};
+const mPath = join(episodesOut, "manifest.json");
+let manifest = existsSync(mPath) ? JSON.parse(readFileSync(mPath, "utf8")) : [];
+const episodesMap = {}; // copies inside the page, for file:// (without the large ones)
 
 if (localEpisodes && existsSync(localEpisodes)) {
   for (const entry of readdirSync(localEpisodes).sort()) {
@@ -52,7 +53,8 @@ if (localEpisodes && existsSync(localEpisodes)) {
     const d = JSON.parse(text);
     const file = `${entry}.json`;
     writeFileSync(join(episodesOut, file), text);
-    manifest.push({
+    const old = manifest.find((e) => e.id === entry);
+    const next = {
       id: entry,
       title: d.title || entry,
       bpm: d.bpm,
@@ -60,20 +62,20 @@ if (localEpisodes && existsSync(localEpisodes)) {
       style: d.style || "model",
       tracks: Array.isArray(d.tracks) ? d.tracks.length : 0,
       file,
-    });
-    episodesMap[entry] = d;
+    };
+    // `gain` and `cost` (scripts/site-songs.mjs) go stale with the score: measure it again
+    if (old) manifest[manifest.indexOf(old)] = next;
+    else manifest.push(next);
+    console.log(`  ${entry}: run node scripts/site-songs.mjs ${entry}`);
   }
   writeFileSync(join(episodesOut, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   console.log(`✔ site/episodes/ (${manifest.length} synced from OSCILLA_EPISODES_DIR)`);
 } else {
-  const mPath = join(episodesOut, "manifest.json");
-  if (!existsSync(mPath)) throw new Error("site/episodes/manifest.json is missing: set OSCILLA_EPISODES_DIR to a folder of episodes.");
-  manifest = JSON.parse(readFileSync(mPath, "utf8"));
-  for (const ep of manifest) {
-    episodesMap[ep.id] = JSON.parse(readFileSync(join(episodesOut, ep.file), "utf8"));
-  }
+  if (!manifest.length) throw new Error("site/episodes/manifest.json is missing: set OSCILLA_EPISODES_DIR to a folder of episodes.");
   console.log(`✔ site/episodes/ (${manifest.length} loaded from repo)`);
 }
+
+for (const ep of manifest) if (!ep.large) episodesMap[ep.id] = JSON.parse(readFileSync(join(episodesOut, ep.file), "utf8"));
 
 // Compute verified per-instrument add-ons once for both Overview gallery and Instrument Studio
 const addons = await instrumentAddOns();
@@ -110,12 +112,10 @@ const withI18n = (html) => html.replace(/<\/body>/i, () => `${i18nTag}\n</body>`
 {
   const engineJs = await bundle(join(siteDir, "score", "entry.ts"), "ScorePage");
   const workerJs = await bundle(join(siteDir, "score", "worker.ts"));
-  const songWorkerJs = await bundle(join(siteDir, "score", "song.worker.ts"));
   const tpl = readFileSync(join(siteDir, "score", "template.html"), "utf8");
   const html = tpl
     .replace("<!--ENGINE-->", () => `<script>/* abcjs (MIT) bundled */${engineJs}</script>`)
     .replace("<!--WORKER-->", () => `<script id="worker-src" type="text/plain">${workerJs}</script>`)
-    .replace("<!--SONG-WORKER-->", () => `<script id="song-worker-src" type="text/plain">${songWorkerJs}</script>`)
     .replace("<!--MANIFEST-->", () => safeInlineJson(JSON.stringify(manifest)))
     .replace("<!--EPISODES-->", () => safeInlineJson(JSON.stringify(episodesMap)));
   writeFileSync(join(siteDir, "songs.html"), withI18n(html));

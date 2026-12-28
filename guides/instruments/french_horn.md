@@ -8,6 +8,7 @@ Range F2–F5 (sounding pitch), sings best C3–C5. Warm, round and noble; it bl
 - The horn is a singing instrument: write broad, slurred melodies with rising fourths, fifths and sixths (the "horn call").
 - It is among the most tiring brass instruments. After a loud or high passage give it rests.
 - Breathe between phrases: end the last note ½ beat early or rest.
+- **How to write the breath (`model`).** Leave a gap of 0.1 s or more: there is no "breathe" mark. The engine lets the air fade before the gap and starts fresh after it, so don't draw that fade with `dynamics`. Horn pads need it too: let two tracks breathe at different places so the chord never stops. `check_score` lists a line under `no_breath` when it plays more than 12 s without a gap.
 
 ## Changing notes
 - Melodies: `"articulation": "legato"` inside the phrase, tongued (default) at phrase starts.
@@ -43,8 +44,8 @@ Use the stopped horn sparingly: a few notes for contrast. Below about C4 it lose
 - Stopped notes everywhere.
 
 ## When the rules change
-- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the horn is the slowest-speaking brass. Its tone builds in 50–335 ms (F2 at `p` is slowest); tongued notes are started up to 0.15 s early, so they reach −6 dB 0–50 ms after the beat in F3–F4, but low and soft notes still arrive late (F2: 90 ms at velocity 0.4, 40 ms at 0.8). With a pitch tracker, slurred and tongued notes both settle 45–55 ms after the beat in F3–C4, and tongued notes around C3 take 57–70 ms.
-  - Slurred or tongued lines: keep notes ≥ ~0.25 s (eighths up to ~120 bpm in x/4) for a clear line; 0.15 s works in F3–F4 (about 60–70 % on pitch). At 0.1 s low tongued notes start to drop out.
+- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the horn is the slowest-speaking brass. Its tone builds in 50–335 ms (F2 at `p` is slowest); notes are started up to 0.45 s early, so first notes reach −6 dB about 15–30 ms after the beat. Tongued and slurred notes, soft ones too, are started early by their own build-up, so don't move wind notes ahead of the beat yourself.
+  - It is still the least clear of the winds in fast lines: keep notes ≥ ~0.2 s (75 % at 0.2 s, 73 % at 0.15 s, 62 % at 0.1 s; share of each note on its new pitch, 16-note scale around F3–F4, velocity 0.7, re-measured 2026-12-28, slurred and tongued alike).
   - Shorter notes: `staccato`, which stayed clear at 0.1 s (sixteenths at 150 bpm; ~90 % on pitch) in C3–C4: fine for a crisp rhythmic figure in the heart range.
 - **Tongued notes in a line (`model`).** When a tongued (non-`legato`) note follows another, the tongue stops the earlier note 30 ms before the new one (never more than 20% of the note), and the new one starts with its tongue push: each note is clearly separated (measured: the 3 ms RMS at the boundary of a 0.15–0.25 s scale dips about −10 dB: the long horn bore rings on after the lips stop, so horn tonguing stays the softest; slurred runs dip 0–10 dB). For no gap use `legato`. A note left to ring under the next one (two parts on one track) is not stopped. Measured 2026-12-22.
 - **`chip` and `retro`.** Notes speak within ~30 ms, so there is no speed limit from the voice. Both have a built-in vibrato (`"none"` cannot remove it), unlike the vibrato-free `model` horn. `mute.horn` and the other add-ons are `model` only; `trill` plays as a normal note.

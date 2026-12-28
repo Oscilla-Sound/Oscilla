@@ -8,7 +8,11 @@
  *    활 지점의 마찰은 상대 속도의 함수인 반사 계수 (J. O. Smith의 bowed-string waveguide; Cook & Scavone의
  *    STK "Bowed" 구현의 bow table 모양). 활 속도 = 크기, 활 압력 = 마찰 곡선의 기울기, 활 위치 β = 지연선 비율.
  *  - 몸통: 브리지에 들어오는 속도파 → 모드 공명 묶음(신호 모드 A0, CBR, B1−, B1+, 1 kHz 무리 + 촘촘한 불규칙 모드)
- *    + 브리지 언덕 + 고역 꺾임. 모드 위치는 docs/research/bowed.md의 문헌값 범위, 크기와 Q는 설계값.
+ *    + 고역 꺾임. 브리지 언덕(2–3 kHz에서 솟고 그 위로 떨어짐)은 촘촘한 모드들의 크기로 만든다 (hillAt > 0;
+ *    출력 필터가 아니다. hillAt이 0이거나 없으면 예전처럼 고정 필터 세 개). 모드 위치는 docs/research/bowed.md의 문헌값 범위, 크기와 Q는 설계값.
+ *  - 활의 움직임: 셈여림(track dynamics)이 음 안에서 활 힘·위치를 움직인다 (follow). 가벼운 활은 현을 도는 모서리를 둥글게,
+ *    센 활은 날카롭게 만든다 (Cremer 1974의 모서리 둥글어짐; 크기는 설계값). 음 끝은 채기(bow.flick: 활이 빨라지며 줄을 떠남)와
+ *    떼기(bow.lift: 활이 먼저 떨어져 현이 혼자 울리고, 부드럽게 내려앉음)를 고를 수 있다.
  *  - 계산 속도: 높은 음은 현의 왕복이 수십 샘플뿐이라 비브라토로 길이가 바뀔 때 보간·접힘 오차가 음보다 낮은
  *    소리("뚜뚜뚜")로 새어 나온다. C5부터 2배, C6부터 4배로 계산하고 FIR로 줄인다 (낮은 음은 재 보니 차이가 없다).
  *  - 녹음에서 잰 숫자는 쓰지 않는다. 모든 크기·시간은 귀로 조정하는 설계값.
@@ -38,9 +42,15 @@ export interface BowedPhys {
   attack: number;
   /** ring after the bow leaves the string, s (finger + bow damping) */
   ring: number;
-  /** dense body mode level, and bridge-hill boost dB */
+  /** dense body mode level, and bridge-hill height dB */
   body: number;
   hill: number;
+  /**
+   * where the bridge hill sits, as a scale (1 = 2.6 kHz, a violin). The dense modes themselves take the shape of the hill:
+   * a dip near 1.2 kHz, a peak of `hill` dB, a quick fall above. 0 or absent = the older flat modes + fixed output peaks,
+   * which leave more in the harsh 4.5–7 kHz than in the hill (the sound stays "in the box").
+   */
+  hillAt?: number;
   /** direct (unfiltered) bridge signal in the body output */
   direct: number;
   /** body mode seed (a fixed instrument) */
@@ -58,6 +68,11 @@ export interface BowedPhys {
    * different hands, not copies (copies only detuned make a flanging chorus). 0 = one fixed solo instrument.
    */
   vary?: number;
+  /**
+   * how much the bow follows the track dynamics inside a note, 0..1 (0 or absent = force fixed when the note starts, so a
+   * swell only gets louder). 1 = force, bow position and the roundness of the string's corner move with the dynamics.
+   */
+  follow?: number;
 }
 
 /** violin-scale signature modes [Hz, Q, gain] (A0, CBR, B1−, B1+, ~1 kHz cluster) */
@@ -72,7 +87,20 @@ const SIGNATURE: [number, number, number][] = [
 function bodyModes(c: BowedPhys): Mode[] {
   const s = c.scale;
   const modes: Mode[] = SIGNATURE.map(([f, q, g]) => ({ f: f * s, q, g }));
-  return modes.concat(denseModes(c.seed, 650 * s, 6800 * Math.max(0.5, s), 52 * s, 26, 46, 0.30 * c.body));
+  const dense = denseModes(c.seed, 650 * s, 6800 * Math.max(0.5, s), 52 * s, 26, 46, 0.30 * c.body);
+  return modes.concat(c.hillAt ? dense.map((m) => ({ ...m, g: m.g * Math.pow(10, hillDb(m.f / c.hillAt!, c.hill) / 20) })) : dense);
+}
+
+/** level of a dense mode at violin-scale frequency f, dB: the bridge hill, peak dB high (docs/research/bowed.md C5) */
+function hillDb(f: number, peak: number): number {
+  const env = [[500, -3], [1250, -4], [1800, peak - 5], [2600, peak], [3400, peak - 3], [4500, peak - 10], [6800, peak - 19]];
+  if (f <= env[0][0]) return env[0][1];
+  for (let i = 1; i < env.length; i++) {
+    const [f0, d0] = env[i - 1];
+    const [f1, d1] = env[i];
+    if (f < f1) return d0 + (Math.log(f / f0) / Math.log(f1 / f0)) * (d1 - d0);
+  }
+  return env[env.length - 1][1];
 }
 
 /** friction reflection coefficient vs. relative velocity (bow table shape; slope from bow force) */
@@ -111,7 +139,10 @@ function decimate(x: Float32Array, os: number): Float32Array {
 
 export function bowedVoice(c: BowedPhys): PhysicalVoice {
   const VARIANTS = c.vary ? 6 : 1;
-  const bodies = Array.from({ length: VARIANTS }, (_, k) => bodyModes({ ...c, seed: c.seed + 101 * k, scale: c.scale * (1 + (k - 2.5) * 0.012 * (c.vary ?? 0)) }));
+  const bodies = Array.from({ length: VARIANTS }, (_, k) => {
+    const size = 1 + (k - 2.5) * 0.012 * (c.vary ?? 0);
+    return bodyModes({ ...c, seed: c.seed + 101 * k, scale: c.scale * size, hillAt: (c.hillAt ?? 0) * size });
+  });
   return (n: NoteInfo, io: PhysIO): Float32Array => {
     const os = oversampleFor(n.midi);
     const sr = io.sr * os;
@@ -121,7 +152,7 @@ export function bowedVoice(c: BowedPhys): PhysicalVoice {
     const dev = () => (vr ? (io.rng() * 2 - 1) * vr : 0);
     const modes = bodies[pick];
     const art = n.articulation;
-    const ring = art === "staccato" ? c.ring * 0.55 : c.ring;
+    const ring = art === "staccato" ? c.ring * 0.55 : c.ring * (n.addons?.["bow.flick"] ? 1 + 1.6 * n.addons["bow.flick"] : 1);
     const len = Math.max(64, Math.ceil((n.dur + ring) * sr));
     const out = new Float32Array(len);
     const minF = Math.max(15, n.f0 / 4);
@@ -146,6 +177,7 @@ export function bowedVoice(c: BowedPhys): PhysicalVoice {
     const armGlide = c.armHz ? (2 * Math.PI * c.armHz) / sr : 0.015 / os;
     const driftStep = Math.max(16, Math.round(sr / 180));
     const driftGlide = 0.004 / os;
+    let slipY = 0;
     let armCur = 0;
     let armTgt = 0;
     let driftCur = 0;
@@ -171,6 +203,16 @@ export function bowedVoice(c: BowedPhys): PhysicalVoice {
     if (io.slurred) bite = 0;
     // longer slow strokes for soft notes; quick bite for loud ones
     const attack = io.slurred ? 0.004 : Math.max(0.004, c.attack * attackVar * (1.25 - 0.55 * n.vel) * Math.max(0.35, n.attackScale) * (isShort ? 0.65 : 1));
+    // the bow through the note: how it leaves the string, how it lands
+    const flick = n.addons?.["bow.flick"] ?? 0;
+    const lift = n.addons?.["bow.lift"] ?? 0;
+    const follow = n.velAt ? c.follow ?? 0 : 0;
+    // high strings: the same rounding would be a large part of the period (flat, and at pp silent), so they follow less
+    const reach = follow * Math.min(1, 700 / n.f0);
+    const vc = new Control((t) => (follow ? n.velAt!(t) : n.vel), sr, 64);
+    const flickT = Math.min(0.17, 0.5 * n.dur);
+    const liftT = lift ? Math.min(0.105, 0.38 * n.dur) * (0.6 + 0.4 * lift) : 0;
+    if (lift && !io.slurred) bite *= 1 - 0.85 * lift;
     const tremolo = art === "tremolo";
     const durS = Math.round(n.dur * sr);
     const lossEnd = Math.pow(0.0316, 1 / Math.max(1, (ring * n.f0) / 1)); // −30 dB over `ring` after the bow leaves
@@ -184,8 +226,14 @@ export function bowedVoice(c: BowedPhys): PhysicalVoice {
       driftCur += driftGlide * (driftTgt - driftCur);
       const t = i / sr;
       const f = f0c.at(i) * Math.pow(2, driftCur / 1200);
+      // a light bow rounds the corner that travels on the string, a firm bow keeps it sharp (Cremer 1974): the loop's lowpass follows the force
+      if (follow || flick) {
+        const u0 = flick && i < durS ? Math.max(0, 1 - (durS - i) / sr / flickT) : 0;
+        const x = (follow ? (vc.at(i) - 0.7) * reach : 0) + 0.35 * flick * u0;
+        loop.p = Math.pow(Math.max(0.03, Math.min(0.8, c.lp - (x < 0 ? 0.95 : 0.6) * x)), 1 / os);
+      }
       const L = sr / f - loop.delayAt(f, sr);
-      const dB = Math.max(1.5, beta * L);
+      const dB = Math.max(1.5, beta * (follow ? Math.max(0.6, Math.min(1.45, 1 - 0.8 * follow * (vc.at(i) - n.vel))) : 1) * L);
       const dN = Math.max(1.5, L - dB);
       const fromBridge = bridge.read(dB);
       const fromNeck = neck.read(dN);
@@ -193,17 +241,30 @@ export function bowedVoice(c: BowedPhys): PhysicalVoice {
       let newV = 0;
       let lossNow = c.loss;
       let hairInject = 0;
-      if (i < durS) {
+      const onS = durS - Math.round(liftT * sr);
+      if (i >= onS && i < durS) lossNow = c.loss; // lifted: the string rings by itself
+      else if (i < durS) {
         // bow speed: stroke ramp × add-on gain (tremolo, …) × release at key-up
         const r = Math.min(1, t / attack);
         const ramp = io.slurred ? 1 : 0.45 + 0.55 * r;
-        const endFade = Math.min(1, (durS - i) / (0.025 * sr));
-        let v = speed * (1 + armCur) * ramp * endFade * gc.at(i);
+        const left = (onS - i) / sr;
+        const u = flick ? Math.max(0, 1 - left / flickT) : 0; // the last moment of the stroke: the arm speeds up and throws the bow off
+        const endFade = flick ? Math.min(1, left / 0.004) : lift ? 1 : Math.min(1, left / 0.025);
+        const land = lift && !io.slurred ? Math.min(1, 0.25 + t / (0.03 * lift + 0.005)) : 1;
+        const off = lift ? Math.min(1, left / 0.014) : 1;
+        let v = speed * (1 + armCur) * ramp * endFade * gc.at(i) * (1 + 1.5 * flick * u * u);
         if (tremolo) v *= Math.sin(Math.PI * 13 * t); // fast alternating strokes: each one re-catches the string
-        const p = Math.min(0.92, force * (1 + bite * Math.exp(-t / c.biteTau)));
+        const dVel = follow ? reach * (vc.at(i) - n.vel) : 0;
+        const p = Math.max(0.12, Math.min(0.92, (force + 1.5 * c.force1 * dVel) * (1 + bite * Math.exp(-t / c.biteTau)) * land * off * (1 + 0.3 * flick * u)));
         const rosinKick = io.slurred ? 0 : 0.06 * v * hiss * white(io.rng) * Math.exp(-t / 0.026);
         const dv = v - vString + rosinKick;
         newV = dv * bowTable(dv, 5 - 4 * p);
+        if (follow) { // hair of finite width under a light bow: the slip is spread out in time, the corner is round
+          const soft = Math.max(0, 0.95 - vc.at(i));
+          const q = Math.exp((-2 * Math.PI * Math.max(4 * n.f0, 14000 * Math.pow(2, -4.2 * soft))) / sr);
+          slipY = (1 - q) * newV + q * slipY;
+          newV = slipY;
+        }
         const slipMod = 0.65 + 0.55 * Math.min(1.5, Math.abs(dv) / Math.max(0.02, speed));
         const hairRaw = hiss * white(io.rng);
         const continuousHair = (hairBp1.tick(hairRaw) * 0.75 + hairBp2.tick(hairRaw) * 0.45) * v * hairLevel * slipMod;
@@ -214,7 +275,8 @@ export function bowedVoice(c: BowedPhys): PhysicalVoice {
       const toNeck = fromBridge + newV;
       bridge.write(-lossNow * loop.tick(toBridge));
       neck.write(-lossNow * toNeck);
-      out[i] = top.tick(silk.tick(hill.tick(antiNasal.tick(hp.tick(body.tick(toBridge + hairInject))))));
+      const y = hp.tick(body.tick(toBridge + hairInject));
+      out[i] = top.tick(c.hillAt ? y : silk.tick(hill.tick(antiNasal.tick(y))));
     }
     return os === 1 ? out : decimate(out, os);
   };

@@ -555,7 +555,7 @@ export function brassVoice(c: BrassPhys, pick: PartialPicker, tune?: Tuning, thr
     // players' lungs and lips set a ceiling that is approached gradually, not hit (soft limit at pMax, design value)
     const pOf = (h: number) => (pLo + (pHi - pLo) * clamp01(h) ** 1.5) * thrPa;
     const attack = io.slurred ? 0.002 : c.attack * Math.max(0.5, n.attackScale);
-    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.025 : c.release;
+    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.025 : c.release * (n.air?.end ? 1.8 : 1);
     const durS = Math.round(n.dur * sr);
     const relS = Math.max(1, Math.round(rel * sr));
     const flutter = art === "flutter", tremolo = art === "tremolo";

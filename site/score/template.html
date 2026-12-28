@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oscilla — Full Songs &amp; Score Viewer</title>
-<meta name="description" content="Listen to full Oscilla compositions with a read-only arrangement timeline, per-track mute stems, engraved abcjs sheet music, style switching, MIDI and WAV export.">
+<meta name="description" content="Listen to full Oscilla compositions with a read-only arrangement timeline, engraved abcjs sheet music, style switching, MIDI and WAV export.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oscilla">
 <meta property="og:title" content="Oscilla — Full Songs &amp; Score Viewer">
-<meta property="og:description" content="Listen to full Oscilla compositions with a read-only arrangement timeline, per-track mute stems, engraved abcjs sheet music, style switching, MIDI and WAV export.">
+<meta property="og:description" content="Listen to full Oscilla compositions with a read-only arrangement timeline, engraved abcjs sheet music, style switching, MIDI and WAV export.">
 <meta property="og:url" content="https://oscilla-sound.github.io/Oscilla/songs.html">
 <meta property="og:image" content="https://oscilla-sound.github.io/Oscilla/og.png">
 <meta property="og:image:width" content="1200">
@@ -89,66 +89,6 @@
     color: var(--ds-sub);
     font-size: 13.5px;
   }
-  .ft-list {
-    display: grid;
-    gap: 8px;
-  }
-  .ft {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 4px 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--ds-border);
-    border-radius: var(--ds-r-m);
-    background: var(--ds-bg);
-  }
-  .ft.is-on {
-    border-color: var(--ds-green-500);
-  }
-  .ft button {
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--ds-green-600);
-    color: #fff;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .ft button:hover { background: var(--ds-green-500); }
-  .ft b {
-    display: block;
-    color: var(--ds-ink-strong);
-    font-size: 15px;
-  }
-  .ft small {
-    display: block;
-    color: var(--ds-sub);
-    font-size: 13px;
-    line-height: 1.45;
-  }
-  .ft time {
-    color: var(--ds-muted);
-    font-size: 12.5px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .ft input {
-    display: none;
-    grid-column: 1 / -1;
-    width: 100%;
-    margin: 4px 0 0;
-    accent-color: var(--ds-green-500);
-  }
-  .ft.is-on input { display: block; }
-  .ft-wait {
-    grid-column: 1 / -1;
-    margin: 4px 0 0;
-    color: var(--ds-green-text);
-    font-size: 13px;
-  }
-  .ft-wait:empty { display: none; }
   .dropzone {
     display: flex;
     flex-wrap: wrap;
@@ -213,6 +153,7 @@
     min-height: 36px;
     width: auto;
   }
+  .parts .ds-chip { flex-shrink: 0; }
   .parts {
     display: flex;
     gap: 6px;
@@ -302,14 +243,6 @@
     opacity: 0.45;
     cursor: wait;
   }
-  .tools .mall {
-    padding: 0 12px;
-    font-size: 13px;
-  }
-  .tools .mall[aria-pressed="true"] {
-    background: var(--ds-warn);
-    color: #111;
-  }
   .clock {
     font-weight: 600;
     font-size: 14px;
@@ -322,20 +255,6 @@
     color: var(--ds-muted);
     font-size: 12.5px;
     white-space: nowrap;
-  }
-  .bar {
-    width: 120px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--ds-bg);
-    overflow: hidden;
-    display: none;
-  }
-  .bar i {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: var(--ds-green-500);
   }
   .sep { flex: 1; }
   .tl {
@@ -407,31 +326,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .mute {
-    grid-row: span 2;
-    align-self: start;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--ds-r-xs);
-    border: 1px solid var(--ds-border-strong);
-    background: var(--ds-tile);
-    color: var(--ds-sub);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 0;
-  }
-  .mute[aria-pressed="true"] {
-    background: var(--ds-warn);
-    border-color: var(--ds-warn);
-    color: #111;
-  }
-  .mute.busy {
-    background: repeating-linear-gradient(45deg, #fbbf24 0 6px, #b45309 6px 12px);
-    color: #111;
-  }
-  .row.muted canvas { opacity: 0.3; }
-  .row.muted .tn,
-  .row.muted .ti { opacity: 0.5; }
   .meters {
     grid-column: 2 / span 2;
     display: flex;
@@ -502,23 +396,15 @@
     <div>
       <span class="ds-eyebrow">03 &nbsp; FULL SONGS &nbsp;·&nbsp; READ-ONLY SCORE</span>
       <h1>Full Songs</h1>
-      <p>Listen to finished songs, look inside the scores, mute single tracks, or drop your own score JSON.</p>
+      <p>Listen to full songs, look inside the scores, or drop your own score JSON.</p>
     </div>
     <span class="ds-tag is-green" id="epCount">8 episodes</span>
   </header>
 
-  <section class="ds-card" aria-labelledby="ftTitle">
-    <div class="sec-head">
-      <h2 id="ftTitle">Finished songs</h2>
-      <p>Your browser makes each song from its score when you press play, so there is a short wait. No audio files.</p>
-    </div>
-    <div class="ft-list" id="ftList"></div>
-  </section>
-
   <section class="ds-card">
     <div class="sec-head">
       <h2>Live scores</h2>
-      <p>Rendered in your browser. Look inside the score and mute single tracks.</p>
+      <p>Your browser makes each song from its score, so a long one starts after a short wait. No audio files.</p>
     </div>
     <div class="ep-bar" id="epBar" role="group" aria-label="Bundled episodes"></div>
     <div class="dropzone" id="dropzone">
@@ -567,9 +453,7 @@
         <div class="tools">
           <button type="button" class="play" id="play" aria-label="Play">▶</button>
           <button type="button" id="stop" aria-label="Back to start">■</button>
-          <button type="button" id="muteAll" class="mall" aria-pressed="false">Mute all</button>
           <span class="clock" id="clock">1.1 · 0:00</span>
-          <span class="bar" id="pbar"><i></i></span>
           <span class="stat" id="stat">Space = play/pause · click the timeline to seek</span>
           <span class="sep"></span>
           <button type="button" id="zout" aria-label="Zoom out">−</button>
@@ -581,7 +465,7 @@
       <div class="paper" id="paper"><div id="sheet"></div></div>
 
       <p class="note">
-        Read-only score view. Notation is transcribed on a sixteenth-note grid and key signatures are estimated from pitch content. Contrabass is written an octave above sounding pitch. Muting cancels a track sample-accurately with its phase-inverted stem rendered off the main thread.
+        Read-only score view. Notation is transcribed on a sixteenth-note grid and key signatures are estimated from pitch content. Contrabass is written an octave above sounding pitch.
       </p>
     </div>
   </section>
@@ -596,14 +480,14 @@
 
 <!--ENGINE-->
 <!--WORKER-->
-<!--SONG-WORKER-->
 <script id="episodes-manifest" type="application/json"><!--MANIFEST--></script>
 <script id="episodes-fallback" type="application/json"><!--EPISODES--></script>
 <script>
 {
   const S = window.ScorePage;
   const $ = (id) => document.getElementById(id);
-  const MANIFEST = JSON.parse($("episodes-manifest").textContent);
+  const MANIFEST = JSON.parse($("episodes-manifest").textContent)
+    .filter((e) => !e.desktop_only || !matchMedia("(hover: none) and (pointer: coarse)").matches); // too much memory for a phone
   const FALLBACK = JSON.parse($("episodes-fallback").textContent);
 
   let score, raw0, baseRaw, parts, file = "score", urls = [], currentEpId = null, styleOverride = "";
@@ -665,7 +549,8 @@
     currentEpId = epId;
     raw0 = applyStyleOverride(raw);
     score = S.normalizeScore(raw0);
-    resetAudio();
+    song.close();
+    TM = tempoSegs();
     file = safe(name || score.title || "score");
     parts = S.partList(score);
     urls.forEach(URL.revokeObjectURL); urls = [];
@@ -717,8 +602,9 @@
     document.querySelectorAll(".ep-chip").forEach((c) => {
       c.setAttribute("aria-current", String(c.dataset.id === currentEpId));
     });
+    // gain and cost were measured for the score as written
+    song.open(raw0, styleOverride ? null : MANIFEST.find((e) => e.id === epId));
     show();
-    startStream();
   }
 
   let ppb = 14;
@@ -741,7 +627,7 @@
   }
 
   function canvas(w, h) {
-    const c = document.createElement("canvas"), k = devicePixelRatio || 1;
+    const c = document.createElement("canvas"), k = Math.min(devicePixelRatio || 1, 32000 / w); // browsers draw nothing on wider ones
     c.width = Math.round(w * k); c.height = Math.round(h * k);
     c.style.width = w + "px"; c.style.height = h + "px";
     const g = c.getContext("2d"); g.scale(k, k);
@@ -792,11 +678,7 @@
       const mt = document.createElement("div"); mt.className = "meters"; mt.title = `Volume ${Math.round(t.volume * 100)}% · Pan ${t.pan === 0 ? "C" : (t.pan < 0 ? "L" : "R") + Math.round(Math.abs(t.pan) * 100)}`;
       const vol = document.createElement("div"); vol.className = "vol"; const vi = document.createElement("i"); vi.style.width = t.volume * 100 + "%"; vi.style.background = col; vol.append(vi);
       const pan = document.createElement("div"); pan.className = "pan"; const pi = document.createElement("i"); pi.style.left = (t.pan + 1) * 50 + "%"; pan.append(pi);
-      const mb = document.createElement("button"); mb.type = "button"; mb.className = "mute"; mb.dataset.k = i; mb.textContent = "M"; mb.title = "Mute";
-      mb.setAttribute("aria-label", "Mute " + parts[i].name); mb.setAttribute("aria-pressed", String(muted.has(i)));
-      mb.onclick = () => toggleMute(i, mb);
-      if (muted.has(i) || allMuted) row.classList.add("muted");
-      mt.append(vol, pan); th.append(nb, tn, mb, ti, mt); row.append(th);
+      mt.append(vol, pan); th.append(nb, tn, ti, mt); row.append(th);
       const [c, g] = canvas(W, LANE);
       g.fillStyle = "#0b0c10"; g.fillRect(0, 0, W, LANE);
       for (let b = 0; b <= bars; b++) { g.fillStyle = b % 4 === 0 ? "#2c313f" : "#1b1f29"; g.fillRect(b * num * ppb, 0, 1, LANE); }
@@ -837,16 +719,12 @@
     $("psub").textContent = `${score.tracks.length} tracks · ${bars} bars`;
   }
 
-  // ---------------- progressive stem streaming + instant-mute live mixer ----------------
-  // The worker slices the song into progressive bar windows (2 bars first, then 4 bars) and
-  // streams dry stereo buffers per track. Each track has its own GainNode feeding dry + shared
-  // procedural ConvolverNode reverb, so Mute/Unmute is 0 ms instant with zero stem re-renders.
-  let actx = null, mixer = null, trackGains = [], revIrCache = new Map();
-  let chunks = [], totalChunks = 0, totalSec = 0, streamStarted = false, streamDone = false, waitingForAudio = false;
-  let wanted = false; // play was pressed for this song: render all of it, not only the start
-  let t0 = 0, offset = 0, playing = false, raf = 0, gen = 0, endTimer = 0;
-  let sources = [], muted = new Set(), allMuted = false, worker = null, streamId = 0;
-  const HEAD = 210;
+  // ---------------- player ----------------
+  // The worker renders the whole mix from the beginning on, as in the file. The first seconds are made when a song is
+  // opened; playback starts as soon as the rest will keep ahead of it. There are no audio files.
+  const HEAD = 210, SR = 44100, HOLD = 5;
+  const HINT = "Space = play/pause · click the timeline to seek";
+  let raf = 0;
 
   function tempoSegs() {
     const segs = []; let cur = { beat: 0, bpm: score.bpm }, sec = 0;
@@ -862,278 +740,165 @@
   const secAt = (b) => { let g = TM.segs[0]; for (const x of TM.segs) if (b >= x.b0) g = x; return g.s0 + TM.len(g, b - g.b0); };
   function beatAt(sec) { let lo = 0, hi = 4096; while (secAt(hi) < sec && hi < 1e6) hi *= 2; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (secAt(m) < sec) lo = m; else hi = m; } return lo; }
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  const now = () => playing ? actx.currentTime - t0 : offset;
-  const HINT = "Space = play/pause · click the timeline to seek · M = instant mute";
-
-  function buildClassicIr(ctx) {
-    const sr = ctx.sampleRate, len = Math.floor(sr * 1.45), buf = ctx.createBuffer(2, len, sr);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buf.getChannelData(ch); let seed = ch === 0 ? 1337 : 7331;
-      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed / 1073741824) - 1; };
-      let lp = 0;
-      for (let i = 0; i < len; i++) {
-        const t = i / sr; lp = lp * 0.55 + rand() * 0.45;
-        data[i] = lp * Math.exp(-t * 4.2) * (1 - Math.exp(-t / 0.012)) * 0.45;
-      }
-    }
-    return buf;
-  }
-
-  function getIrBuffer(type, amount) {
-    const key = `${type}|${amount.toFixed(2)}`;
-    if (revIrCache.has(key)) return revIrCache.get(key);
-    let buf;
-    if (type === "classic") buf = buildClassicIr(actx);
-    else {
-      const [L, R] = S.makeImpulseResponse(type, amount, actx.sampleRate, score.seed ?? 7);
-      buf = actx.createBuffer(2, L.length, actx.sampleRate);
-      buf.copyToChannel(L, 0); buf.copyToChannel(R, 1);
-    }
-    revIrCache.set(key, buf);
-    return buf;
-  }
-
-  function ensureMixer() {
-    actx ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (mixer) {
-      for (const g of trackGains) { try { g.disconnect(); } catch {} }
-      try { mixer.master.disconnect(); } catch {}
-    }
-    const revAmt = typeof score.reverb === "number" ? score.reverb : 0.2;
-    const hasModel = score.tracks.some((t) => { const st = t.style ?? score.style; return st === "model" || st === "real"; });
-    const revType = !score.reverb_type || score.reverb_type === "auto" ? (hasModel ? "hall" : "classic") : score.reverb_type;
-
-    const dryBus = actx.createGain();
-    const revSend = actx.createGain();
-    const convolver = actx.createConvolver();
-    const revWet = actx.createGain();
-    const comp = actx.createDynamicsCompressor();
-    comp.threshold.value = -8; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.008; comp.release.value = 0.16;
-    const master = actx.createGain();
-    master.gain.value = allMuted ? 0 : 1;
-
-    dryBus.connect(comp);
-    if (revAmt > 0) {
-      convolver.buffer = getIrBuffer(revType, revAmt);
-      revWet.gain.value = (revType === "classic" ? 0.65 : 0.85) * revAmt;
-      revSend.connect(convolver).connect(revWet).connect(comp);
-    }
-    comp.connect(master).connect(actx.destination);
-
-    trackGains = score.tracks.map((tr, i) => {
-      const g = actx.createGain();
-      g.gain.value = muted.has(i) ? 0 : 1;
-      g.connect(dryBus);
-      const sendAmt = typeof tr.reverb_send === "number" ? tr.reverb_send : (tr.instrument === "drum_kit" || tr.instrument === "bass_synth" || tr.instrument === "bass_guitar" ? 0.25 : 1);
-      if (revAmt > 0 && sendAmt > 0) {
-        const sg = actx.createGain();
-        sg.gain.value = sendAmt;
-        g.connect(sg).connect(revSend);
-      }
-      return g;
-    });
-    mixer = { dryBus, revSend, convolver, revWet, comp, master };
-  }
-
-  function resetAudio() {
-    stopSources();
-    if (worker) { worker.terminate(); worker = null; }
-    streamId++;
-    chunks = []; totalChunks = 0; totalSec = 0; streamStarted = false; streamDone = false; waitingForAudio = false;
-    offset = 0; playing = false; gen++; muted = new Set(); allMuted = false;
-    TM = tempoSegs();
-    wanted = false;
-    $("play").disabled = false; setPlayBtn();
-    $("dlWav").disabled = true;
-    $("pbar").style.display = "none";
-    $("pbar").firstChild.style.width = "0%";
-    $("stat").textContent = HINT;
-    $("muteAll").setAttribute("aria-pressed", "false");
-  }
-
-  function stopSources() {
-    clearTimeout(endTimer);
-    for (const s of sources) { s.onended = null; try { s.stop(); } catch {} s.disconnect(); }
-    sources = [];
-    cancelAnimationFrame(raf);
-  }
-
-  function scheduleChunk(chunk, baseOffset) {
-    if (!playing || !actx || !mixer) return;
-    const chunkBase = t0 + chunk.startSec;
-    for (const tr of chunk.tracks) {
-      const dur = tr.buf.duration;
-      const startTime = chunkBase;
-      const audioEnd = startTime + dur;
-      if (audioEnd <= actx.currentTime) continue;
-      const s = actx.createBufferSource();
-      s.buffer = tr.buf;
-      s.connect(trackGains[tr.trackIdx]);
-      if (startTime >= actx.currentTime) {
-        s.start(startTime, 0);
-      } else {
-        const skip = actx.currentTime - startTime;
-        if (skip < dur) s.start(actx.currentTime, skip);
-      }
-      sources.push(s);
-    }
-  }
-
-  function scheduleEndTimer() {
-    clearTimeout(endTimer);
-    if (!playing || !streamDone) return;
-    const rem = Math.max(0, (totalSec + 1.5 - now()) * 1000);
-    endTimer = setTimeout(() => {
-      if (playing && streamDone && now() >= totalSec) {
-        playing = false; offset = 0; stopSources(); setPlayBtn(); tick();
-      }
-    }, rem);
-  }
-
-  function ensureStreamWorker() {
-    if (!worker) {
-      worker = new Worker(URL.createObjectURL(new Blob([$("worker-src").textContent], { type: "text/javascript" })));
-      worker.onmessage = (e) => {
-        const d = e.data;
-        if (d.id !== streamId) return;
-        if (d.kind === "chunk") {
-          totalChunks = d.totalChunks;
-          totalSec = d.totalSec;
-          const tracks = d.tracks.map((tr) => {
-            const b = new AudioBuffer({ numberOfChannels: 2, length: tr.L.length, sampleRate: 44100 });
-            b.copyToChannel(tr.L, 0); b.copyToChannel(tr.R, 1);
-            return { trackIdx: tr.trackIdx, buf: b, L: tr.L, R: tr.R };
-          });
-          const chunk = { chunkIndex: d.chunkIndex, startSec: d.startSec, endSec: d.endSec, tracks };
-          chunks.push(chunk);
-
-          const pct = Math.round(((d.chunkIndex + 1) / totalChunks) * 100);
-          if (!wanted) return;
-          $("pbar").style.display = "block";
-          $("pbar").firstChild.style.width = pct + "%";
-
-          if (waitingForAudio && readyAt(offset)) {
-            waitingForAudio = false;
-            startPlaybackNow();
-          } else if (playing) {
-            scheduleChunk(chunk, offset);
-            $("stat").textContent = `Streaming ${pct}% (${d.chunkIndex + 1}/${totalChunks}) · playing live · M = instant mute`;
-          } else if (!waitingForAudio) {
-            $("stat").textContent = `Streaming ${pct}% (${d.chunkIndex + 1}/${totalChunks})…`;
-          }
-        } else if (d.kind === "done") {
-          streamDone = true;
-          if (waitingForAudio) { waitingForAudio = false; startPlaybackNow(); }
-          totalSec = d.totalSec;
-          $("pbar").style.display = "none";
-          $("dlWav").disabled = false;
-          $("stat").textContent = `Ready (${totalChunks} chunks) · ${HINT}`;
-          scheduleEndTimer();
-        } else if (d.kind === "error") {
-          $("pbar").style.display = "none";
-          $("stat").textContent = "Streaming failed: " + d.error;
-          waitingForAudio = false;
-          setPlayBtn();
+  const song = {
+    state: "off", // off (nothing opened) | pause | wait (making enough to play) | play
+    worker: null, ctx: null, L: null, R: null, frames: 0, all: false, len: 0, cost: null, margin: 1.2, spent: 0, heard: 0, due: 0, gain: 1, raise: 1,
+    at: 0, base: 0, next: 0, nodes: [], timer: 0,
+    now() { return this.state === "play" ? Math.min(this.len, Math.max(this.at, this.ctx.currentTime - this.base)) : this.at; },
+    made() { return this.frames / SR; },
+    // seconds until playing from `at` will not run out of sound, going by how fast this device has been so far
+    left() {
+      if (this.all) return 0;
+      const { spent, cost: c } = this, made = this.made(), i = Math.floor(made / 5);
+      if (!c || made < 2 || !(c[i] > 0)) return null;
+      const known = c[i] + ((c[i + 1] ?? c[i]) - c[i]) * (made / 5 - i);
+      const slow = (spent / known) * this.margin;
+      let wait = 0;
+      for (let k = i + 1; k < c.length && 5 * (k - 1) < this.len; k++) wait = Math.max(wait, (c[k] - known) * slow - Math.max(0, 5 * (k - 1) - this.at));
+      return made < Math.min(this.len, this.at + 3) ? Math.max(1, wait) : wait;
+    },
+    // info: the song's entry in the manifest (gain, cost), if it has one
+    open(raw, info) {
+      this.close();
+      this.state = "pause";
+      this.gain = info?.gain ?? 1;
+      this.cost = info?.cost ?? null;
+      this.margin = info?.cost ? 1.2 : 1.5; // a rough cost needs more reserve
+      const w = this.worker = new Worker(URL.createObjectURL(new Blob([$("worker-src").textContent], { type: "text/javascript" })));
+      w.onmessage = ({ data: m }) => {
+        if (w !== this.worker) return;
+        if (m.kind === "error") return this.fail(m.error);
+        if (m.kind === "start") {
+          this.len = info?.sec ?? m.seconds; // without the last notes ringing out, until all is made
+          this.cost ??= m.cost;
+          this.L = new Int16Array(Math.ceil((m.seconds + 15) * SR));
+          this.R = new Int16Array(this.L.length);
+        } else if (m.kind === "block") {
+          const end = m.at + m.L.length;
+          if (end > this.L.length) for (const ch of ["L", "R"]) { const more = new Int16Array(end + 10 * SR); more.set(this[ch]); this[ch] = more; }
+          this.L.set(m.L, m.at);
+          this.R.set(m.R, m.at);
+          this.frames = end;
+          this.spent = m.spent;
+          this.heard = performance.now();
+        } else if (m.kind === "done") {
+          this.all = true;
+          this.len = this.made();
+          this.raise = m.gain / this.gain;
+          w.terminate();
+          this.worker = null;
         }
+        this.tick();
       };
-    }
-    return worker;
-  }
-
-  // Called when a song is opened: the first seconds are rendered before play is pressed, so sound starts at once.
-  function startStream() {
-    if (streamStarted) return;
-    streamStarted = true;
-    streamDone = false;
-    chunks = [];
-    const id = ++streamId;
-    ensureStreamWorker().postMessage({ id, kind: "stream", score: raw0, holdSec: PREBUFFER });
-  }
-
-  // start only once PREBUFFER seconds from the play position are rendered (contiguous chunks), so the
-  // stream has a head start and playback doesn't run into chunks still being rendered
-  const PREBUFFER = 4;
-  function bufferedEnd(from) {
-    let end = -1;
-    for (const c of [...chunks].sort((a, b) => a.startSec - b.startSec)) {
-      if (end < 0) { if (c.startSec <= from + 1e-6 && c.endSec > from) end = c.endSec; }
-      else if (c.startSec <= end + 1e-3) end = Math.max(end, c.endSec);
-      else break;
-    }
-    return end;
-  }
-  const readyAt = (from) => streamDone || (totalSec > 0 && bufferedEnd(from) >= Math.min(totalSec, from + PREBUFFER) - 1e-3);
-
-  function startPlaybackNow() {
-    stopSources();
-    const when = actx.currentTime + 0.04;
-    t0 = when - offset;
-    playing = true;
-    setPlayBtn();
-    for (const ch of chunks) scheduleChunk(ch, offset);
-    scheduleEndTimer();
-    loop();
-  }
-
-  async function play() {
-    song.pause(); // one song at a time
-    ensureMixer();
-    if (streamDone && offset >= totalSec) offset = 0;
-    startStream();
-    if (!wanted) { wanted = true; worker.postMessage({ id: streamId, kind: "go" }); }
-    waitingForAudio = true;
-    setPlayBtn();
-    if (!readyAt(offset)) $("stat").textContent = "Preparing the sound…";
-    const id = streamId;
-    if (actx.state === "suspended") await actx.resume();
-    if (id !== streamId || !waitingForAudio) return; // stopped, started, or another song was opened meanwhile
-    if (!readyAt(offset)) return;
-    waitingForAudio = false;
-    startPlaybackNow();
-  }
-
-  function setPlayBtn() {
-    const busy = waitingForAudio && !playing;
-    $("play").textContent = busy ? "Loading…" : playing ? "❚❚" : "▶";
-    $("play").setAttribute("aria-label", busy ? "Loading…" : playing ? "Pause" : "Play");
-    $("play").setAttribute("aria-busy", String(busy));
-  }
-  function pause() { offset = now(); playing = false; waitingForAudio = false; stopSources(); setPlayBtn(); tick(); }
-  function seekBeat(beat) {
-    offset = Math.max(0, secAt(beat));
-    if (playing) {
-      const ready = readyAt(offset);
-      if (ready) startPlaybackNow();
-      else { stopSources(); playing = false; waitingForAudio = true; setPlayBtn(); $("stat").textContent = "Buffering chunk at seek position…"; }
-    } else tick();
-  }
-
-  function toggleMute(k) {
-    if (muted.has(k)) muted.delete(k); else muted.add(k);
-    if (actx && trackGains[k]) {
-      trackGains[k].gain.setTargetAtTime(muted.has(k) ? 0 : 1, actx.currentTime, 0.01);
-    }
-    paintMute();
-  }
-  function applyMaster() {
-    if (actx && mixer) mixer.master.gain.setTargetAtTime(allMuted ? 0 : 1, actx.currentTime, 0.01);
-  }
-  function paintMute() {
-    for (const b of document.querySelectorAll(".mute")) {
-      const k = +b.dataset.k;
-      b.setAttribute("aria-pressed", String(muted.has(k)));
-      b.closest(".row").classList.toggle("muted", muted.has(k) || allMuted);
-    }
-    $("muteAll").setAttribute("aria-pressed", String(allMuted));
-  }
+      w.onerror = (e) => { if (w === this.worker) this.fail(e.message || "worker"); };
+      w.postMessage({ kind: "open", score: raw, gain: this.gain, holdSec: HOLD });
+      this.paint();
+    },
+    fail(text) {
+      this.close();
+      this.paint();
+      $("stat").textContent = $("stat").dataset.say = "Could not play the song: " + (text.length > 160 ? text.slice(0, 160) + "…" : text);
+    },
+    close() {
+      clearInterval(this.timer);
+      this.hush();
+      this.worker?.terminate();
+      Object.assign(this, { state: "off", worker: null, L: null, R: null, frames: 0, all: false, len: 0, cost: null, spent: 0, due: 0, at: 0 });
+    },
+    hush() { for (const n of this.nodes) { n.onended = null; try { n.stop(); } catch {} } this.nodes = []; },
+    play() {
+      if (this.state !== "pause") return;
+      this.ctx ??= new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR });
+      this.ctx.resume();
+      this.worker?.postMessage({ kind: "go" });
+      if (this.len && this.at >= this.len - 0.05) this.at = 0;
+      this.state = "wait";
+      this.due = 0;
+      this.heard = performance.now();
+      clearInterval(this.timer);
+      this.timer = setInterval(() => this.tick(), 200);
+      this.tick();
+    },
+    pause() {
+      if (this.state !== "play" && this.state !== "wait") return;
+      this.at = this.now();
+      this.state = "pause";
+      clearInterval(this.timer);
+      this.hush();
+      this.paint();
+    },
+    seek(t) {
+      if (this.state === "off") return;
+      this.at = Math.max(0, Math.min(t, this.all ? this.len : this.made() - 0.5));
+      this.hush();
+      if (this.state === "play") this.state = "wait";
+      this.tick();
+    },
+    tick() {
+      if (this.state === "wait" && this.L && this.left() === 0) {
+        this.next = Math.floor(this.at * SR);
+        this.base = this.ctx.currentTime + 0.06 - this.at;
+        this.state = "play";
+      }
+      if (this.state === "play") {
+        const t = this.now(), end = this.frames;
+        if (this.all && t >= this.len) { this.hush(); this.at = 0; this.state = "pause"; clearInterval(this.timer); }
+        else if (!this.all && t > this.made() - 0.05) { this.at = this.made(); this.hush(); this.state = "wait"; } // ran out: wait for more
+        // hand over the next seconds, one second at a time
+        while (this.state === "play" && this.next < end && this.next / SR < t + 6) {
+          const n = Math.min(SR, end - this.next);
+          if (n < SR && !this.all && this.next / SR > t + 1) break; // rather a full second later
+          const buf = this.ctx.createBuffer(2, n, SR);
+          [this.L, this.R].forEach((from, ch) => {
+            const to = buf.getChannelData(ch);
+            for (let i = 0; i < n; i++) to[i] = from[this.next + i] / 32767;
+          });
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(Math.max(0, this.base + this.next / SR));
+          src.onended = () => { this.nodes = this.nodes.filter((x) => x !== src); };
+          this.nodes.push(src);
+          this.next += n;
+        }
+      }
+      this.paint();
+    },
+    waitText() {
+      const left = this.left(), now = performance.now() / 1000;
+      if (left === null || this.made() < 5) return "Your browser is making this song now. Hold on a moment…";
+      // count down calmly: only move the promised time when the estimate is well off it
+      const due = this.heard / 1000 + left;
+      if (!this.due || this.due < now + 1 || Math.abs(due - this.due) > 5 + 0.25 * (this.due - now)) this.due = Math.max(due, now + 1);
+      const s = this.due - now;
+      if (s > 90) return `Your browser is making this song now. About ${Math.ceil(s / 60)} min to go…`;
+      return `Your browser is making this song now. About ${s > 10 ? 5 * Math.ceil(s / 5) : Math.ceil(s)} s to go…`;
+    },
+    paint() {
+      const st = this.state, b = $("play"), say = st === "wait" ? this.waitText() : HINT;
+      // the page may show a translation: write only what changed
+      if (b.dataset.st !== st) {
+        b.dataset.st = st;
+        b.textContent = st === "wait" ? "Loading…" : st === "play" ? "❚❚" : "▶";
+        b.setAttribute("aria-label", st === "wait" ? "Loading…" : st === "play" ? "Pause" : "Play");
+        b.setAttribute("aria-busy", String(st === "wait"));
+        b.disabled = st === "off";
+      }
+      if ($("stat").dataset.say !== say) $("stat").textContent = $("stat").dataset.say = say;
+      $("dlWav").disabled = !this.all;
+      cancelAnimationFrame(raf);
+      if (st === "play") loop(); else tick();
+    },
+  };
+  const seekBeat = (beat) => song.seek(secAt(beat));
 
   function tick(follow) {
-    const t = now(), beat = beatAt(t), [num] = score.time_signature.split("/").map(Number);
+    const t = song.now(), beat = beatAt(t), [num] = score.time_signature.split("/").map(Number);
     const bar = Math.floor(beat / num + 1e-9), bt = Math.floor(beat - bar * num + 1e-9);
-    $("clock").textContent = `${bar + 1}.${bt + 1} · ${fmt(t)}${totalSec ? " / " + fmt(totalSec) : ""}`;
+    $("clock").textContent = `${bar + 1}.${bt + 1} · ${fmt(t)}${song.len ? " / " + fmt(song.len) : ""}`;
     const ph = $("ph"); if (!ph) return;
     const x = HEAD + beat * ppb;
-    ph.style.display = t > 0 || playing ? "block" : "none";
+    ph.style.display = t > 0 || song.state === "play" ? "block" : "none";
     ph.style.left = x + "px";
     if (follow) {
       const tl = $("tl"), vis = tl.clientWidth - HEAD;
@@ -1141,37 +906,14 @@
       if (rel > vis * 0.85 || rel < 0) tl.scrollLeft = Math.max(0, x - HEAD - vis * 0.2);
     }
   }
-  function loop() { tick(true); if (playing) raf = requestAnimationFrame(loop); }
+  function loop() { tick(true); if (song.state === "play") raf = requestAnimationFrame(loop); }
 
-  $("play").onclick = async () => { if (waitingForAudio) return; if (playing) return pause(); await play(); }; // a second press while loading does not cancel; ■ does
-  $("stop").onclick = () => { if (playing || waitingForAudio) pause(); offset = 0; tick(); $("tl").scrollLeft = 0; };
-  $("muteAll").onclick = () => { allMuted = !allMuted; applyMaster(); paintMute(); };
+  $("play").onclick = () => { if (song.state === "play") song.pause(); else if (song.state !== "wait") song.play(); }; // a second press while loading does not cancel; ■ does
+  $("stop").onclick = () => { song.pause(); song.at = 0; song.paint(); $("tl").scrollLeft = 0; };
   $("dlWav").onclick = () => {
-    if (!streamDone || !chunks.length) return;
-    const sr = 44100;
-    let len = Math.ceil((totalSec + 2) * sr);
-    for (const ch of chunks) {
-      const base = Math.round(ch.startSec * sr);
-      for (const tr of ch.tracks) len = Math.max(len, base + tr.L.length);
-    }
-    const outL = new Float32Array(len), outR = new Float32Array(len);
-    for (const ch of chunks) {
-      const base = Math.round(ch.startSec * sr);
-      for (const tr of ch.tracks) {
-        if (muted.has(tr.trackIdx)) continue;
-        for (let i = 0; i < tr.L.length; i++) {
-          outL[base + i] += tr.L[i];
-          outR[base + i] += tr.R[i];
-        }
-      }
-    }
-    let peak = 0;
-    for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(outL[i]), Math.abs(outR[i]));
-    if (peak > 0.001) {
-      const g = Math.min(2, 0.891 / peak);
-      for (let i = 0; i < len; i++) { outL[i] *= g; outR[i] *= g; }
-    }
-    const bytes = S.encodeWavBytes([outL, outR], sr);
+    if (!song.all) return;
+    const raise = song.raise / 32767;
+    const bytes = S.encodeWavBytes([song.L, song.R].map((x) => Float32Array.from(x.subarray(0, song.frames), (v) => v * raise)), SR);
     const a = document.createElement("a");
     a.href = blobUrl(bytes, "audio/wav");
     a.download = file + (styleOverride ? `_${styleOverride}` : "") + ".wav";
@@ -1244,173 +986,8 @@
     }
   }
 
-  // Finished songs: long pieces with many tracks. The browser renders the whole mix from its beginning on; playback starts
-  // as soon as the rest will keep ahead of it. There are no audio files: site/songs holds only the scores.
-  const FINISHED = [
-    ["house-on-a-clothesline", "The House on a Clothesline", 226, "A blanket on the washing line fills with wind, and the whole house floats up."],
-    ["no-landing", "No Landing", 186, "An astronaut wants to go home, but no star will let the feet touch the ground."],
-    ["off-the-clock", "Off the Clock", 177, "The office clock has ticked straight all its life. At six it slips off the beat and dances."],
-    ["last-train-to-hanyang", "Last Train to Hanyang", 198, "Asleep on the last train, awake in old Seoul under neon lights."],
-    ["orbit-zero", "Orbit Zero", 221, "A probe lost in space finds its way back home."],
-  ].filter(([id]) => id !== "orbit-zero" || !matchMedia("(hover: none) and (pointer: coarse)").matches); // 29 tracks need about 1 GB: too much for a phone
-  const SONG_SR = 44100;
-  const song = {
-    row: null, state: "off", // off | wait (making enough to play) | play | pause
-    ctx: null, worker: null, L: null, R: null, len: 0, frames: 0, all: false, cost: null, t0: 0, spent: 0, due: 0,
-    at: 0, base: 0, next: 0, nodes: [], timer: 0,
-    now() { return this.state === "play" ? Math.min(this.len, Math.max(this.at, this.ctx.currentTime - this.base)) : this.at; },
-    made() { return this.frames / SONG_SR; },
-    // seconds until playing from `at` will not run out of sound, going by how fast this device has been so far
-    left() {
-      if (this.all) return 0;
-      const { spent, cost: c } = this, made = this.made();
-      const i = Math.floor(made / 5);
-      if (!c || made < 2 || !(c[i] > 0)) return null;
-      const known = c[i] + ((c[i + 1] ?? c[i]) - c[i]) * (made / 5 - i);
-      const slow = (spent / known) * 1.2;
-      let wait = 0;
-      for (let k = i + 1; k < c.length && 5 * (k - 1) < this.len; k++) wait = Math.max(wait, (c[k] - known) * slow - Math.max(0, 5 * (k - 1) - this.at));
-      return made < Math.min(this.len, this.at + 3) ? Math.max(1, wait) : wait;
-    },
-    async open(row) {
-      this.close();
-      this.row = row; this.len = +row.dataset.sec; this.state = "wait";
-      this.ctx ??= new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SONG_SR });
-      this.ctx.resume();
-      this.timer = setInterval(() => this.tick(), 200);
-      paintSong();
-      try {
-        const res = await fetch(`./songs/${row.dataset.id}.json`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const d = await res.json();
-        if (this.row !== row) return;
-        const room = Math.ceil((this.len + 40) * SONG_SR);
-        this.L = new Int16Array(room); this.R = new Int16Array(room);
-        this.cost = d.cost;
-        const w = this.worker = new Worker(URL.createObjectURL(new Blob([$("song-worker-src").textContent], { type: "text/javascript" })));
-        w.onmessage = ({ data: m }) => {
-          if (w !== this.worker) return;
-          if (m.kind === "error") return this.fail(m.error);
-          if (m.kind === "done") { this.all = true; w.terminate(); this.worker = null; return this.tick(); }
-          if (m.kind !== "block" || m.at >= room) return;
-          const n = Math.min(m.L.length, room - m.at);
-          this.L.set(n < m.L.length ? m.L.subarray(0, n) : m.L, m.at);
-          this.R.set(n < m.R.length ? m.R.subarray(0, n) : m.R, m.at);
-          this.frames = m.at + n;
-          this.spent = (performance.now() - this.t0) / 1000;
-          this.tick();
-        };
-        w.onerror = (e) => this.fail(e.message || "worker");
-        this.t0 = performance.now(); this.spent = 0; this.due = 0;
-        w.postMessage({ score: d.score, gain: d.gain });
-      } catch (x) { if (this.row === row) this.fail(x.message); }
-    },
-    fail(text) {
-      this.close();
-      $("err").textContent = "Could not play the song: " + text;
-      $("err").style.display = "block";
-    },
-    close() {
-      clearInterval(this.timer);
-      this.hush();
-      this.worker?.terminate();
-      Object.assign(this, { row: null, state: "off", worker: null, L: null, R: null, frames: 0, all: false, cost: null, at: 0 });
-      paintSong();
-    },
-    hush() { for (const n of this.nodes) { n.onended = null; try { n.stop(); } catch {} } this.nodes = []; },
-    play() {
-      if (!this.row || this.state === "play") return;
-      this.ctx.resume();
-      if (this.at >= this.len - 0.05) this.at = 0;
-      this.state = "wait";
-      this.tick();
-    },
-    pause() {
-      if (this.state !== "play" && this.state !== "wait") return;
-      this.at = this.now(); this.state = "pause"; this.hush(); paintSong();
-    },
-    seek(t) {
-      const going = this.state === "play";
-      this.at = Math.max(0, Math.min(t, this.all ? this.len : this.made() - 0.5));
-      this.hush();
-      if (going) this.state = "wait";
-      this.tick();
-    },
-    tick() {
-      if (!this.row) return;
-      if (this.state === "wait" && this.L && this.left() === 0) {
-        this.next = Math.floor(this.at * SONG_SR);
-        this.base = this.ctx.currentTime + 0.06 - this.at;
-        this.state = "play";
-      }
-      if (this.state === "play") {
-        const t = this.now(), end = Math.min(this.frames, Math.ceil(this.len * SONG_SR));
-        if (t >= this.len) { this.hush(); this.at = 0; this.state = "pause"; }
-        else if (!this.all && t > this.made() - 0.05) { this.at = this.made(); this.hush(); this.state = "wait"; } // ran out: wait for more
-        // hand over the next seconds, one second at a time
-        while (this.state === "play" && this.next < end && this.next / SONG_SR < t + 6) {
-          const n = Math.min(SONG_SR, end - this.next);
-          if (n < SONG_SR && !this.all && end < this.len * SONG_SR && this.next / SONG_SR > t + 1) break; // rather a full second later
-          const buf = this.ctx.createBuffer(2, n, SONG_SR);
-          [this.L, this.R].forEach((from, ch) => {
-            const to = buf.getChannelData(ch);
-            for (let i = 0; i < n; i++) to[i] = from[this.next + i] / 32767;
-          });
-          const src = this.ctx.createBufferSource();
-          src.buffer = buf;
-          src.connect(this.ctx.destination);
-          src.start(Math.max(0, this.base + this.next / SONG_SR));
-          src.onended = () => { this.nodes = this.nodes.filter((x) => x !== src); };
-          this.nodes.push(src);
-          this.next += n;
-        }
-      }
-      paintSong();
-    },
-  };
-  function waitText() {
-    const left = song.left(), now = performance.now() / 1000;
-    if (left === null || song.made() < 5) return "Your browser is making this song now. Hold on a moment…";
-    // count down calmly: only move the promised time when the estimate is well off it
-    const due = song.t0 / 1000 + song.spent + left;
-    if (!song.due || song.due < now + 1 || Math.abs(due - song.due) > 5 + 0.25 * (song.due - now)) song.due = Math.max(due, now + 1);
-    const s = song.due - now;
-    if (s > 90) return `Your browser is making this song now. About ${Math.ceil(s / 60)} min to go…`;
-    return `Your browser is making this song now. About ${s > 10 ? 5 * Math.ceil(s / 5) : Math.ceil(s)} s to go…`;
-  }
-  const setText = (el, t) => { if (el.dataset.src !== t) { el.dataset.src = t; el.textContent = t; } };
-  function paintSong() {
-    for (const r of $("ftList").children) {
-      const on = r === song.row, st = on ? song.state : "off", going = st === "play" || st === "wait";
-      const b = r.querySelector("button"), len = +r.dataset.sec, at = on ? song.now() : 0, bar = r.querySelector("input");
-      r.classList.toggle("is-on", on);
-      setText(b, going ? "❚❚" : "▶");
-      if (b.dataset.going !== String(going)) { b.dataset.going = String(going); b.setAttribute("aria-label", (going ? "Pause" : "Play") + ": " + r.dataset.title); }
-      setText(r.querySelector("time"), on ? `${fmt(at)} / ${fmt(len)}` : fmt(len));
-      setText(r.querySelector(".ft-wait"), st === "wait" ? waitText() : "");
-      if (on) {
-        if (document.activeElement !== bar || !bar.matches(":active")) bar.value = at;
-      }
-    }
-  }
-  $("ftList").replaceChildren(...FINISHED.map(([id, title, sec, story]) => {
-    const r = document.createElement("div");
-    r.className = "ft";
-    Object.assign(r.dataset, { id, title, sec });
-    r.innerHTML = `<button type="button">▶</button><div><b>${title}</b><small>${story}</small></div><time></time><p class="ft-wait" role="status"></p><input type="range" min="0" max="${sec}" step="0.1" value="0" aria-label="Position">`;
-    r.querySelector("button").onclick = () => {
-      if (song.row === r && (song.state === "play" || song.state === "wait")) return song.pause();
-      if (playing || waitingForAudio) pause();
-      $("err").style.display = "none";
-      if (song.row === r) song.play(); else song.open(r);
-    };
-    r.querySelector("input").onchange = (e) => song.seek(+e.target.value);
-    return r;
-  }));
-  paintSong();
-
   // Render episode picker
-  $("epCount").textContent = `${FINISHED.length + MANIFEST.length} episodes`;
+  $("epCount").textContent = `${MANIFEST.length} episodes`;
   $("epBar").replaceChildren(...MANIFEST.map((ep) => {
     const b = document.createElement("button");
     b.type = "button";

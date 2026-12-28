@@ -355,6 +355,9 @@ export function fluteVoice(c: JetPhys, tune?: JetTuning): PhysicalVoice {
     const tauMaxS = Math.ceil((3 * Math.max(c.jrP, c.jrF) * sr) / fNote) + 8;
     const vLine = new Line(Math.max(16, tauMaxS + 8));
 
+    // a soft jet takes up to 0.4 s to build its oscillation, so the player starts the note with a small puff: at least this
+    // hard for 60 ms, then back to the written dynamic (design values; no change at mf and above)
+    const puff = (t: number) => (io.slurred ? 0 : 0.5 * (t < 0.06 ? 1 : Math.exp(-(t - 0.06) / 0.05)));
     let ctlT = -1;
     const s0 = new Float64Array(nS), s1 = new Float64Array(nS);
     let P0 = 0, P1 = 0, U0 = 0, U1 = 0, W0 = 0, W1 = 0, h0 = 0, h1 = 0, G0 = 0, G1 = 0, o0 = 0, o1 = 0;
@@ -364,7 +367,7 @@ export function fluteVoice(c: JetPhys, tune?: JetTuning): PhysicalVoice {
       if (blk !== ctlT) {
         ctlT = blk;
         const ta = (blk * step) / sr, tb = ((blk + 1) * step) / sr;
-        const ha = Math.max(hFloor, n.hAt ? n.hAt(ta) : n.h), hb = Math.max(hFloor, n.hAt ? n.hAt(tb) : n.h);
+        const ha = Math.max(hFloor, puff(ta), n.hAt ? n.hAt(ta) : n.h), hb = Math.max(hFloor, puff(tb), n.hAt ? n.hAt(tb) : n.h);
         const ua = uOf(ha), ub = uOf(hb);
         U0 = ua; U1 = ub;
         P0 = 0.5 * RHO * ua * ua * io.gainAt(ta);
@@ -381,7 +384,7 @@ export function fluteVoice(c: JetPhys, tune?: JetTuning): PhysicalVoice {
       return (i - blk * step) / step;
     };
     const attack = io.slurred ? 0.008 : c.attack * (1.3 - 0.6 * n.h) * Math.max(0.3, n.attackScale);
-    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.025 : c.release;
+    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP : art === "staccato" ? 0.025 : c.release * (n.air?.end ? 1.8 : 1);
     const durS = Math.round(n.dur * sr);
     const relS = Math.max(1, Math.round(rel * sr));
     const tremolo = art === "tremolo";

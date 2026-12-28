@@ -57,7 +57,7 @@ git clone https://github.com/Oscilla-Sound/Oscilla.git oscilla && cd oscilla
 npm install && npm run build
 
 node dist/cli.js demo out          # renders examples/*.json + every SFX into ./out
-npm test                           # build + full verification suite
+npm test                           # build + quick checks: a short clip of every instrument in every style
 ```
 
 ### Use it from an agent (MCP)
@@ -89,7 +89,7 @@ Example prompt:
 | `get_guide` | `instruments?`, `mood?` | how to play an instrument: phrasing, note changes, register, what to avoid, with an example score. `mood` adds a guide for a scene, feeling or genre (21, e.g. `village`, `boss`, `horror`, `jazz`, `edm`) |
 | `generate_sfx` | `preset`, `output_path`, `seed?`, `volume?` | mono `.wav` + duration |
 | `edit_score` | `score_path`, `edits` / `undo` / `redo` / `show` | changes notes, bars, tracks or the tempo of a saved score with short edits, reports new clashes, can undo |
-| `check_score` | `score` **or** `score_path`, `section_bars?` | without rendering: density per track and section, plus suspects by bar (semitone clashes, notes out of range or past the end, wrong `bar` tags) |
+| `check_score` | `score` **or** `score_path`, `section_bars?` | without rendering: density per track and section, plus suspects by bar (semitone clashes, notes out of range or past the end, winds without a breath, wrong `bar` tags) |
 | `render_music` | `score` **or** `score_path`, `output_path` | stereo `.wav` + stats (`duration_sec`, `peak_dbfs`, `rms_dbfs`, `clipped_samples`, `limiter_max_reduction_db`) + `warnings` + `audio_check`, measured from the sound (is each track heard, notes off pitch or barely sounding, loudness per section, loop seam) |
 
 ### CLI

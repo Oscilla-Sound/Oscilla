@@ -11,6 +11,7 @@ Taepyeongso (태평소, also hojeok 호적 or nallari 날라리): a conical doub
 ## Phrase
 - Write calls: a strong long note, a short ornamented turn, then a held note. Leave a breath (a rest or a note ½ beat short) every 1–2 bars.
 - Connect notes inside a phrase with `"articulation": "legato"`; start each phrase and each repeated note without it.
+- **How to write the breath (`model`).** Leave a gap of 0.1 s or more: there is no "breathe" mark. The engine lets the air fade before the gap and starts fresh after it, so don't draw that fade with `dynamics`. `check_score` lists a line under `no_breath` when it plays more than 12 s without a gap.
 - In free styles the line sighs and shouts: long falls and sudden loud attacks (`accent`) are idiomatic.
 
 ## Ornaments (sigimsae 시김새)

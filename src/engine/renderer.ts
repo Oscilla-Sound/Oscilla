@@ -306,11 +306,11 @@ const SAME_STRING_SLUR = new Set<string>(["acoustic_guitar", "electric_guitar", 
  * at the teeth stops the sound at once: about −19 dB flute, −31 dB reeds); 30 ms on brass, whose long bores ring on
  * after the lips stop (about −16 dB trumpet, −13 dB trombone, −10 dB horn). Never more than 20% of the note.
  */
-const TONGUED: Record<string, number> = { flute: 0.02, oboe: 0.02, clarinet: 0.02, taepyeongso: 0.02, trumpet: 0.03, french_horn: 0.03, trombone: 0.03, shakuhachi: 0.02 };
+export const TONGUED: Record<string, number> = { flute: 0.02, oboe: 0.02, clarinet: 0.02, taepyeongso: 0.02, trumpet: 0.03, french_horn: 0.03, trombone: 0.03, shakuhachi: 0.02 };
 /** a note whose end lies closer than this before the next tongued note (its breath release would still sound) is
  *  stopped by the tongue; with a longer rest it ends with its own breath release (design value: longer than the
- *  winds' and brass' 40–80 ms releases) */
-const TONGUE_REACH = 0.1;
+ *  winds' and brass' 40–80 ms releases). A rest this long is also where the player breathes (check.ts uses it too) */
+export const TONGUE_REACH = 0.1;
 
 const DEFAULT_SEND: Partial<Record<InstrumentName, { reverb: number; delay: number }>> = {
   bass_synth: { reverb: 0.25, delay: 0 },
@@ -637,6 +637,8 @@ export interface VoiceJob {
   prevVowel?: string;
   prevMidi?: number;
   tongueStop?: boolean;
+  /** winds and brass: where in the breath this note is (see types.ts) */
+  air?: { from: number; end?: boolean };
   /** seconds per beat (instruments with `machine`) */
   beat?: number;
   piano?: PianoControl;
@@ -717,6 +719,7 @@ export function playVoice(j: VoiceJob): VoiceResult {
       return seg;
     });
   if (j.tongueStop) c.tongueStop = true;
+  if (j.air) c.air = j.air;
   if (j.beat) c.beat = j.beat;
   if (phrase) c.dynAt = (t) => Math.max(0.05, Math.min(1, phraseVel(t) * curveAt(t)));
   else if (curve) c.dynAt = (t) => Math.max(0.05, Math.min(1, j.velPre * curveAt(t)));
@@ -739,7 +742,7 @@ export function playVoice(j: VoiceJob): VoiceResult {
   // slur on a single-voice instrument: the old pitch stops shortly after the next note speaks
   if (j.cut !== undefined) {
     const c0 = j.cut;
-    const fl = Math.round(0.04 * sr);
+    const fl = Math.round((j.air ? 0.024 : 0.04) * sr);
     for (const ch of Array.isArray(voice) ? voice : [voice]) {
       for (let i = c0; i < ch.length; i++) ch[i] *= i < c0 + fl ? 0.5 + 0.5 * Math.cos((Math.PI * (i - c0)) / fl) : 0;
     }
@@ -820,6 +823,8 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     cutAt?: number;
     /** winds and brass: beat where the next, tongued note starts (the tongue stops this one just before) */
     tongueAt?: number;
+    /** winds and brass: seconds since the player's last breath when this note starts; `end`: a breath follows it */
+    air?: { from: number; end?: boolean };
     bend?: { t: number; cents: number }[];
     vib?: Vibrato;
     /** "model" style add-on choices (track, then note) */
@@ -865,6 +870,8 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
     let last: number | null = null;
     let lastEnd = -Infinity;
     let lastIdx = -1;
+    const air = new Map<number, { from: number; end?: boolean }>(); // winds and brass: seconds since the player's last breath; end = a breath follows
+    let breathAt = 0;
     let lastSung = -Infinity; // seconds: where the last note really stops (staccato: 45 %)
     const leadIn = (INSTRUMENTS[tr.instrument] as InstrumentDef).leadIn;
     for (const i of order) {
@@ -887,6 +894,14 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       const pn = lastIdx >= 0 ? tr.notes[lastIdx] : undefined;
       if (pn && TONGUED[tr.instrument] !== undefined && tr.notes[i].articulation !== "legato" && !tr.notes[i].glide_beats && tr.notes[i].start_beat > pn.start_beat && pn.start_beat + pn.duration_beats <= tr.notes[i].start_beat + 0.05)
         tongueAt.set(lastIdx, tr.notes[i].start_beat);
+      if (TONGUED[tr.instrument] !== undefined) {
+        const on = tempo.sec(tr.notes[i].start_beat);
+        if (!pn || on - tempo.sec(lastEnd) >= TONGUE_REACH) {
+          if (pn && air.has(lastIdx)) air.get(lastIdx)!.end = true;
+          breathAt = on;
+        }
+        air.set(i, { from: Math.max(0, on - breathAt) });
+      }
       lastIdx = i;
       if (tops[i] !== null) last = tops[i];
       lastEnd = Math.max(lastEnd, tr.notes[i].start_beat + tr.notes[i].duration_beats);
@@ -894,6 +909,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       const len = tempo.sec(tr.notes[i].start_beat + tr.notes[i].duration_beats) - from;
       lastSung = Math.max(lastSung, from + (tr.notes[i].articulation === "staccato" ? Math.max(0.05, 0.45 * len) : len));
     }
+    if (lastIdx >= 0 && air.has(lastIdx)) air.get(lastIdx)!.end = true;
     const glissDef = (INSTRUMENTS[tr.instrument] as InstrumentDef).gliss;
     for (let r = 0; r < times; r++) {
       tr.notes.forEach((n, ni) => {
@@ -939,6 +955,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
             ev.chordKey = hashSeed(ti, r, ni, 0);
           }
           if (cutAt.has(ni) && pitches.length === 1) ev.cutAt = W(cutAt.get(ni)! + r * every);
+          if (air.has(ni) && pitches.length === 1) ev.air = air.get(ni);
           if (tongueAt.has(ni) && pitches.length === 1) ev.tongueAt = W(tongueAt.get(ni)! + r * every);
           if (glide) {
             ev.glideSemis = glide;
@@ -1328,6 +1345,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
         tremPhase: (ev.key % 1000) / 1000,
       };
       if (tongueStop) j.tongueStop = true;
+      if (ev.air && style === "model") j.air = tongueStop ? { from: ev.air.from } : ev.air;
       if (machine[ev.track]) j.beat = tempo.sec(ev.start + 1) - beat0;
       if (pedalAt && tr.instrument === "piano" && style === "model") j.piano = pedalAt(startSample + Math.round(offset * sr), Math.max(1, Math.round(dur * sr)));
       if (!phrase && (ev.glideSemis || ev.bend)) j.pitch = { cents: (ev.glideSemis ?? 0) * 100, sec: ev.glideSemis ? tempo.sec(ev.start + (ev.glideBeats ?? 0)) - t0 : 0, bend: ev.bend, dur: durSec };
@@ -1352,7 +1370,7 @@ export function planScore(score: Score, sampleRate = SAMPLE_RATE, audit?: Render
       continue;
     }
     const j = job(durSec, vel, 0);
-    if (ev.cutAt !== undefined) j.cut = Math.max(0, Math.round((tempo.sec(ev.cutAt) - t0 + 0.03) * sr));
+    if (ev.cutAt !== undefined) j.cut = Math.max(0, Math.round((tempo.sec(ev.cutAt) - t0 + (j.air ? 0.006 : 0.03)) * sr));
     notes.push({ jobs: [j], ev, startSample, durSec });
   }
 

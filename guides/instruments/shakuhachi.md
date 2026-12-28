@@ -12,6 +12,7 @@ Shakuhachi (尺八): Japanese end-blown bamboo flute in D with five finger holes
 - One breath = one phrase, 4–8 seconds, then a real rest. Silence belongs to the melody.
 - Long notes first: let a note begin still, open into yuri, and fade.
 - Connect the notes of one breath with `"articulation": "legato"`. Play one or two ornaments per phrase, on long notes.
+- **How to write the breath (`model`).** Leave a gap of 0.1 s or more: there is no "breathe" mark. The engine lets the air fade before the gap and starts fresh after it, so don't draw that fade with `dynamics`. `check_score` lists a line under `no_breath` when it plays more than 10 s without a gap.
 
 ## Techniques
 | Technique | Use for | JSON |
@@ -37,7 +38,7 @@ meri and kari exclude each other; so do muraiki and komibuki. With komibuki, kor
 
 ## When the rules change
 Measured in `model` on single notes and pairs (no reverb), 2026-12-23.
-- **Short notes.** A breathed note reaches −6 dB of its level 0–40 ms after the beat; a legato note settles on its pitch after about 70 ms. Keep legato notes at 0.2 s or longer.
+- **Short notes.** A breathed note reaches −6 dB of its level 5–35 ms after the beat, a legato note about 10–20 ms. Tongued and slurred notes, soft ones too, are started early by their own build-up, so don't move wind notes ahead of the beat yourself.
 - **Short ornaments.** Yuri waits 0.35 s, then swings about 3 times a second and reaches 4.6 after about 1.5 s, so notes under 0.8 s stay still. Default depth is about −45 / +33 cents (weight 1: about −80 / +65). Nayashi takes up to 0.45 s: use it on notes of 1 s or more.
 - **Dynamics.** From velocity 0.3 to 1, A4 gets brighter (spectral centre 550 → 730 Hz). For a whisper use low velocity, not a low note.
 - **High notes.** From D5 up head movements are smaller (at most about 120 cents down, 60 from D6 up); wider bends are played with the fingers and lose the dark colour.

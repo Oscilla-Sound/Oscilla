@@ -3,10 +3,9 @@ import abcjs from "abcjs";
 import { scoreToMidi } from "../../src/engine/midi.js";
 import { partList, scoreToAbc } from "../../src/engine/notation.js";
 import { parsePitch } from "../../src/engine/pitch.js";
-import { makeImpulseResponse } from "../../src/engine/convolver.js";
 import type { Score } from "../../src/schema.js";
 
-export { abcjs, scoreToMidi, scoreToAbc, partList, parsePitch, makeImpulseResponse };
+export { abcjs, scoreToMidi, scoreToAbc, partList, parsePitch };
 
 /** Minimal browser-native RIFF/WAVE encoder (16-bit PCM little-endian, no Node Buffer needed). */
 export function encodeWavBytes(channels: Float32Array[], sampleRate = 44100): Uint8Array {

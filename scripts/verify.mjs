@@ -149,6 +149,10 @@ console.log("\ncheck_score");
   check(s.bar_tag_mismatches.total === 1 && s.bar_tag_mismatches.items[0].actual_bar === 2, "wrong bar tag reported once; repeats of a tagged bar are fine");
   check(formatCheck(c).includes("D# / E"), "text report lists the clash");
   // the numbers quoted in guides/moods/battle.md
+  // winds: twenty 1 s notes; the gap before the 11th is a breath only from 0.1 s
+  const wind = (gap, extra = {}, instrument = "flute") => checkScore({ bpm: 60, style: "model", tracks: [{ instrument, notes: Array.from({ length: 20 }, (_, b) => long("A4", b, b === 9 ? 1 - gap : 1)), ...extra }] }).suspects.no_breath;
+  check(wind(0).total === 1 && wind(0).items[0].bars === "1-5" && wind(0).items[0].seconds === 20 && wind(0.05).total === 1, "a flute line without a rest is listed with its bars and seconds");
+  check(wind(0.1).total === 0 && wind(0, { style: "retro" }).total === 0 && wind(0, {}, "violin").total === 0, "a 0.1 s rest is a breath; other styles and strings are not checked");
   const epic = checkScore(loadScoreFile(join(root, "examples", "epic_overture.json")));
   const act = epic.sections.map((x) => x.avg_active);
   check(Math.min(...act) === 6.4 && Math.max(...act) === 8.6 && Math.max(...epic.sections.map((x) => x.max_busy)) === 3, `epic_overture matches the battle guide: active ${act.join(" → ")}, busy 3`);

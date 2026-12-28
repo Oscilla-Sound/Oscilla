@@ -340,7 +340,7 @@ export function shakuhachiVoice(c: ShakuPhys, tune: JetTuning | undefined, high:
     };
 
     const attack = io.slurred ? 0.008 : wAtari > 0 ? 0.008 : c.attack * (1.3 - 0.6 * n.h) * Math.max(0.3, n.attackScale);
-    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP * 2 : art === "staccato" ? 0.025 : c.release;
+    const rel = art === "choke" ? 0.006 : n.tongueStop ? TONGUE_STOP * 2 : art === "staccato" ? 0.025 : c.release * (n.air?.end ? 1.8 : 1);
     const durS = Math.round(n.dur * sr), relS = Math.max(1, Math.round(rel * sr));
     let push = c.push * (art === "marcato" ? 2 : art === "accent" ? 1.5 : 1);
     if (io.slurred) push = 0;

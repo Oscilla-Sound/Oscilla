@@ -8,6 +8,7 @@ Range F#3–D6, sings best C4–C6. Lips buzzing into a bore and bell: louder is
 - Brass use more air than woodwinds, and loud playing uses it up faster. Keep loud phrases short (1–2 bars) with rests between them.
 - High notes tire the player fast. One bar near the top is fine; many bars held high is not.
 - A trumpet that plays all the time loses its impact. Let it rest, then enter at the important moment.
+- **How to write the breath (`model`).** Leave a gap of 0.1 s or more: there is no "breathe" mark. The engine lets the air fade before the gap and starts fresh after it, so don't draw that fade with `dynamics`. Between short loud phrases ½ beat is enough. `check_score` lists a line under `no_breath` when it plays more than 12 s without a gap.
 
 ## Changing notes
 - Fanfares: tongued notes (default), `accent` on the strong beats, arpeggios of the chord (the natural brass call).
@@ -48,8 +49,8 @@ Put a mute on a whole passage (track `addons`), not on single notes: a real play
 - Mutes switching on and off note by note.
 
 ## When the rules change
-- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the tone builds in 15–155 ms (low and soft is slowest, around C4), and tongued notes are started early by that much, so they reach −6 dB 5–35 ms after the beat. Slurred (`legato`) notes skip the head start: with a pitch tracker the new pitch settles 37–47 ms after the beat, tongued 20–27 ms.
-  - Slurred lines: keep notes ≥ ~0.15 s (sixteenths up to ~100 bpm, eighths up to ~200 bpm in x/4). At 0.1 s only ~40 % of each slurred note is on pitch.
+- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the tone builds in 15–155 ms (low and soft is slowest, around C4), and every note is started early by that much, so tongued notes reach −6 dB about 15–35 ms after the beat and slurred (`legato`) ones 15–20 ms. Tongued and slurred notes, soft ones too, are started early by their own build-up, so don't move wind notes ahead of the beat yourself.
+  - Slurred lines stay clear down to about 0.1–0.15 s per note (85 % at 0.15 s, 74 % at 0.1 s; share of each note on its new pitch, 16-note scale around D4–D5, velocity 0.7, re-measured 2026-12-28).
   - Fast repeated notes and runs: tongued (default) down to ~0.15 s; below that `staccato`, which stayed clear at 0.1 s (sixteenths at 150 bpm; ~95 % on pitch).
 - **Tongued notes in a line (`model`).** When a tongued (non-`legato`) note follows another, the tongue stops the earlier note 30 ms before the new one (never more than 20% of the note), and the new one starts with its tongue push: each note is clearly separated (measured: the 3 ms RMS at the boundary of a 0.15–0.25 s scale dips about −16 dB; the bore rings on a little after the lips stop; slurred runs dip 0–10 dB). For no gap use `legato`. A note left to ring under the next one (two parts on one track) is not stopped. Measured 2026-12-22.
 - **`chip` and `retro`.** Notes speak within ~15 ms. Both have a built-in vibrato that `"none"` cannot remove, and the `chip` trumpet scoops slightly into each note. Mutes and other add-ons are `model` only; `trill` and `flutter` play as normal notes. The rest and endurance advice is only musical there.

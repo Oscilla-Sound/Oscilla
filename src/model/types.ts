@@ -76,6 +76,9 @@ export interface NoteInfo {
   velAt?: (t: number) => number;
   /** the next note is tongued: the tongue stops this one at `dur` (pressure off in TONGUE_STOP s, not the breath release) */
   tongueStop?: boolean;
+  /** winds and brass ("model"): `from` = seconds since the player's last breath at the note's start; `end` = a breath (a rest
+   * of 0.1 s or more) follows, so the air fades over the last part of the note */
+  air?: { from: number; end?: boolean };
   /** seconds per beat where the note starts (instruments that move in time with the music: wobble_bass, transition_fx) */
   beat?: number;
   /** seconds this voice was started before its beat (onsetLead), for techniques that must fall on the beat */

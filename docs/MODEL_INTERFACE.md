@@ -100,6 +100,7 @@ More rules:
 | `flutter` | flutter | rate, depth, rough |
 | `mute.straight`, `mute.harmon`, `mute.cup`, `mute.horn` (lip); `mute.string` (bowed, plucked) | mute | — |
 | `sul_ponticello`, `harmonics` | timbre | — |
+| `bow.flick`, `bow.lift` (violin, cello; physical settings) | bow.flick, bow.lift | — |
 
 ### Drum ids (physical settings, drum kit)
 

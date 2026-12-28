@@ -58,7 +58,11 @@ Every part is a small class with a single `tick()`. So the model code reads like
 
 ---
 
-**Onset lead (winds and brass).** A breath-driven air column takes time to build: before this, a note took up to 170 ms (flute) or 130 ms (low brass) to reach half its sustained level, so every note sounded late against the beat. A player starts blowing slightly ahead of the beat, and the engine does the same: for each register (3-semitone buckets), velocity (steps of 0.1) and articulation, a reference note is rendered once, and the voice starts early by the time it takes to reach −6 dB of its sustain, less 25 ms that are kept as the attack (at most 150 ms). The quiet lead-in is dropped with a 3 ms fade-in at the cut. Slurred legato notes already speak at once and are left alone. The voices themselves are unchanged (`onsetLead` in the spec, `onsetLead()` in `src/model/engine.ts`).
+**Onset lead (winds and brass).** A breath-driven air column takes time to build: before this, a note took up to 170 ms (flute) or 130 ms (low brass) to reach half its sustained level, so every note sounded late against the beat. A player starts blowing slightly ahead of the beat, and the engine does the same: for each pitch, starting dynamic (steps of 0.1) and articulation, a reference note is rendered once, and the voice starts early by the time it takes to reach −6 dB of its sustain, less 15 ms that are kept as the attack (at most 450 ms). The quiet lead-in is dropped with a 3 ms fade-in at the cut (`onsetLead` in the spec, `onsetLead()` in `src/model/engine.ts`).
+
+Until 2026-12-28 slurred notes were left out, the limit was 150 ms and the track dynamics were ignored. A listener heard it: slurred notes came 70–190 ms late on the flute and up to 150 ms on the trumpet, soft flute entries 125–230 ms. Now slurs get the lead too, all of it, with a 10 ms crossfade; in the dropped part a slurred voice is blown at least at mf, because in a real slur the air is already moving. A soft flute note starts with a small 60 ms puff (`puff` in `jet.ts`).
+
+**The player's breath (winds and brass, 2026-12-28).** Before, a note kept one pressure to its end and stopped. Now the renderer knows where a rest of 0.1 s or more follows, and the player's effort (h: breath pressure and embouchure, not the output level) fades over the last 40 % of that note, at most 0.5 s: about 5–9 dB softer at the written end, with a longer release. Along one breath the effort sinks by up to 0.12 and is fresh again after the rest. Design values, approved by ear.
 
 ## 4. Structure of each instrument
 
@@ -67,7 +71,7 @@ Every part is a small class with a single `tick()`. So the model code reads like
 ```
 bow (friction curve) ─┬─ bridge-side delay line ─ bridge reflection (−loss, low-pass) ─┐
                       └─ nut-side delay line    ─ nut reflection (−1) ─────────────────┘
-wave arriving at the bridge → body mode bank → bridge hill → output
+wave arriving at the bridge → body mode bank (its dense modes form the bridge hill) → output
 ```
 
 - **String:** a digital waveguide split in two at the bow point. The bow position β is set by the length ratio of the two delay lines. The shorter the bridge side, the brighter and more glassy the sound (sul ponticello is β × 0.35).
@@ -79,9 +83,13 @@ wave arriving at the bridge → body mode bank → bridge hill → output
   - Harmonics: β toward the fingerboard with light pressure
   - Accent, marcato: a larger bite
   - Slur: a 4 ms ramp with no bite
+  - Bow following the dynamics (2026-12-28, violin and cello, `follow`): before, force was fixed when the note started, so a swell inside a note only got louder (highs against lows stayed within 0.2 dB on A4). Now track `dynamics` move the force and the bow position, and a light bow rounds the corner that travels on the string (Cremer 1974; amounts are design values). Soft ends are about 3–7 dB darker on the violin, 1–2 dB on the cello. High notes follow less: with the full amount they went up to 50 cents flat and the highest fell silent at pp.
+  - Flick ending (`bow.flick`): in the last 0.17 s the bow speeds up and leaves the string while still moving
+  - Lift (`bow.lift`): the bow leaves about 0.1 s early, the string rings by itself, and the next stroke lands with little bite
 
 - **Cleaner solo violin (listening: "air blown through a straw", then a low "ttu-ttu-ttu" under a high note):**
-  - *Breath:* two causes, found by switching parts off one at a time. The horsehair noise (`hairNoise`) was added outside the string, so it only read as hiss: now 0 on the violin. The arm's bow-speed wobble picked a new target 180 times a second: now it moves at about 6 Hz (`armHz`). Noise between the harmonics (2–8 kHz, vel 0.7) fell by about 12–22 dB in the prototype. Cello, contrabass and section keep the old values until they are judged by ear.
+  - *Breath:* two causes, found by switching parts off one at a time. The horsehair noise (`hairNoise`) was added outside the string, so it only read as hiss: now 0 on the violin. The arm's bow-speed wobble picked a new target 180 times a second: now it moves at about 6 Hz (`armHz`). Noise between the harmonics (2–8 kHz, vel 0.7) fell by about 12–22 dB in the prototype. Since 2026-12-28 the cello and the section use `armHz` 6 too (judged by ear; 6–11 dB less noise between the harmonics on most cello notes from D#3 up). The contrabass keeps the old values: no clear gain in its test clip.
+  - *Projection (2026-12-28):* the strings sounded "trapped in a box", the section most. The dense body modes had more level in 4.5–7 kHz (−1 dB) than in the 2–3 kHz bridge hill (−4 dB), the opposite of the literature (docs/research/bowed.md C5). Now the dense modes themselves take the shape of the hill (`hill` = height, 5 dB; `hillAt` = position: violin and section 1 = 2.6 kHz, violas 0.85, cello 0.8, an estimate), and the three fixed output peak filters are gone for these instruments. In a test phrase 2–3.2 kHz rose about 2 dB and 4.5–7 kHz fell about 9–10 dB on the violin and section. The contrabass followed the same day: hill at `hillAt` 0.35 = 900 Hz (an estimate), preferred by ear over 1.4 kHz.
   - *Low pulses:* at 44.1 kHz a high string is only tens of samples long (F6: 31), so vibrato made interpolation and folding errors that leaked out below the note, twice per vibrato cycle. Notes from C5 are now computed at 2× and from C6 at 4× the rate, then reduced with a FIR. Below C5 the measured difference was within 1 dB on the violin, so those notes stay at 1×. Loop filter and noise levels are rescaled, and level across the C5 and C6 boundaries moved by at most 0.3 dB on the violin.
 
 ### 4-2. String section: "6 players + 6 copies"

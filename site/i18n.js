@@ -214,26 +214,20 @@
 
     // songs
     "03 FULL SONGS · READ-ONLY SCORE": "03 전곡 · 읽기 전용 악보",
-    "Listen to finished songs, look inside the scores, mute single tracks, or drop your own score JSON.":
-      "완성곡 듣기, 악보 들여다보기, 트랙별 음소거, 내 악보 JSON 열기.",
-    "Finished songs": "완성곡", "Your browser makes each song from its score when you press play, so there is a short wait. No audio files.":
-      "재생을 누르면 브라우저가 악보로 곡을 직접 만들어서 잠깐 기다려야 해요. 음원 파일은 없어요.",
+    "Listen to full songs, look inside the scores, or drop your own score JSON.":
+      "전곡 듣기, 악보 들여다보기, 내 악보 JSON 열기.",
+    "Live scores": "실시간 악보", "Your browser makes each song from its score, so a long one starts after a short wait. No audio files.":
+      "브라우저가 악보로 곡을 직접 만들어서, 긴 곡은 잠깐 기다리면 시작해요. 음원 파일은 없어요.",
     "Your browser is making this song now. Hold on a moment…": "지금 브라우저가 곡을 만들고 있어요. 잠시만 기다려 주세요…",
-    "Live scores": "실시간 악보", "Rendered in your browser. Look inside the score and mute single tracks.": "브라우저에서 바로 렌더링. 악보를 들여다보고 트랙별로 음소거.",
-    "A blanket on the washing line fills with wind, and the whole house floats up.": "빨랫줄에 널어 둔 이불이 바람에 부풀어 집이 통째로 둥실 떠올라요.",
-    "An astronaut wants to go home, but no star will let the feet touch the ground.": "우주인이 집에 가려는데 어느 별에도 발이 안 닿아요.",
-    "The office clock has ticked straight all its life. At six it slips off the beat and dances.": "평생 정박으로만 똑딱이던 회사 시계가 6시가 되자 박자를 벗어나 춤춰요.",
-    "Asleep on the last train, awake in old Seoul under neon lights.": "막차에서 졸다 눈을 떠 보니 네온 켜진 옛날 한양.",
-    "A probe lost in space finds its way back home.": "우주에서 길을 잃은 탐사선이 집으로 돌아와요.",
     "Drag and drop any Oscilla": "Oscilla", "here, or pick a file from disk.": "파일을 이곳에 드래그 앤 드롭 또는 디스크에서 선택.",
     "Upload score JSON": "악보 JSON 올리기", "Key": "조성", "Tempo": "템포", "Style": "스타일", "Parts": "파트", "Bars": "마디",
     "Score default": "악보 기본값", "Download WAV": "WAV 다운로드", "Download MIDI": "MIDI 다운로드", "Arrangement": "편곡",
-    "Full score": "총보", "Download this part as MIDI": "이 파트를 MIDI로 다운로드", "Mute all": "모두 음소거",
-    "Space = play/pause · click the timeline to seek · M = instant mute": "Space = 재생/일시정지 · 타임라인 클릭 = 이동 · M = 즉시 음소거",
-    "Read-only score view. Notation is transcribed on a sixteenth-note grid and key signatures are estimated from pitch content. Contrabass is written an octave above sounding pitch. Muting cancels a track sample-accurately with its phase-inverted stem rendered off the main thread.":
-      "읽기 전용 악보. 16분음표 격자 기준으로 채보, 조표는 음 구성 기반 추정. 콘트라베이스는 실음보다 한 옥타브 위로 기보. 음소거는 메인 스레드 외부에서 렌더링한 위상 반전 스템으로 해당 트랙을 샘플 단위로 상쇄.",
+    "Full score": "총보", "Download this part as MIDI": "이 파트를 MIDI로 다운로드",
+    "Space = play/pause · click the timeline to seek": "Space = 재생/일시정지 · 타임라인 클릭 = 이동",
+    "Read-only score view. Notation is transcribed on a sixteenth-note grid and key signatures are estimated from pitch content. Contrabass is written an octave above sounding pitch.":
+      "읽기 전용 악보. 16분음표 격자 기준으로 채보, 조표는 음 구성 기반 추정. 콘트라베이스는 실음보다 한 옥타브 위로 기보.",
     "Oscilla Full Songs — read-only arrangement, abcjs notation, MIDI & WAV export": "Oscilla 전곡 듣기 — 읽기 전용 편곡, abcjs 악보, MIDI & WAV 내보내기",
-    "Buffering chunk…": "구간 버퍼링 중…", "Buffering chunk at seek position…": "이동한 위치의 구간 버퍼링 중…",
+    
     "Preparing the sound…": "소리 준비 중…", "Loading…": "준비 중…",
 
     // violin card
@@ -335,10 +329,7 @@
     [/^Synthesizing "(.+)" in Web Worker…$/, (m) => `웹 워커에서 "${m[1]}" 합성 중…`],
     [/^Finished "(.+)"\. Click another technique to compare\.$/, (m) => `"${m[1]}" 완료. 다른 주법 선택 후 비교 가능.`],
     [/^▶ (.+) · ([\d.]+) s \(rendered in (\d+) ms\)$/, (m) => `▶ ${m[1]} · ${m[2]}초 (${m[3]} ms 만에 렌더)`],
-    [/^Ready \((\d+) chunks\) · (.+)$/, (m) => `준비 완료 (${m[1]}개 구간) · ${tr(m[2]) ?? m[2]}`],
-    [/^Streaming (\d+)% \((\d+)\/(\d+)\) · playing live · M = instant mute$/, (m) => `스트리밍 ${m[1]}% (${m[2]}/${m[3]}) · 실시간 재생 중 · M = 즉시 음소거`],
-    [/^Streaming (\d+)% \((\d+)\/(\d+)\)…$/, (m) => `스트리밍 ${m[1]}% (${m[2]}/${m[3]})…`],
-    [/^Streaming failed: (.+)$/, (m) => `스트리밍 실패: ${m[1]}`],
+    [/^Could not play the song: (.+)$/, (m) => `재생 실패: ${m[1]}`],
     [/^Could not load episode: (.+)$/, (m) => `곡 로드 실패: ${m[1]}`],
     [/^Could not open file: (.+)$/, (m) => `파일 열기 실패: ${m[1]}`],
     [/^Error: (.+)$/, (m) => `오류: ${m[1]}`],

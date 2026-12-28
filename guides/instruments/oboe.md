@@ -8,6 +8,7 @@ Range Bb3–G6, sings best D4–D6. A double reed: nasal, focused, with vibrato.
 - The oboe uses very little air, so it can play long lines on one breath, but the player must also let stale air out. Write phrases of 2–4 bars, then a clear gap: end the last note ½ beat early or add a rest.
 - Usually don't chain long phrases back to back; give it a bar of rest now and then.
 - Its tone switches on and off more than it fades: usually start phrases at `p` or `mp`, not `ppp`. Exception: in the middle register (about F4–C6) a `pp` entry under a quiet texture is possible for a real player; keep it short.
+- **How to write the breath (`model`).** Leave a gap of 0.1 s or more: there is no "breathe" mark. The engine lets the air fade before the gap and starts fresh after it, so don't draw that fade with `dynamics`. `check_score` lists a line under `no_breath` when it plays more than 20 s without a gap.
 
 ## Changing notes
 - Steps and small leaps inside a phrase: `"articulation": "legato"`.
@@ -45,8 +46,8 @@ Range Bb3–G6, sings best D4–D6. A double reed: nasal, focused, with vibrato.
 - Counting on `ff` to cut through a loud full orchestra.
 
 ## When the rules change
-- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the oboe is the quickest-speaking of the physical winds after the clarinet. Its tone builds in 15–50 ms, and tongued notes reach −6 dB 10–30 ms after the beat. With a pitch tracker, slurred notes settle about 25–35 ms after the beat, tongued about 15 ms.
-  - Slurred and tongued runs both stayed clear down to 0.1 s per note (sixteenths at 150 bpm in x/4; ~70–80 % of each note on pitch), so fast pastoral figures are fine.
+- **Fast tempo (count in seconds).** Measured in `model` (5 ms RMS, time to −6 dB of the held level): the oboe is the quickest-speaking of the physical winds after the clarinet. Its tone builds in 15–50 ms, and tongued notes mostly reach −6 dB 10–35 ms after the beat, slurred ones 10–30 ms. Tongued and slurred notes, soft ones too, are started early by their own build-up, so don't move wind notes ahead of the beat yourself.
+  - Slurred and tongued runs both stayed clear down to 0.1 s per note (sixteenths at 150 bpm in x/4; slurred 81 %, tongued 97 % of each note on its new pitch), so fast pastoral figures are fine.
   - Below that, or soft and low (D4 at velocity ~0.4), notes shorter than ~0.1 s lose 2.5–4.5 dB: use `staccato` with a bit more velocity.
   - `accent` and `marcato` speak on the beat (−6 dB within 5–40 ms; only the top G6 is 40–80 ms with any articulation). They are a breath swell at the start: noticeable at `p`–`mf`, close to normal at `f`–`ff`, where velocity and `dynamics` carry the weight.
 - **Tongued notes in a line (`model`).** When a tongued (non-`legato`) note follows another, the tongue stops the earlier note 20 ms before the new one (never more than 20% of the note), and the new one starts with its tongue push: each note is clearly separated (measured: the 3 ms RMS at the boundary of a 0.15–0.25 s scale dips about −31 dB: the tongue on the reed stops it at once; slurred runs dip 0–10 dB). For no gap use `legato`. A note left to ring under the next one (two parts on one track) is not stopped. Measured 2026-12-22.
